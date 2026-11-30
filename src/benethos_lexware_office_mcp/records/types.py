@@ -315,7 +315,7 @@ Format = Literal["pdf", "xml"]
 
 # How `read_download` hands over a PDF: as pictures of its pages, which
 # every client can show, or as the file itself, which only some accept.
-PdfAs = Literal["pages", "pdf"]
+PdfAs = Literal["pages", "file"]
 
 
 class Download(BaseModel):
@@ -352,7 +352,7 @@ class Delivered(BaseModel):
         description=(
             "How the content was put into the answer: 'text' for something "
             "readable such as an XRechnung, 'image' for a picture, 'pages' "
-            "for a PDF rendered to images, 'pdf' for the PDF itself, or "
+            "for a PDF rendered to images, 'file' for the PDF itself, or "
             "'binary' for anything the client has to handle itself."
         )
     )

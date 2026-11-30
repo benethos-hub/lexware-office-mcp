@@ -146,7 +146,7 @@ says how to look.
   put a PDF in front of that client is to turn it into something else, namely
   its extracted text or its pages rendered as images.
 - **Measured again on 2026-11-30, the refusal is gone.** `read_download`
-  with `pdf_as` `"pdf"` sends the PDF as that embedded resource, untouched
+  with `pdf_as` `"file"` sends the PDF as that embedded resource, untouched
   and unrendered, under the same 5 MiB ceiling. Claude Desktop, whose chat
   reaches a local server as a remote device by now, saves the blob as a
   file in the chat's sandbox and tells the model where. With code execution
@@ -156,13 +156,14 @@ says how to look.
   both.
 - **So pages stay the default and the model chooses.** The server cannot
   tell whether a client has a sandbox, the model can. The description
-  suggests `"pdf"` for a long PDF or its exact wording, to a model that can
+  suggests `"file"` for a long PDF or its exact wording, to a model that can
   open files: every page arrives, and its text costs less than a picture of
   each. Both choices were measured on 2026-11-30 with code execution on.
   Asked what a one-page receipt said, the model took the pages, one call
   where the file takes two. Asked for the exact wording of an invoice
-  PDF, without the parameter named, it took the file and read it with
-  `pdftotext` in its sandbox, lines and columns as printed.
+  PDF, without the parameter named, it took the file, a value then still
+  spelled `"pdf"`, and read it with `pdftotext` in its sandbox, lines and
+  columns as printed.
 - **So a PDF is delivered as pictures of its pages.** `read_download` renders
   them rather than handing over bytes no client will show, and **the rendered
   pages were confirmed to arrive in Claude Desktop on 2026-08-20**: the client

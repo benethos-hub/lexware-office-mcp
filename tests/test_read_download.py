@@ -269,10 +269,10 @@ async def test_a_pdf_can_come_back_as_the_file_itself(tmp_path: Path) -> None:
     server, provider = server_with(handler, download_path=tmp_path)
     uri = await downloaded(server, handler)
 
-    result = await server.call_tool("read_download", {"uri": uri, "pdf_as": "pdf"})
+    result = await server.call_tool("read_download", {"uri": uri, "pdf_as": "file"})
 
     payload = result.structured_content or {}
-    assert payload["deliveredAs"] == "pdf"
+    assert payload["deliveredAs"] == "file"
     assert payload["mimeType"] == "application/pdf"
     assert payload["size"] == len(PDF)
     assert "pages" not in payload
@@ -306,10 +306,10 @@ async def test_the_file_itself_is_handed_over_without_being_rendered(
 
     result = await server.call_tool(
         "read_download",
-        {"uri": "lexware://download/damaged.pdf", "pdf_as": "pdf"},
+        {"uri": "lexware://download/damaged.pdf", "pdf_as": "file"},
     )
 
-    assert (result.structured_content or {})["deliveredAs"] == "pdf"
+    assert (result.structured_content or {})["deliveredAs"] == "file"
     assert base64.b64decode(result.content[0].resource.blob) == damaged
 
 
@@ -321,7 +321,7 @@ async def test_asking_for_the_pdf_changes_nothing_for_other_files(
 
     result = await server.call_tool(
         "read_download",
-        {"uri": "lexware://download/invoice.xml", "pdf_as": "pdf"},
+        {"uri": "lexware://download/invoice.xml", "pdf_as": "file"},
     )
 
     assert (result.structured_content or {})["deliveredAs"] == "text"
@@ -334,7 +334,7 @@ async def test_the_file_itself_stays_under_the_ceiling(tmp_path: Path) -> None:
     uri = await downloaded(server, handler)
 
     with pytest.raises(ToolError, match="MiB"):
-        await server.call_tool("read_download", {"uri": uri, "pdf_as": "pdf"})
+        await server.call_tool("read_download", {"uri": uri, "pdf_as": "file"})
 
 
 async def test_a_form_the_tool_does_not_know_is_refused(tmp_path: Path) -> None:

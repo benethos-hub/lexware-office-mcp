@@ -157,7 +157,7 @@ def inline(
         ],
         structured_content={
             **summary,
-            "deliveredAs": "pdf" if mime == "application/pdf" else "binary",
+            "deliveredAs": "file" if mime == "application/pdf" else "binary",
         },
     )
 

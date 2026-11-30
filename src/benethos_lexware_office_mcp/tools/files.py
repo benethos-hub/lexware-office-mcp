@@ -57,7 +57,7 @@ def max_pages_field(default: int) -> Any:
         int | None,
         Field(
             description=(
-                "For a PDF, how many pages to render from the front. "
+                "For a PDF as pages, how many to render from the front. "
                 f"Defaults to {default}. Pass null for every page, up to "
                 f"{MAX_PDF_PAGES}, and expect roughly two thousand tokens per page."
             ),
@@ -184,7 +184,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         be read. PDF as **pictures of its pages**, first {pages} unless
         `max_pages` says otherwise — check `pages` against `pagesShown` and
         raise it, or pass null for up to {limit}, if the rest matters. For a
-        long PDF or its exact wording, pass `pdf_as` "pdf" if you can open
+        long PDF or its exact wording, pass `pdf_as` "file" if you can open
         files: the PDF itself arrives as a file. Images as images. Anything
         else as an embedded binary.
         """
@@ -203,7 +203,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         # takes seconds of CPU, and on the event loop every other call this
         # server is answering would wait for it.
         return await asyncio.to_thread(
-            delivery.load_inline, uri, settings, pages, pdf_as == "pdf"
+            delivery.load_inline, uri, settings, pages, pdf_as == "file"
         )
 
     # The page default is configurable, so both the schema and the description

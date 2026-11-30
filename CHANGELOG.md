@@ -16,9 +16,9 @@ housekeeping are out of scope here — design decisions live in
 ### Added
 
 - **`read_download` can hand over a PDF whole.** With `pdf_as` set to
-  `"pdf"` the file goes into the answer as itself, an embedded resource
+  `"file"` the PDF goes into the answer as itself, an embedded resource
   with `application/pdf`, instead of as pictures of its pages, and
-  `deliveredAs` says `pdf`. Nothing is rendered, the 5 MiB ceiling still
+  `deliveredAs` says `file`. Nothing is rendered, the 5 MiB ceiling still
   applies, and pictures of the pages stay the default. The description
   suggests it for a long PDF or its exact wording, to a model that can
   open files. Claude Desktop saves the file in the chat's sandbox, where
