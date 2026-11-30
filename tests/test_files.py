@@ -313,6 +313,19 @@ async def test_a_file_put_there_by_hand_is_readable_under_the_name_listed(
     assert (result.structured_content or {})["deliveredAs"] == "pages"
 
 
+@pytest.mark.parametrize("name", ["a b.txt", "a&b.txt", "..a_b.txt"])
+async def test_a_link_reads_only_the_file_it_names(tmp_path: Path, name: str) -> None:
+    """A name that only sanitizes to a file's name is not that file."""
+    (tmp_path / "a_b.txt").write_text("not the one asked for", encoding="utf-8")
+    server, provider = server_with(recorder(), download_path=tmp_path)
+    uri = f"lexware://download/{name}"
+
+    with pytest.raises(ToolError, match="No download with"):
+        await server.call_tool("read_download", {"uri": uri})
+    with pytest.raises(ResourceNotFoundError):
+        await server.read_resource(uri)
+
+
 async def test_downloads_are_not_resources_while_no_download_tool_is_on(
     tmp_path: Path,
 ) -> None:

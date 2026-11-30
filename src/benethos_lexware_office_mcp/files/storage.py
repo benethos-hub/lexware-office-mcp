@@ -323,19 +323,17 @@ def resolve(name: str, directory: Path) -> Path | None:
     was ever tied to a process. The result is checked to be inside
     ``directory``, because the name arrives from the caller.
 
-    The name is tried as given first, then percent-decoded, then sanitized.
-    A file this server saved has a sanitized name already, but the directory
-    is listed as it is, and a file put there by hand - ``my invoice.pdf`` -
-    was listed as a resource under its own name and then looked up here
-    under a sanitized one it did not have.
+    The name is tried as given first, then percent-decoded. A file this
+    server saved has a sanitized name already, and the directory is listed
+    as it is, so a file put there by hand - ``my invoice.pdf`` - is found
+    under the name it was listed with. Nothing else is tried: a near match
+    would answer for a file the link does not name.
 
     A file :func:`_never_served` names is not found, whichever spelling
     reached it.
     """
     base = directory.resolve()
-    for attempt in dict.fromkeys(
-        (_one_component(name), _one_component(unquote(name)), _safe_name(name))
-    ):
+    for attempt in dict.fromkeys((_one_component(name), _one_component(unquote(name)))):
         if not attempt or _never_served(attempt):
             continue
         candidate = (directory / attempt).resolve()

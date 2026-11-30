@@ -95,11 +95,21 @@ def _plain_optional(schema: Any) -> Any:
     "default": null}``, and the default already says the field may be left
     out. Only the published schema loses the null branch: a call is validated
     against the argument model, which still takes an explicit null.
+
+    **Only where the default is null.** Where it is something else, null is
+    a value of its own - ``max_pages`` reads it as every page - and a field
+    without a default is required, so in both the pair stays.
     """
     if not isinstance(schema, dict):
         return schema
     branches = schema.get("anyOf")
-    if isinstance(branches, list) and len(branches) == 2 and _NULL in branches:
+    if (
+        isinstance(branches, list)
+        and len(branches) == 2
+        and _NULL in branches
+        and "default" in schema
+        and schema["default"] is None
+    ):
         other = branches[1] if branches[0] == _NULL else branches[0]
         if isinstance(other, dict):
             rest = {key: value for key, value in schema.items() if key != "anyOf"}
@@ -116,7 +126,7 @@ def _plain_optional(schema: Any) -> Any:
     return plain
 
 
-def _published(tool: Tool) -> Tool:
+def published(tool: Tool) -> Tool:
     """``tool`` as the list sends it, its schemas without what nobody reads.
 
     A copy: the SDK keeps the original, and validates a call against the
@@ -279,16 +289,23 @@ class PolicyServer(MCPServer):
             NotificationOptions(tools_changed=True, resources_changed=True),
         )
 
+    async def every_tool(self) -> list[Tool]:
+        """Every registered tool as the list sends it, enabled or not.
+
+        For what has to be seen before a tool is switched on, such as its
+        cost on the permissions page. :meth:`list_tools` filters this.
+        """
+        return [published(tool) for tool in await super().list_tools()]
+
     async def list_tools(self) -> list[Tool]:
         # One reading of the file for the whole list. Asking `enabled` per
         # tool would open and parse it once per tool, which is fifteen times
         # for an answer that has to be consistent anyway - a file edited
         # halfway through would otherwise produce a list that never existed.
         allowed = self._policy.as_map()
-        tools = await super().list_tools()
         return [
-            _published(tool)
-            for tool in tools
+            tool
+            for tool in await self.every_tool()
             if tool.name in ALWAYS_OFFERED or allowed.get(tool.name, False)
         ]
 

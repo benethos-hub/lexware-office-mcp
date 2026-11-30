@@ -60,8 +60,9 @@ housekeeping are out of scope here — design decisions live in
   gives every field and model, such as "Voucher Date". A tool's own
   title stays. An optional argument is published as its type with a
   null default rather than as an `anyOf` of that type and null, and an
-  explicit null is still accepted. With every tool on, the list shrinks
-  by about 6,900 characters.
+  explicit null is still accepted. An argument whose null means something
+  else than leaving it out, `read_download`'s `max_pages`, keeps its null.
+  With every tool on, the list shrinks by about 6,900 characters.
 - **A download directory that is where the settings live ends the
   start** in one line. `LXO_MCP_DOWNLOAD_DIR` set to the configuration
   directory, or to the directory of the `.env` or the policy file in
@@ -78,6 +79,16 @@ housekeeping are out of scope here — design decisions live in
   `tools.json`.** With `LXO_MCP_DOWNLOAD_DIR` set to the directory the
   settings live in, `read_download` and the resource list offered the
   `.env` with the API key, and the policy file, like any download.
+- **The permissions page shows what a tool costs as the list sends it.**
+  It measured each tool with the schema titles and null pairs the list
+  no longer sends, about 6,900 characters too many with every tool on.
+- **A download link reads only the file it names.** A name that only
+  came out the same once made safe, such as `Rechnung Maerz.txt` for
+  `Rechnung_Maerz.txt`, was answered with that file under the name
+  asked for.
+- **A key saved to a settings file that cannot be read** is no longer
+  answered as a file that is not UTF-8. The answer says the file could
+  not be read, and the log names it.
 
 ## [0.10.9] - 2026-11-30
 

@@ -17,8 +17,6 @@ from __future__ import annotations
 import asyncio
 import json
 
-from mcp.server.mcpserver import MCPServer
-
 from ..server import build_server
 from ..settings import Settings
 
@@ -55,8 +53,9 @@ async def _measure(settings: Settings) -> dict[str, int]:
     server = build_server(settings)
     # Deliberately the unfiltered listing. `PolicyServer.list_tools` answers
     # with what this installation has switched on, and the cost of a tool has
-    # to be visible before it is switched on, not after.
-    tools = await MCPServer.list_tools(server)
+    # to be visible before it is switched on, not after. Each tool as the
+    # list sends it, its schemas trimmed.
+    tools = await server.every_tool()
     return {
         tool.name: len(
             json.dumps(

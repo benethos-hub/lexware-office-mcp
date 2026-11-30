@@ -257,9 +257,7 @@ class Settings:
             logbook.lifecycle.late_key_unreadable(self.late_key_file)
             raise ConfigError(
                 "No API key could be read: the settings file a key is saved to "
-                "is not UTF-8 text. Save it as UTF-8, which every editor "
-                "offers, and the next call reads it. The server's log names "
-                "the file."
+                "could not be read. The server's log names the file."
             ) from None
         raw = saved.get("LXO_MCP_API_KEY", "").strip()
         key = credential(raw or None, name="LXO_MCP_API_KEY")

@@ -9,7 +9,7 @@ import pytest
 from mcp.types import TextContent
 
 from benethos_lexware_office_mcp.errors import ConflictError
-from benethos_lexware_office_mcp.server import build_server
+from benethos_lexware_office_mcp.server import _plain_optional, build_server
 from benethos_lexware_office_mcp.settings import Settings
 from benethos_lexware_office_mcp.tools._base import require_version, unwrap
 
@@ -107,13 +107,15 @@ async def test_the_list_sends_no_generated_schema_title() -> None:
 
 
 def _null_pairs(schema: object) -> int:
-    """How many two-branch `anyOf` with a null branch ``schema`` holds."""
+    """How many two-branch `anyOf` with a null branch and a null default."""
     if isinstance(schema, dict):
         branches = schema.get("anyOf")
         own = int(
             isinstance(branches, list)
             and len(branches) == 2
             and {"type": "null"} in branches
+            and "default" in schema
+            and schema["default"] is None
         )
         return own + sum(_null_pairs(value) for value in schema.values())
     if isinstance(schema, list):
@@ -122,7 +124,11 @@ def _null_pairs(schema: object) -> int:
 
 
 async def test_an_optional_argument_is_published_as_its_type() -> None:
-    """`X | None = None` is sent as X with a null default, not as a pair."""
+    """`X | None = None` is sent as X with a null default, not as a pair.
+
+    Only where the default is null: elsewhere null means something else
+    than leaving the field out, see ``test_a_null_that_means_something_stays``.
+    """
     server = build_server(Settings())
     tools = {tool.name: tool for tool in await server.list_tools()}
     for tool in tools.values():
@@ -131,6 +137,18 @@ async def test_an_optional_argument_is_published_as_its_type() -> None:
     assert email["type"] == "string"
     assert email["default"] is None
     assert email["description"]
+
+
+@pytest.mark.parametrize(
+    "schema",
+    [
+        {"anyOf": [{"type": "integer"}, {"type": "null"}], "default": 5},
+        {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+    ],
+)
+def test_a_null_that_means_something_stays(schema: dict[str, object]) -> None:
+    """A default other than null, or none at all: the pair is the meaning."""
+    assert _plain_optional(schema) == schema
 
 
 async def test_a_call_is_still_checked_against_the_full_argument_model() -> None:
