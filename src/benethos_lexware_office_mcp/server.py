@@ -16,7 +16,7 @@ import contextlib
 import functools
 import re
 import weakref
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -63,33 +63,44 @@ _SUBSCHEMA_LISTS = ("anyOf", "oneOf", "allOf", "prefixItems")
 _SUBSCHEMA_MAPS = ("properties", "$defs")
 
 
-def _lean(schema: Any) -> Any:
-    """A copy of ``schema`` without the `title` pydantic gives every model and field.
+def _walk(schema: Any, step: Callable[[dict[str, Any]], dict[str, Any]]) -> Any:
+    """A copy of ``schema`` with ``step`` applied to it and to every subschema.
+
+    ``step`` sees a node before its subschemas are walked, so what it puts in
+    place is walked as well.
+    """
+    if not isinstance(schema, dict):
+        return schema
+    walked: dict[str, Any] = {}
+    for key, value in step(schema).items():
+        if key in _SUBSCHEMA:
+            value = _walk(value, step)
+        elif key in _SUBSCHEMA_LISTS and isinstance(value, list):
+            value = [_walk(item, step) for item in value]
+        elif key in _SUBSCHEMA_MAPS and isinstance(value, dict):
+            value = {name: _walk(item, step) for name, item in value.items()}
+        walked[key] = value
+    return walked
+
+
+def _untitled(node: dict[str, Any]) -> dict[str, Any]:
+    """``node`` without the `title` pydantic gives every model and field.
 
     "Voucher Date" for `voucher_date`, "create_voucherArguments" for the
     arguments: nothing a model or a client acts on, and 8% of the tool list.
     """
-    if not isinstance(schema, dict):
-        return schema
-    lean: dict[str, Any] = {}
-    for key, value in schema.items():
-        if key == "title" and isinstance(value, str):
-            continue
-        if key in _SUBSCHEMA:
-            value = _lean(value)
-        elif key in _SUBSCHEMA_LISTS and isinstance(value, list):
-            value = [_lean(item) for item in value]
-        elif key in _SUBSCHEMA_MAPS and isinstance(value, dict):
-            value = {name: _lean(item) for name, item in value.items()}
-        lean[key] = value
-    return lean
+    return {
+        key: value
+        for key, value in node.items()
+        if not (key == "title" and isinstance(value, str))
+    }
 
 
 _NULL = {"type": "null"}
 
 
-def _plain_optional(schema: Any) -> Any:
-    """A copy of ``schema`` with each `anyOf` of one type and null as that type.
+def _collapsed(node: dict[str, Any]) -> dict[str, Any]:
+    """``node`` as its type, where it is an `anyOf` of one type and null.
 
     Pydantic writes ``X | None = None`` as ``{"anyOf": [X, {"type": "null"}],
     "default": null}``, and the default already says the field may be left
@@ -100,30 +111,19 @@ def _plain_optional(schema: Any) -> Any:
     a value of its own - ``max_pages`` reads it as every page - and a field
     without a default is required, so in both the pair stays.
     """
-    if not isinstance(schema, dict):
-        return schema
-    branches = schema.get("anyOf")
+    branches = node.get("anyOf")
     if (
         isinstance(branches, list)
         and len(branches) == 2
         and _NULL in branches
-        and "default" in schema
-        and schema["default"] is None
+        and "default" in node
+        and node["default"] is None
     ):
         other = branches[1] if branches[0] == _NULL else branches[0]
         if isinstance(other, dict):
-            rest = {key: value for key, value in schema.items() if key != "anyOf"}
-            schema = {**other, **rest}
-    plain: dict[str, Any] = {}
-    for key, value in schema.items():
-        if key in _SUBSCHEMA:
-            value = _plain_optional(value)
-        elif key in _SUBSCHEMA_LISTS and isinstance(value, list):
-            value = [_plain_optional(item) for item in value]
-        elif key in _SUBSCHEMA_MAPS and isinstance(value, dict):
-            value = {name: _plain_optional(item) for name, item in value.items()}
-        plain[key] = value
-    return plain
+            rest = {key: value for key, value in node.items() if key != "anyOf"}
+            return {**other, **rest}
+    return node
 
 
 def published(tool: Tool) -> Tool:
@@ -136,8 +136,8 @@ def published(tool: Tool) -> Tool:
     """
     return tool.model_copy(
         update={
-            "input_schema": _plain_optional(_lean(tool.input_schema)),
-            "output_schema": _lean(tool.output_schema),
+            "input_schema": _walk(_walk(tool.input_schema, _untitled), _collapsed),
+            "output_schema": _walk(tool.output_schema, _untitled),
         }
     )
 
