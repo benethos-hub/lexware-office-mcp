@@ -482,7 +482,7 @@ def test_a_late_key_file_not_in_utf8_is_named_on_stderr_alone(
 
 @pytest.mark.usefixtures("no_configuration_from_this_machine")
 def test_a_late_key_file_that_cannot_be_read_is_not_called_the_wrong_encoding(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     """Locked or not permitted, the file is no encoding question."""
     settings, env_file = _started_without_key(tmp_path)
@@ -501,6 +501,9 @@ def test_a_late_key_file_that_cannot_be_read_is_not_called_the_wrong_encoding(
     assert "UTF-8" not in message
     assert str(tmp_path) not in message
     assert tmp_path.as_posix() not in message
+    # Nor on stderr, where the file is named.
+    assert str(env_file) in caplog.text
+    assert "is not UTF-8" not in caplog.text
 
 
 @pytest.mark.usefixtures("no_configuration_from_this_machine")

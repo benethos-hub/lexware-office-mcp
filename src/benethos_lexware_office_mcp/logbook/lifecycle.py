@@ -56,10 +56,13 @@ def settings_from(path: Path | None) -> None:
 def late_key_unreadable(path: Path) -> None:
     """The file a call looked for a newly saved key in, which it cannot read.
 
-    The model is told only that it is not UTF-8, so the file is named here.
+    The model is told only that the file could not be read, so it is named
+    here. Not why: a file that is not UTF-8 and one the system refuses end
+    in the same error, and its text may not travel into a log line.
     """
     _log.warning(
-        "%s is not UTF-8 text, so a key saved to it cannot be read. Save it as UTF-8.",
+        "%s could not be read, so a key saved to it cannot be. Check that it "
+        "is UTF-8 text and that this user may read it.",
         path,
     )
 

@@ -88,7 +88,8 @@ housekeeping are out of scope here — design decisions live in
   asked for.
 - **A key saved to a settings file that cannot be read** is no longer
   answered as a file that is not UTF-8. The answer says the file could
-  not be read, and the log names it.
+  not be read, and the log names it, with both things to check: that it
+  is UTF-8 text and that the user the server runs as may read it.
 
 ## [0.10.9] - 2026-11-30
 
