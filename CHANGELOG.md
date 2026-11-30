@@ -24,6 +24,14 @@ housekeeping are out of scope here — design decisions live in
   open files. Claude Desktop saves the file in the chat's sandbox, where
   a model without code execution cannot reach it.
 
+### Changed
+
+- **`create_sales_document` points to `create_voucher`.** Its description
+  now sends a purchase or a receipt to `create_voucher` and says the
+  answer is the new id and `version`, not the document. What each kind of
+  document requires is left to the field descriptions, which already say
+  it.
+
 ## [0.10.9] - 2026-11-30
 
 A patch release for the container image and the pinned extension,

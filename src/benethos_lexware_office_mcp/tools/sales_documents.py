@@ -212,13 +212,11 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         A draft can still be edited or deleted in the web app. `finalize`
         issues it instead and the API cannot take that back. Set it **only
         when the user asked to issue the document**, never on your own
-        initiative. It needs `confirm` too.
+        initiative.
 
-        Each kind wants one thing of its own: `shipping_date` for an invoice,
-        order confirmation and delivery note, `expiration_date` for a
-        quotation, `preceding_sales_voucher_id` for a dunning.
-
-        Totals are added up by the API from the lines.
+        For a purchase or a receipt, which is a bookkeeping record, use
+        `create_voucher`. Answers with the new id and `version`, not the
+        document.
         """
         require_finalize_confirmed(
             finalize,
