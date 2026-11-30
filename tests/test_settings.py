@@ -525,3 +525,55 @@ def test_without_a_named_file_the_key_is_looked_for_where_setup_writes_it(
 def test_injected_settings_look_nowhere() -> None:
     """The suite's own settings never read a file behind its back."""
     assert load_settings({}).late_key_file is None
+
+
+# -- a download directory that holds the settings ------------------------------
+
+
+@pytest.mark.usefixtures("no_configuration_from_this_machine")
+@pytest.mark.parametrize("same", [True, False])
+def test_a_download_directory_that_holds_the_env_ends_the_start(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, same: bool
+) -> None:
+    """The clean-up deletes what looks like a download, and tools.json does."""
+    monkeypatch.setattr(C.os, "environ", {})
+    downloads = tmp_path if same else tmp_path / "downloads"
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        f"LXO_MCP_DOWNLOAD_DIR={downloads.as_posix()}\n", encoding="utf-8"
+    )
+
+    if not same:
+        assert load_settings(env_file=env_file).download_path == downloads
+        return
+    with pytest.raises(ConfigError, match="LXO_MCP_DOWNLOAD_DIR names") as refused:
+        load_settings(env_file=env_file)
+    assert str(tmp_path) not in str(refused.value)
+    assert tmp_path.as_posix() not in str(refused.value)
+
+
+def test_a_download_directory_that_holds_the_policy_file_ends_the_start(
+    tmp_path: Path,
+) -> None:
+    policy = tmp_path / "tools.json"
+
+    with pytest.raises(ConfigError, match="LXO_MCP_DOWNLOAD_DIR names"):
+        load_settings(
+            {"LXO_MCP_DOWNLOAD_DIR": str(tmp_path), "LXO_MCP_TOOL_POLICY": str(policy)}
+        )
+
+
+def test_the_check_leaves_the_configuration_of_this_machine_alone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Injected settings never look for the .env or the policy file."""
+
+    def searched(*args: object, **kwargs: object) -> Path:
+        raise AssertionError("the configuration of this machine was searched")
+
+    monkeypatch.setattr(L, "env_file_in_effect", searched)
+    monkeypatch.setattr(L, "tool_policy_file", searched)
+
+    settings = load_settings({"LXO_MCP_DOWNLOAD_DIR": str(tmp_path)})
+
+    assert settings.download_path == tmp_path

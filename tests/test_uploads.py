@@ -350,6 +350,9 @@ NETWORK_PATHS = [
     r"\\server\share\receipt.pdf",
     "//server/share/receipt.pdf",
     r"\\server@8080\share\receipt.pdf",
+    # The NT object prefix: another spelling of a share, and of a drive.
+    r"\??\UNC\server\share\receipt.pdf",
+    r"\??\C:\receipt.pdf",
 ]
 
 

@@ -62,6 +62,22 @@ housekeeping are out of scope here — design decisions live in
   null default rather than as an `anyOf` of that type and null, and an
   explicit null is still accepted. With every tool on, the list shrinks
   by about 6,900 characters.
+- **A download directory that is where the settings live ends the
+  start** in one line. `LXO_MCP_DOWNLOAD_DIR` set to the configuration
+  directory, or to the directory of the `.env` or the policy file in
+  effect, put both in reach of the clean-up, which would delete
+  `tools.json` like an old download.
+
+### Fixed
+
+- **An upload path starting with `\??\` is refused** like any other
+  network path. On Windows that prefix reaches a share as well, as in
+  `\??\UNC\host\share\receipt.pdf`, and got past the check that keeps
+  the server from connecting to a host the path names.
+- **The download tools never list or hand out a dot-file or a
+  `tools.json`.** With `LXO_MCP_DOWNLOAD_DIR` set to the directory the
+  settings live in, `read_download` and the resource list offered the
+  `.env` with the API key, and the policy file, like any download.
 
 ## [0.10.9] - 2026-11-30
 

@@ -8,6 +8,7 @@ reading and writing a ``.env`` itself is ``envfile``.
 
 from __future__ import annotations
 
+import contextlib
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -316,7 +317,7 @@ def load_settings(
 
     allowed_hosts = csv_tuple(get("ALLOWED_HOSTS"))
 
-    return Settings(
+    settings = Settings(
         api_key=api_key,
         base_url=https_url(get("BASE_URL"), DEFAULT_BASE_URL, name="LXO_MCP_BASE_URL"),
         app_base_url=https_url(
@@ -362,6 +363,61 @@ def load_settings(
         setup_prompt=setup_prompt,
         late_key_file=late_key_file,
     )
+    _refuse_the_settings_directory(
+        settings, cwd, env_file, real=env is None, named=env_file is not None
+    )
+    return settings
+
+
+def _refuse_the_settings_directory(
+    settings: Settings,
+    cwd: Path | None,
+    env_file: Path | None,
+    *,
+    real: bool,
+    named: bool,
+) -> None:
+    """Refuse a download directory that is where the settings live.
+
+    The configuration directory, the directory of the ``.env`` in effect,
+    or that of the policy file. The download tools never hand a settings
+    file out, but the clean-up deletes what looks like a download, and
+    ``tools.json`` does.
+
+    An injected ``env`` never touches the user's configuration directory,
+    so the ``.env`` in effect is looked for only in the real environment or
+    when a file is named, and the policy file only in the real environment
+    unless a setting names it. A directory that cannot be found or resolved
+    is not compared.
+    """
+    if settings.download_path is None:
+        return
+    places: list[Path] = []
+    with contextlib.suppress(ConfigError):
+        places.append(locations.config_dir())
+    if real or named:
+        found = locations.env_file_in_effect(cwd, env_file)
+        if found is not None:
+            places.append(found.parent)
+    if settings.tool_policy_path is not None:
+        places.append(settings.tool_policy_path.parent)
+    elif real:
+        with contextlib.suppress(ConfigError):
+            places.append(locations.tool_policy_file().parent)
+    try:
+        downloads = settings.download_path.resolve()
+    except OSError:
+        return
+    for place in places:
+        try:
+            same = place.resolve() == downloads
+        except OSError:
+            continue
+        if same:
+            raise ConfigError(
+                "LXO_MCP_DOWNLOAD_DIR names the directory the settings live "
+                "in. Choose a directory of its own."
+            )
 
 
 def _file_a_key_is_saved_to(cwd: Path | None, env_file: Path | None) -> Path | None:
