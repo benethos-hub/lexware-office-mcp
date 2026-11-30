@@ -146,7 +146,6 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         get in touch. A row marked `archived` is no longer in active use.
 
         Filters combine with AND. Giving none lists the account in name order.
-        Read `page` before asking for another one.
         """
         payload = await provider.get().contacts(
             name=name,
