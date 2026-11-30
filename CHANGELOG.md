@@ -13,6 +13,15 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-11-30
+
+A minor release, because an installation can trip over it: a download
+directory that is the directory the settings live in now ends the start
+in one line. Four new prompts join the three, `read_download` can hand
+over a PDF whole, the tool descriptions name their neighbours, and the
+tool list is lighter by what its schemas said twice. The auto-update
+extension takes the new prompts with a restart.
+
 ### Added
 
 - **`read_download` can hand over a PDF whole.** With `pdf_as` set to
@@ -2196,7 +2205,8 @@ subscriptions — see the roadmap in [SPECS.md](SPECS.md) section 16, along with
 the questions still open against the live API. The HTTP transport is planned
 for 0.2.0 and will ship with its own authentication in front of the API key.
 
-[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.10.9...HEAD
+[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.10.9...v0.11.0
 [0.10.9]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.10.8...v0.10.9
 [0.10.8]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.10.7...v0.10.8
 [0.10.7]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.10.6...v0.10.7
