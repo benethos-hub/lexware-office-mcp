@@ -55,11 +55,13 @@ housekeeping are out of scope here — design decisions live in
   and tax, which a read by id shows.
 - **`read_download` says how to get more pages in a sentence of its
   own**, rather than after a dash.
-- **The tool list is lighter by the titles of its schemas.** The input
+- **The tool list is lighter by what its schemas said twice.** The input
   and output schemas no longer carry the `title` the schema generator
   gives every field and model, such as "Voucher Date". A tool's own
-  title stays. With every tool on, the list shrinks by about 4,500
-  characters.
+  title stays. An optional argument is published as its type with a
+  null default rather than as an `anyOf` of that type and null, and an
+  explicit null is still accepted. With every tool on, the list shrinks
+  by about 6,900 characters.
 
 ## [0.10.9] - 2026-11-30
 

@@ -106,6 +106,33 @@ async def test_the_list_sends_no_generated_schema_title() -> None:
     assert "title" in tools["create_sales_document"].input_schema["properties"]
 
 
+def _null_pairs(schema: object) -> int:
+    """How many two-branch `anyOf` with a null branch ``schema`` holds."""
+    if isinstance(schema, dict):
+        branches = schema.get("anyOf")
+        own = int(
+            isinstance(branches, list)
+            and len(branches) == 2
+            and {"type": "null"} in branches
+        )
+        return own + sum(_null_pairs(value) for value in schema.values())
+    if isinstance(schema, list):
+        return sum(_null_pairs(item) for item in schema)
+    return 0
+
+
+async def test_an_optional_argument_is_published_as_its_type() -> None:
+    """`X | None = None` is sent as X with a null default, not as a pair."""
+    server = build_server(Settings())
+    tools = {tool.name: tool for tool in await server.list_tools()}
+    for tool in tools.values():
+        assert not _null_pairs(tool.input_schema), tool.name
+    email = tools["search_contacts"].input_schema["properties"]["email"]
+    assert email["type"] == "string"
+    assert email["default"] is None
+    assert email["description"]
+
+
 async def test_a_call_is_still_checked_against_the_full_argument_model() -> None:
     """The published schema is a copy, so validation does not depend on it."""
     server = build_server(Settings())

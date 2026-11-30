@@ -85,16 +85,48 @@ def _lean(schema: Any) -> Any:
     return lean
 
 
+_NULL = {"type": "null"}
+
+
+def _plain_optional(schema: Any) -> Any:
+    """A copy of ``schema`` with each `anyOf` of one type and null as that type.
+
+    Pydantic writes ``X | None = None`` as ``{"anyOf": [X, {"type": "null"}],
+    "default": null}``, and the default already says the field may be left
+    out. Only the published schema loses the null branch: a call is validated
+    against the argument model, which still takes an explicit null.
+    """
+    if not isinstance(schema, dict):
+        return schema
+    branches = schema.get("anyOf")
+    if isinstance(branches, list) and len(branches) == 2 and _NULL in branches:
+        other = branches[1] if branches[0] == _NULL else branches[0]
+        if isinstance(other, dict):
+            rest = {key: value for key, value in schema.items() if key != "anyOf"}
+            schema = {**other, **rest}
+    plain: dict[str, Any] = {}
+    for key, value in schema.items():
+        if key in _SUBSCHEMA:
+            value = _plain_optional(value)
+        elif key in _SUBSCHEMA_LISTS and isinstance(value, list):
+            value = [_plain_optional(item) for item in value]
+        elif key in _SUBSCHEMA_MAPS and isinstance(value, dict):
+            value = {name: _plain_optional(item) for name, item in value.items()}
+        plain[key] = value
+    return plain
+
+
 def _published(tool: Tool) -> Tool:
     """``tool`` as the list sends it, its schemas without what nobody reads.
 
     A copy: the SDK keeps the original, and validates a call against the
     argument model rather than against either schema. The tool's own `title`
-    is not a schema title and stays.
+    is not a schema title and stays. An output schema keeps its null
+    branches, since there they say what an answer may hold.
     """
     return tool.model_copy(
         update={
-            "input_schema": _lean(tool.input_schema),
+            "input_schema": _plain_optional(_lean(tool.input_schema)),
             "output_schema": _lean(tool.output_schema),
         }
     )

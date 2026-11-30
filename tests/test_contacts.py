@@ -372,6 +372,22 @@ async def test_the_role_filter_becomes_the_flag_the_api_understands() -> None:
     assert "customer" not in handler.query
 
 
+async def test_an_explicit_null_is_taken_as_a_filter_left_out() -> None:
+    """The published schema says string for `email`, the call still takes null.
+
+    The list sends an optional argument as its type with a null default, see
+    `test_tool_base.py`, and validation runs against the argument model.
+    """
+    handler = always(PAGE)
+    provider = fast_provider(handler)
+    server = build_server(Settings(api_key=API_KEY), provider)
+
+    result = await server.call_tool("search_contacts", {"name": "Bei", "email": None})
+
+    assert result.is_error is not True
+    assert "email" not in handler.query
+
+
 async def test_role_any_constrains_nothing() -> None:
     handler = always(PAGE)
     provider = fast_provider(handler)
