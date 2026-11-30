@@ -313,7 +313,7 @@ which is the condition under which showing them is honest. Once a file exists
 the boxes follow it, including a file that deliberately enables nothing.
 
 **What a tool costs is shown next to it.** [Section 8](tools.md#8-tools)
-measures the tool list at around 2,000 characters per tool, sent on every
+measures the tool list at around 1,700 characters per tool, sent on every
 request for the life of the server. The permissions page puts that number on
 each row and totals it live, because switching a tool on is a budget decision
 as well as a permission one and nothing else in the project makes that visible.

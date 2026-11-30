@@ -18,7 +18,7 @@ Part of the [concept](../CONCEPT.md): sections 12 to 13.
 | — (upload URL) | `ValidationError`, `UpstreamError` | a URL no prefix of `LXO_MCP_UPLOAD_URLS` covers, or none allowed at all, and that nothing was requested. A file too large, of a type the API does not take, or named as another type, as for a file on disk. A status other than 200, a redirect among them, by its number and never with the page that came with it, a fetch past 30 seconds, no connection - each by the host alone, and that nothing was sent to Lexware |
 | — (policy) | `PermissionDeniedError` | a tool the policy file does not enable, called by a client whose tool list predates the change. Refused before its arguments are checked, since the SDK's refusal of invalid ones names the fields the tool requires and quotes what was sent |
 | — (arguments) | `ToolError` | an argument the tool does not take, by its name when it looks like one and as `?` otherwise, and that nothing was sent. The SDK builds each argument model to drop what it does not know, so such a call ran without the filter and answered as if it had, which is how `only_open` hid paid vouchers (issue #95). Refused only for a tool the policy allows, so a withheld one says nothing about its schema |
-| — (settings) | `ConfigError` | no API key, said with the command that sets one, over stdio the prompt that opens it as well unless `LXO_MCP_SETUP_PROMPT` withholds it, and that a key saved there is used from the next call - never with a path, also when the file a key is saved to cannot be decoded, which stderr names instead. At startup the same class ends the process in one line |
+| — (settings) | `ConfigError` | no API key, said with the command that sets one, over stdio the prompt that opens it as well unless `LXO_MCP_SETUP_PROMPT` withholds it, and that a key saved there is used from the next call - never with a path, also when the file a key is saved to cannot be read, which stderr names instead. At startup the same class ends the process in one line |
 
 **Two lists of issues are in use upstream, and they share no field names.**
 `IssueList` carries `source` and `i18nKey`, which is what a rejected query
@@ -218,12 +218,13 @@ says how to look.
 - **A link keeps working after a restart.** `read_download` and
   `resources/read` both resolve the file from the download directory. The
   file outlives the process, and nothing about a link is tied to one. The
-  name is sanitized and the result checked to be inside the directory, since
-  it arrives from the caller. Its content type comes from the extension,
-  which is the name the API
-  itself chose in its `Content-Disposition`. **That name always carried an
-  extension**, checked 2026-10-08 over every file and every rendered
-  document in the test account (`{id}.pdf`, `{id}.png`,
+  name is taken as given, then percent-decoded, and the result checked to be
+  inside the directory, since it arrives from the caller. Nothing else is
+  tried since 2026-11-30: a name made safe first had answered for a file the
+  link did not name. Its content type comes from the extension, which is the
+  name the API itself chose in its `Content-Disposition`. **That name always
+  carried an extension**, checked 2026-10-08 over every file and every
+  rendered document in the test account (`{id}.pdf`, `{id}.png`,
   `Rechnung_RE0001.pdf`), so a name without one, which would be delivered as
   an opaque blob, is a case the API has not produced. Nothing guards it.
 - **The URI is an MCP resource, listed per file.** A path only means something

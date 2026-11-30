@@ -123,6 +123,17 @@ to one is refused by name with the file that would enable it. The listing
 filter is in `PolicyServer`, one place for every tool there is, so a tool
 added to a module later cannot quietly escape it.
 
+**A description may name a tool the file withholds.** Since 2026-11-30 a
+description says which neighbour to call next, `search_contacts` points at
+`get_contact` and `upload_file` at `attach_file_to_voucher`, and it is one
+text for every installation, so a withheld neighbour stays named in it. A
+model that follows the pointer is answered by the refusal above, by name and
+without an API call, and reads there who decides. The prompts say the same
+before the first call, in the sentence every recipe opens with. The
+descriptions were left alone on purpose: a text that followed the file would
+make the tool list differ between installations, and with it what the list
+costs, for one round trip the refusal already explains.
+
 **One tool the file does not decide: `server_status`**, decided
 2026-10-29. It reads no record and writes nothing, and with every other
 tool off it is what a model can still ask, so it can say why the list is
@@ -267,7 +278,7 @@ doubt which account the permissions being granted apply to.
 
 **It shows what each tool costs in context, which nothing else here does.** A
 tool that is on is sent to the model on every single request, description and
-schemas alike, and [section 8](tools.md#8-tools) measures that at around 2,000
+schemas alike, and [section 8](tools.md#8-tools) measures that at around 1,700
 characters per tool with `create_sales_document` at more than double. The page
 carries a per-row figure and a running total that follows the checkboxes, so a
 policy can be chosen against a budget rather than against a guess. Characters

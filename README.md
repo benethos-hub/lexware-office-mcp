@@ -240,17 +240,19 @@ name.
 
 The download directory is a cache of the last 100 documents. Older downloads
 are deleted when the server starts and after each download, since every
-document is still in Lexware Office and one call away. `LXO_MCP_KEPT_DOWNLOADS`
-changes the number, and `0` keeps everything. A directory you name yourself
-with `LXO_MCP_DOWNLOAD_DIR` is left alone unless you set it there too, and
-even then only files named the way a download is named are deleted: a
-space, an umlaut or an extension such as `.docx` keeps a file out of it. The
-resource list is read from the directory each time a client asks, names the
-same newest downloads, and survives a restart. A new download is announced
-the way a changed tool list is: the server sends
-`notifications/resources/list_changed`, so a client that listed the
-downloads once can ask again rather than keep the list from the start of
-its session. Whether it does is the client's business.
+document is still in Lexware Office and one call away.
+`LXO_MCP_KEPT_DOWNLOADS` changes the number, and `0` keeps everything. A
+directory you name yourself with `LXO_MCP_DOWNLOAD_DIR` is left alone unless
+you set it there too, and even then only files named the way a download is
+named are deleted: a space, an umlaut or an extension such as `.docx` keeps a
+file out of it. It cannot be the directory your settings live in: the server
+then ends its start in one line, since the clean-up would take `tools.json`
+for an old download. The resource list is read from the directory each time a
+client asks, names the same newest downloads, and survives a restart. A new
+download is announced the way a changed tool list is: the server sends
+`notifications/resources/list_changed`, so a client that listed the downloads
+once can ask again rather than keep the list from the start of its session.
+Whether it does is the client's business.
 
 **The resource list is not part of the prompt.** The tool list goes to the
 model with every request. The resource list is sent only when a client asks
@@ -686,7 +688,7 @@ claude mcp add benethos-lexware-office-mcp --scope user -- uvx benethos-lexware-
   who clones that repository.
 - **The prompt Set up Lexware Office** is among the slash commands: type
   `/` and part of its name, and it opens the configuration interface in the
-  browser. The three [recipes](#prompts) are slash commands as well.
+  browser. The seven [recipes](#prompts) are slash commands as well.
 
 Two things worth knowing about either entry:
 
@@ -1000,7 +1002,7 @@ search — except under `setup`, which exists partly to create one.
 | `LXO_MCP_TOOL_POLICY` | Per-tool on/off file, see below | `tools.json`, searched for the way the `.env` is |
 | `LXO_MCP_BASE_URL` | API base URL, `https://` only, since the key travels there | `https://api.lexware.io` |
 | `LXO_MCP_APP_BASE_URL` | Web app base for deeplinks, `https://` only | `https://app.lexware.de` |
-| `LXO_MCP_DOWNLOAD_DIR` | Where downloaded documents land | user cache directory |
+| `LXO_MCP_DOWNLOAD_DIR` | Where downloaded documents land. Not the directory your settings live in, which ends the start | user cache directory |
 | `LXO_MCP_KEPT_DOWNLOADS` | How many downloads the directory keeps, newest first. Older ones are deleted, and fetched again when needed. Only in the default directory unless set, `0` keeps all, while the resource list still names the newest 100 | unset: `100` in the default directory, all in one you name |
 | `LXO_MCP_UPLOAD_DIR` | The only directory the upload tools may read from | anywhere |
 | `LXO_MCP_UPLOAD_URLS` | URL prefixes the upload tools may fetch a file from, comma separated, no wildcards. `http://` only for `127.0.0.1`, `::1` and `localhost`, which are fetched without the proxy `HTTP_PROXY` names | none |
