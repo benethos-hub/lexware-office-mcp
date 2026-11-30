@@ -237,7 +237,8 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
 
         Takes the id of the **voucher**, not of a payment. An `openAmount` of
         0 is the answer to "is it settled" and is reported rather than
-        omitted.
+        omitted. For the document itself use `get_voucher` or
+        `get_sales_document`.
         """
         return formatting.payments(await provider.get().payments(voucher_id))
 

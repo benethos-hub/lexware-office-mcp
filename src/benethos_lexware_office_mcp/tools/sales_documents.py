@@ -98,9 +98,8 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         One API call. With `template_id` it answers with that one template,
         without it with a page of them.
 
-        A row is shorter than the record behind it: what a template will
-        actually invoice, its lines and tax, is only in the record, so read by
-        id to see that.
+        The list leaves out what a template will invoice, its lines and tax.
+        Read one by id to see them.
 
         `recurringTemplateSettings` carries the schedule. `executionStatus`
         says whether it still runs, and `finalize` false means each run leaves

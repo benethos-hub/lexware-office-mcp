@@ -47,6 +47,12 @@ housekeeping are out of scope here — design decisions live in
   The posting category field of a line, in `create_voucher` and
   `update_voucher`, now says only that it takes the id rather than the
   name. Where the id comes from stays in `create_voucher`'s description.
+- **`get_profile`, `get_payments` and `get_recurring_templates` name their
+  neighbours.** `get_profile` points to `server_status` for a connection
+  check that reads nothing of the account, `get_payments` to `get_voucher`
+  and `get_sales_document` for the document itself, and
+  `get_recurring_templates` says plainly that a row leaves out the lines
+  and tax, which a read by id shows.
 
 ## [0.10.9] - 2026-11-30
 
