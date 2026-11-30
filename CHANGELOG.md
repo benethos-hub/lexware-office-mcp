@@ -62,6 +62,11 @@ housekeeping are out of scope here — design decisions live in
   null default rather than as an `anyOf` of that type and null, and an
   explicit null is still accepted. With every tool on, the list shrinks
   by about 6,900 characters.
+- **A download directory that is where the settings live ends the
+  start** in one line. `LXO_MCP_DOWNLOAD_DIR` set to the configuration
+  directory, or to the directory of the `.env` or the policy file in
+  effect, put both in reach of the clean-up, which would delete
+  `tools.json` like an old download.
 
 ### Fixed
 
