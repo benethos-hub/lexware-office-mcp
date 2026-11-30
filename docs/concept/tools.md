@@ -153,7 +153,7 @@ many seconds ago, never a date. The core, always, answered from memory:
 
 ```
 name: benethos-lexware-office-mcp
-version: 0.10.9
+version: 0.11.0
 transport: stdio
 python: 3.15.2
 mcp: 2.3.0

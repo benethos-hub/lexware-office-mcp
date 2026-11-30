@@ -115,8 +115,6 @@ jobs:
         with:
           image: benethos-lexware-office-mcp
           dockerfile: containers/images/lexware-office-mcp/Dockerfile
-          version-scheme: pep440
-          version-file: pyproject.toml
           cache-scope: buildkit
 
   mcpb-bundle:
