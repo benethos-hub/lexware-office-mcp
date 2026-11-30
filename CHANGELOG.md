@@ -38,6 +38,11 @@ housekeeping are out of scope here — design decisions live in
   read and compared with what its voucher records: what matches, what
   differs and what the voucher still lacks, with a link to fix it in the
   web app. The first recipe that reads a file. It changes nothing.
+- **A prompt, Find a document.** Everything about one document by its
+  number: type, status, dates, the contact, the lines and totals, what is
+  paid and open with each payment, the files, and the documents it led
+  to, with a link. A number in use more than once is listed and asked
+  about.
 
 ### Changed
 

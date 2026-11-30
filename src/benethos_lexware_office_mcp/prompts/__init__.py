@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING
 from .contact_duplicates import ContactDuplicates
 from .contact_overview import ContactOverview
 from .due_dates_ahead import DueDatesAhead
+from .find_document import FindDocument
 from .missing_receipts import MissingReceipts
 from .open_items import OpenItems
 from .unchecked_receipts import UncheckedReceipts
@@ -43,6 +44,7 @@ _PROMPTS = (
     UncheckedReceipts(),
     ContactOverview(),
     ContactDuplicates(),
+    FindDocument(),
 )
 
 
