@@ -407,8 +407,9 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         An `unchecked` voucher takes new data and stays unchecked until
         `finalize` books it, which needs its number, date, contact and lines.
 
-        If the voucher changed since that read, nothing is written. One that
-        is already paid or booked may be refused whatever the version.
+        One that is already paid or booked may be refused whatever the
+        version. Answers with the id and the new `version`, which the next
+        update needs.
         """
         require_finalize_confirmed(
             finalize,

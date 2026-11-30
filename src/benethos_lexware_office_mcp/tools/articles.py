@@ -245,11 +245,11 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         Read it with `get_article` first: that shows what is there and carries
         the `version` this needs. Two API calls.
 
-        If the article changed since that read, nothing is written and the
-        error says so.
-
         Giving `price` replaces the side named by `leading_price` and leaves
         the other for the API to recompute.
+
+        Answers with the id and the new `version`, which the next update
+        needs.
         """
         client = provider.get()
         current = await client.article(article_id)
