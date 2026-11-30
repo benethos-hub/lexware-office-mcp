@@ -131,8 +131,8 @@ says how to look.
   read a PDF anyway. Instead each download is reported twice: a `path`, which
   is what a client sharing the machine with the server wants, and a `uri` under
   which the client can read the bytes on demand. Both name the same file.
-- **A PDF cannot be delivered to Claude Desktop at all, in any encoding.**
-  Measured on 2026-08-20 by reading the raw JSON-RPC off a real subprocess:
+- **On 2026-08-20 a PDF could not be delivered to Claude Desktop at all.**
+  Measured that day by reading the raw JSON-RPC off a real subprocess:
   the server sends `type: "resource"` with `mimeType: application/pdf` and a
   blob, which is what the specification prescribes and contains no image block
   of any kind. Claude Desktop nevertheless maps a binary embedded resource
@@ -145,12 +145,19 @@ says how to look.
   things follow: re-encoding the same bytes cannot help, and the only way to
   put a PDF in front of that client is to turn it into something else, namely
   its extracted text or its pages rendered as images.
-- **The file itself, when asked for.** `read_download` with `pdf_as`
-  `"pdf"` sends the PDF as that embedded resource, untouched and unrendered,
-  under the same 5 MiB ceiling. It is for a client that takes one, as a
-  client with a sandbox may save it and read it there. Whether Claude
-  Desktop still refuses it is **(to verify)**: the measurement above is
-  from 2026-08-20. Pages stay the default.
+- **Measured again on 2026-11-30, the refusal is gone.** `read_download`
+  with `pdf_as` `"pdf"` sends the PDF as that embedded resource, untouched
+  and unrendered, under the same 5 MiB ceiling. Claude Desktop, whose chat
+  reaches a local server as a remote device by now, saves the blob as a
+  file in the chat's sandbox and tells the model where. With code execution
+  on, the model opens it and reads text and page alike. With it off, the
+  file is saved all the same but out of the model's reach, and it sees that
+  note alone. Neither breaks the turn, and pictures of the pages arrive in
+  both.
+- **So pages stay the default and the model chooses.** The server cannot
+  tell whether a client has a sandbox, the model can. The description says
+  to pass `"pdf"` when it can open files, where every page arrives and its
+  text costs less than a picture of each.
 - **So a PDF is delivered as pictures of its pages.** `read_download` renders
   them rather than handing over bytes no client will show, and **the rendered
   pages were confirmed to arrive in Claude Desktop on 2026-08-20**: the client

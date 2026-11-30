@@ -169,7 +169,8 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
             Field(
                 description=(
                     "A PDF as pictures of its pages, which every client can "
-                    "show, or as the file itself, which only some accept."
+                    "show, or as the file itself, for a model that can open "
+                    "files."
                 )
             ),
         ] = "pages",
@@ -182,9 +183,11 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         What arrives depends on the file: XML as **text**, so an XRechnung can
         be read. PDF as **pictures of its pages**, first {pages} unless
         `max_pages` says otherwise — check `pages` against `pagesShown` and
-        raise it, or pass null for up to {limit}, if the rest matters. With
-        `pdf_as` "pdf" the PDF itself, if the client takes it. Images as
-        images. Anything else as an embedded binary.
+        raise it, or pass null for up to {limit}, if the rest matters. If you
+        can open files yourself, pass `pdf_as` "pdf": the PDF itself arrives
+        as a file, every page, and its text costs less than pictures. If not,
+        it arrives as a note only. Images as images. Anything else as an
+        embedded binary.
         """
         if resources.name_of(uri) is None:
             raise ValidationError(
