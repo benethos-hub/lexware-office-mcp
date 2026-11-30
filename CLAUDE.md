@@ -126,8 +126,9 @@ src/benethos_lexware_office_mcp/
     status.py     # server_status, the one tool outside the policy file
   prompts/        # recipes a person picks in the client, offered whatever
     _base.py      # the policy says: the Prompt class and the shared texts
-    <name>.py     # one module per prompt: open_items, missing_receipts,
-                  # contact_overview
+    <name>.py     # one module per prompt: open_items, due_dates_ahead,
+                  # missing_receipts, unchecked_receipts, contact_overview,
+                  # contact_duplicates, find_document
 docs/             # CONCEPT.md, the overview with every section, beside it
                   # ARCHITECTURE.md, LOGGING.md, ROADMAP.md and
                   # RELEASING.md, and concept/, one file per topic

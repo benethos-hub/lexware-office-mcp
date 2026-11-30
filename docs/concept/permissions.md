@@ -278,7 +278,7 @@ doubt which account the permissions being granted apply to.
 
 **It shows what each tool costs in context, which nothing else here does.** A
 tool that is on is sent to the model on every single request, description and
-schemas alike, and [section 8](tools.md#8-tools) measures that at around 2,000
+schemas alike, and [section 8](tools.md#8-tools) measures that at around 1,700
 characters per tool with `create_sales_document` at more than double. The page
 carries a per-row figure and a running total that follows the checkboxes, so a
 policy can be chosen against a budget rather than against a guess. Characters

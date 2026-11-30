@@ -110,7 +110,10 @@ Windows connects to the host on the first call that touches such a path,
 `resolve()` included, and signs in as the user running the server: 21 seconds
 against an address that did not answer, measured 2026-10-28, before the
 directory check had refused anything. So the share is compared as text before
-the file system is asked, the same way on every platform.
+the file system is asked, the same way on every platform. The NT object
+prefix reaches the same hosts in another spelling, `\??\UNC\host\share`, and
+no upload has to be written that way, so since 2026-11-30 a path starting
+with `\??\` is refused whatever the directory.
 
 **No URL without the setting.** The model chooses the URL, and a model reads
 email. Without a list, one prompt in a message could have this server fetch
