@@ -28,6 +28,11 @@ housekeeping are out of scope here — design decisions live in
   email address, with how many documents hang on each and a link. Lexware
   allows a second contact of the same name, and a later document may
   attach to either. It reads and merges nothing.
+- **A prompt, Due dates ahead.** What falls due in the coming weeks,
+  six unless the person says how many, owed to the company and owed by
+  it, week by week from the Monday of this week. What is overdue already
+  stands on top, and the invoices the recurring templates will issue
+  count as expected, up to ten of them read. It reads and never writes.
 
 ### Changed
 

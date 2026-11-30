@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING
 
 from .contact_duplicates import ContactDuplicates
 from .contact_overview import ContactOverview
+from .due_dates_ahead import DueDatesAhead
 from .missing_receipts import MissingReceipts
 from .open_items import OpenItems
 
@@ -36,6 +37,7 @@ __all__ = ["register_prompts"]
 # The order of this tuple is the order a client lists the prompts in.
 _PROMPTS = (
     OpenItems(),
+    DueDatesAhead(),
     MissingReceipts(),
     ContactOverview(),
     ContactDuplicates(),

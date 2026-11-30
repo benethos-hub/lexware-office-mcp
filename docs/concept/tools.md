@@ -298,7 +298,7 @@ It is also the only tool for which the `irreversible` preset differs from
 
 ### Prompts
 
-Four prompts in `prompts/` are recipes a person picks in the client, Claude
+Five prompts in `prompts/` are recipes a person picks in the client, Claude
 Desktop from the "+" menu, Claude Code as a slash command. Each returns one
 user message that names the tools to call, in which order, and the traps of
 the books to mind. A prompt asks Lexware nothing and writes no log line, the
@@ -307,6 +307,7 @@ tool calls it leads to write theirs. Every recipe reads and none writes.
 | Prompt | Arguments | Tools it chains |
 |--------|-----------|-----------------|
 | `open_items` | `contact?` (every contact when empty) | `search_contacts` for a contact, `search_vouchers` with status open and 250 rows, quotations, order confirmations and delivery notes left out, split into owed to the company and owed by it, `get_deeplink` for each overdue document |
+| `due_dates_ahead` | `weeks?` (six when empty) | `search_vouchers` with status open and 250 rows, every page, quotations, order confirmations and delivery notes left out, split into owed to the company and owed by it, by the week of the due date counted from the Monday of this week, what is overdue as a row of its own on top. `get_recurring_templates`, and a read of up to ten running templates whose next run falls in the span, counted as expected rather than issued. Per currency the sum each way and the difference. `get_deeplink` for the ten largest of each direction |
 | `missing_receipts` | `period?` (a month, a quarter or a year, the last complete month when empty) | `search_vouchers` over the twelve months before the period and the period itself, oldest first, every page, `get_recurring_templates`, `get_deeplink`. Fixed rules for the rhythm of each contact and direction (monthly, quarterly, yearly), what is expected in the period, what is not due yet, what has likely ended, and the drafts and unchecked vouchers of the period |
 | `contact_overview` | `contact` (a name, or a customer or vendor number) | `search_contacts`, `get_contact`, `search_vouchers` twice, the latest 25 and the open ones, `get_deeplink` for the contact |
 | `contact_duplicates` | `scope?` (customers or vendors, every contact when empty) | `search_contacts` with 250 rows, every page, archived ones kept. Fixed rules for a group: the same name once case, spaces, punctuation and a trailing legal form are dropped, a shared email address, or a person's two names in either order. `search_vouchers` with size 1 per member for how many documents hang on it, `get_deeplink` for each member. A group is reported as a suspicion, nothing is merged |
