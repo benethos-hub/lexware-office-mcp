@@ -263,6 +263,89 @@ async def test_something_that_is_not_a_document_still_comes_back_as_a_blob(
     assert result.content[0].type == "resource"
 
 
+async def test_a_pdf_can_come_back_as_the_file_itself(tmp_path: Path) -> None:
+    """The original bytes, for a client that takes a PDF, and nothing rendered."""
+    handler = recorder(headers={"content-type": "application/pdf"})
+    server, provider = server_with(handler, download_path=tmp_path)
+    uri = await downloaded(server, handler)
+
+    result = await server.call_tool("read_download", {"uri": uri, "pdf_as": "pdf"})
+
+    payload = result.structured_content or {}
+    assert payload["deliveredAs"] == "pdf"
+    assert payload["mimeType"] == "application/pdf"
+    assert payload["size"] == len(PDF)
+    assert "pages" not in payload
+    assert len(result.content) == 1
+    block = result.content[0]
+    assert block.type == "resource"
+    assert block.resource.uri == uri
+    assert block.resource.mime_type == "application/pdf"
+    assert base64.b64decode(block.resource.blob) == PDF
+
+
+async def test_asking_for_pages_is_the_default(tmp_path: Path) -> None:
+    handler = recorder(headers={"content-type": "application/pdf"})
+    server, provider = server_with(handler, download_path=tmp_path)
+    uri = await downloaded(server, handler)
+
+    default = await server.call_tool("read_download", {"uri": uri})
+    pages = await server.call_tool("read_download", {"uri": uri, "pdf_as": "pages"})
+
+    assert (default.structured_content or {})["deliveredAs"] == "pages"
+    assert default.structured_content == pages.structured_content
+
+
+async def test_the_file_itself_is_handed_over_without_being_rendered(
+    tmp_path: Path,
+) -> None:
+    """A PDF PDFium cannot open still goes out whole, it is the client's to read."""
+    damaged = b"%PDF-1.4 not really"
+    (tmp_path / "damaged.pdf").write_bytes(damaged)
+    server, provider = server_with(recorder(), download_path=tmp_path)
+
+    result = await server.call_tool(
+        "read_download",
+        {"uri": "lexware://download/damaged.pdf", "pdf_as": "pdf"},
+    )
+
+    assert (result.structured_content or {})["deliveredAs"] == "pdf"
+    assert base64.b64decode(result.content[0].resource.blob) == damaged
+
+
+async def test_asking_for_the_pdf_changes_nothing_for_other_files(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "invoice.xml").write_bytes(b"<Invoice/>")
+    server, provider = server_with(recorder(), download_path=tmp_path)
+
+    result = await server.call_tool(
+        "read_download",
+        {"uri": "lexware://download/invoice.xml", "pdf_as": "pdf"},
+    )
+
+    assert (result.structured_content or {})["deliveredAs"] == "text"
+
+
+async def test_the_file_itself_stays_under_the_ceiling(tmp_path: Path) -> None:
+    huge = b"%PDF-1.4" + b"x" * (5 * 1024 * 1024 + 1)
+    handler = recorder(content=huge, headers={"content-type": "application/pdf"})
+    server, provider = server_with(handler, download_path=tmp_path)
+    uri = await downloaded(server, handler)
+
+    with pytest.raises(ToolError, match="MiB"):
+        await server.call_tool("read_download", {"uri": uri, "pdf_as": "pdf"})
+
+
+async def test_a_form_the_tool_does_not_know_is_refused(tmp_path: Path) -> None:
+    handler = recorder(headers={"content-type": "application/pdf"})
+    server, provider = server_with(handler, download_path=tmp_path)
+    uri = await downloaded(server, handler)
+
+    with pytest.raises(ToolError):
+        await server.call_tool("read_download", {"uri": uri, "pdf_as": "text"})
+
+
 async def test_an_xrechnung_comes_back_as_readable_text(tmp_path: Path) -> None:
     """The case worth having: an e-invoice a model can actually use."""
     invoice = b'<?xml version="1.0"?><Invoice><Total>119.00</Total></Invoice>'
@@ -398,7 +481,7 @@ async def test_the_description_says_which_form_to_expect() -> None:
     tool = next(t for t in await server.list_tools() if t.name == "read_download")
 
     assert tool.description is not None
-    for kind in ("XML", "text", "PDF", "pages", "Image", "binary"):
+    for kind in ("XML", "text", "PDF", "pages", "pdf_as", "Image", "binary"):
         assert kind in tool.description, kind
     assert "No API call" in tool.description
 

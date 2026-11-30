@@ -145,6 +145,12 @@ says how to look.
   things follow: re-encoding the same bytes cannot help, and the only way to
   put a PDF in front of that client is to turn it into something else, namely
   its extracted text or its pages rendered as images.
+- **The file itself, when asked for.** `read_download` with `pdf_as`
+  `"pdf"` sends the PDF as that embedded resource, untouched and unrendered,
+  under the same 5 MiB ceiling. It is for a client that takes one, as a
+  client with a sandbox may save it and read it there. Whether Claude
+  Desktop still refuses it is **(to verify)**: the measurement above is
+  from 2026-08-20. Pages stay the default.
 - **So a PDF is delivered as pictures of its pages.** `read_download` renders
   them rather than handing over bytes no client will show, and **the rendered
   pages were confirmed to arrive in Claude Desktop on 2026-08-20**: the client

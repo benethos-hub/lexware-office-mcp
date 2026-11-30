@@ -34,6 +34,7 @@ __all__ = [
     "LINK_RESOURCES",
     "LinkTarget",
     "MasterDataKind",
+    "PdfAs",
     "RecurringSort",
     "Role",
     "RoleFilter",
@@ -312,6 +313,10 @@ MasterDataKind = Literal[
 
 Format = Literal["pdf", "xml"]
 
+# How `read_download` hands over a PDF: as pictures of its pages, which
+# every client can show, or as the file itself, which only some accept.
+PdfAs = Literal["pages", "pdf"]
+
 
 class Download(BaseModel):
     """What a download reports back.
@@ -347,8 +352,8 @@ class Delivered(BaseModel):
         description=(
             "How the content was put into the answer: 'text' for something "
             "readable such as an XRechnung, 'image' for a picture, 'pages' "
-            "for a PDF rendered to images, or 'binary' for anything the "
-            "client has to handle itself."
+            "for a PDF rendered to images, 'pdf' for the PDF itself, or "
+            "'binary' for anything the client has to handle itself."
         )
     )
     pages: int | None = Field(

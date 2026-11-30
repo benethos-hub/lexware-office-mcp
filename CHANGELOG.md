@@ -13,6 +13,15 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Added
+
+- **`read_download` can hand over a PDF whole.** With `pdf_as` set to
+  `"pdf"` the file goes into the answer as itself, an embedded resource
+  with `application/pdf`, instead of as pictures of its pages, and
+  `deliveredAs` says `pdf`. Nothing is rendered, the 5 MiB ceiling still
+  applies, and pictures of the pages stay the default. Not every client
+  takes a PDF this way.
+
 ## [0.10.9] - 2026-11-30
 
 A patch release for the container image and the pinned extension,

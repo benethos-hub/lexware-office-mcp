@@ -271,7 +271,7 @@ into the answer. What arrives depends on the file:
 | File | Arrives as |
 |---|---|
 | XML | text, so an XRechnung can actually be read |
-| PDF | pictures of its pages, the first 10 by default |
+| PDF | pictures of its pages, the first 10 by default, or with `pdf_as` `"pdf"` the file itself, for a client that takes one |
 | Image | the image |
 | Anything else | an embedded binary for the client to handle |
 
