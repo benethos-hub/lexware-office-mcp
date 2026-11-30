@@ -123,6 +123,17 @@ to one is refused by name with the file that would enable it. The listing
 filter is in `PolicyServer`, one place for every tool there is, so a tool
 added to a module later cannot quietly escape it.
 
+**A description may name a tool the file withholds.** Since 2026-11-30 a
+description says which neighbour to call next, `search_contacts` points at
+`get_contact` and `upload_file` at `attach_file_to_voucher`, and it is one
+text for every installation, so a withheld neighbour stays named in it. A
+model that follows the pointer is answered by the refusal above, by name and
+without an API call, and reads there who decides. The prompts say the same
+before the first call, in the sentence every recipe opens with. The
+descriptions were left alone on purpose: a text that followed the file would
+make the tool list differ between installations, and with it what the list
+costs, for one round trip the refusal already explains.
+
 **One tool the file does not decide: `server_status`**, decided
 2026-10-29. It reads no record and writes nothing, and with every other
 tool off it is what a model can still ask, so it can say why the list is

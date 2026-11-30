@@ -283,8 +283,10 @@ It is also the only tool for which the `irreversible` preset differs from
 - The docstring is the tool description the model reads, and it is sent on
   **every** request for the life of the server. It carries only what changes a
   caller's decision: what the tool does, what it costs in API calls, when to
-  use it instead of a neighbouring tool, what to fetch first (the `version`
-  before an update), how to read a result the schema does not explain, and what
+  use it instead of a neighbouring tool (which the policy file may withhold,
+  see [section 9.2](permissions.md#92-the-policy)), what to fetch first (the
+  `version` before an update), how to read a result the schema does not
+  explain, and what
   the API cannot take back - which is not the same as what cannot be undone,
   since the web app usually has a way and this server can only speak for the
   interface it uses. Design reasoning stays in these documents, where it is
