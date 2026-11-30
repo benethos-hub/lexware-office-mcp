@@ -60,8 +60,9 @@ housekeeping are out of scope here — design decisions live in
   gives every field and model, such as "Voucher Date". A tool's own
   title stays. An optional argument is published as its type with a
   null default rather than as an `anyOf` of that type and null, and an
-  explicit null is still accepted. With every tool on, the list shrinks
-  by about 6,900 characters.
+  explicit null is still accepted. An argument whose null means something
+  else than leaving it out, `read_download`'s `max_pages`, keeps its null.
+  With every tool on, the list shrinks by about 6,900 characters.
 - **A download directory that is where the settings live ends the
   start** in one line. `LXO_MCP_DOWNLOAD_DIR` set to the configuration
   directory, or to the directory of the `.env` or the policy file in

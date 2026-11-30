@@ -111,6 +111,15 @@ async def test_null_asks_for_all_of_them(tmp_path: Path) -> None:
     assert len([b for b in result.content if b.type == "image"]) == 14
 
 
+async def test_the_published_schema_lets_null_through() -> None:
+    """Its default is not null, so null is a value a client must let pass."""
+    server = build_server(Settings(api_key=API_KEY))
+    tool = next(t for t in await server.list_tools() if t.name == "read_download")
+
+    field = tool.input_schema["properties"]["max_pages"]
+    assert {"type": "null"} in field["anyOf"]
+
+
 async def test_the_default_is_stated_where_the_model_reads_it() -> None:
     """A silent cut-off is only acceptable if the schema admits to it."""
     server = build_server(Settings(api_key=API_KEY))

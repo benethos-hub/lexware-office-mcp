@@ -95,11 +95,21 @@ def _plain_optional(schema: Any) -> Any:
     "default": null}``, and the default already says the field may be left
     out. Only the published schema loses the null branch: a call is validated
     against the argument model, which still takes an explicit null.
+
+    **Only where the default is null.** Where it is something else, null is
+    a value of its own - ``max_pages`` reads it as every page - and a field
+    without a default is required, so in both the pair stays.
     """
     if not isinstance(schema, dict):
         return schema
     branches = schema.get("anyOf")
-    if isinstance(branches, list) and len(branches) == 2 and _NULL in branches:
+    if (
+        isinstance(branches, list)
+        and len(branches) == 2
+        and _NULL in branches
+        and "default" in schema
+        and schema["default"] is None
+    ):
         other = branches[1] if branches[0] == _NULL else branches[0]
         if isinstance(other, dict):
             rest = {key: value for key, value in schema.items() if key != "anyOf"}
