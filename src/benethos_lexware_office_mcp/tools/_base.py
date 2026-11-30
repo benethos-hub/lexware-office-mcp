@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import functools
 import inspect
+import re
 import time
 from collections.abc import Awaitable, Callable
 from typing import Annotated, Any, NamedTuple, get_origin, get_type_hints
@@ -230,9 +231,30 @@ def register_tool(server: MCPServer, func: Callable[..., Awaitable[Any]]) -> Non
 
 
 def tidy(func: Callable[..., Any]) -> None:
-    """Strip the source indentation from ``func``'s docstring, which is sent."""
+    """Make ``func``'s docstring, which is sent, read as the model reads it.
+
+    The source indentation goes, and so do the line breaks the source wraps
+    at: a paragraph reaches the client as one line, so a sentence is not cut
+    in two. A blank line still separates paragraphs, and a line starting with
+    ``- `` still starts an item of its own.
+    """
     if func.__doc__:
-        func.__doc__ = inspect.cleandoc(func.__doc__)
+        func.__doc__ = unwrap(inspect.cleandoc(func.__doc__))
+
+
+def unwrap(text: str) -> str:
+    """``text`` with each paragraph and each ``- `` item joined onto one line."""
+    paragraphs = []
+    for paragraph in re.split(r"\n\s*\n", text):
+        lines: list[str] = []
+        for line in paragraph.splitlines():
+            line = line.strip()
+            if lines and not line.startswith("- "):
+                lines[-1] = f"{lines[-1]} {line}"
+            else:
+                lines.append(line)
+        paragraphs.append("\n".join(lines))
+    return "\n\n".join(paragraphs)
 
 
 def _returns_record(func: Callable[..., Any]) -> bool:

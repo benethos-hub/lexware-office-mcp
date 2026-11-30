@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 import pytest
 from mcp.types import TextContent
@@ -10,7 +11,7 @@ from mcp.types import TextContent
 from benethos_lexware_office_mcp.errors import ConflictError
 from benethos_lexware_office_mcp.server import build_server
 from benethos_lexware_office_mcp.settings import Settings
-from benethos_lexware_office_mcp.tools._base import require_version
+from benethos_lexware_office_mcp.tools._base import require_version, unwrap
 
 
 async def test_a_tool_answering_with_a_record_publishes_no_schema_for_it() -> None:
@@ -58,3 +59,19 @@ def test_a_record_without_a_version_is_a_conflict_too() -> None:
     """None is not the version the caller quoted, so nothing is sent."""
     with pytest.raises(ConflictError):
         require_version({}, 0, noun="article", reader="get_article")
+
+
+async def test_a_description_breaks_a_line_only_between_paragraphs() -> None:
+    """The source wraps at 88 columns, and a sentence cut there reads choppy.
+
+    A line break is left only where a paragraph ends or a ``- `` item starts.
+    """
+    server = build_server(Settings())
+    for tool in await server.list_tools():
+        assert tool.description is not None
+        assert not re.search(r"(?<!\n)\n(?!\n|- )", tool.description), tool.name
+
+
+def test_unwrap_keeps_paragraphs_and_list_items() -> None:
+    text = "One line\nand its rest.\n\nA list:\n- first\n  item\n- second"
+    assert unwrap(text) == "One line and its rest.\n\nA list:\n- first item\n- second"
