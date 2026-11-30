@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import dataclasses
+import json
 import re
 import subprocess
 import sys
@@ -14,6 +16,7 @@ import pytest
 from benethos_lexware_office_mcp.configui import cost, pages, probe, templates
 from benethos_lexware_office_mcp.configui.state import EDITABLE_KEYS, Installation
 from benethos_lexware_office_mcp.policy import ToolPolicy, known_tools
+from benethos_lexware_office_mcp.server import build_server
 from benethos_lexware_office_mcp.settings import Settings, locations
 from helpers import installation
 
@@ -251,6 +254,19 @@ def test_the_cost_counts_what_is_sent_whatever_is_on(inst: Installation) -> None
     assert f'<span id="cost">{templates.de(sent)}</span>' in permissions
     assert f'data-always="{costs["server_status"]}"' in permissions
     assert 'value="server_status"' not in permissions
+
+
+def test_each_cost_is_the_tool_as_the_list_sends_it() -> None:
+    """Measured on the trimmed schemas, not on what the SDK holds."""
+    settings = Settings()
+    costs = cost.tool_costs(settings)
+    sent = asyncio.run(build_server(settings).list_tools())
+
+    assert len(sent) == len(known_tools()) + 1  # every tool on, and server_status
+    for tool in sent:
+        dumped = tool.model_dump(exclude_none=True, by_alias=True)
+        compact = json.dumps(dumped, separators=(",", ":"), default=str)
+        assert costs[tool.name] == len(compact), tool.name
 
 
 def test_the_files_in_use_are_named_with_their_state(inst: Installation) -> None:

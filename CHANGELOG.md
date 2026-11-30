@@ -79,6 +79,9 @@ housekeeping are out of scope here — design decisions live in
   `tools.json`.** With `LXO_MCP_DOWNLOAD_DIR` set to the directory the
   settings live in, `read_download` and the resource list offered the
   `.env` with the API key, and the policy file, like any download.
+- **The permissions page shows what a tool costs as the list sends it.**
+  It measured each tool with the schema titles and null pairs the list
+  no longer sends, about 6,900 characters too many with every tool on.
 
 ## [0.10.9] - 2026-11-30
 
