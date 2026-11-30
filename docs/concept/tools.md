@@ -9,21 +9,23 @@ every request, so a wide surface is paid for continuously. Related endpoints
 are therefore grouped behind one tool with an enum parameter rather than
 exposed one tool per path.
 
-**What the tool list actually costs, measured on 2026-11-30 after
-`read_download` learned to hand over a PDF whole, and before that at every
-change to a description or a parameter since 2026-08-21.** Serialized as the
-compact JSON a `tools/list` answer is, twenty-six tools come to **52,773
-characters**, around 2,000 each, of which `server_status` is 862. Roughly
+**What the tool list actually costs, measured on 2026-11-30 after the
+descriptions were reworked to name their neighbours and to drop what the
+schema already says, the Desktop manifest written again with
+`--sync-manifest`, and before that at every change to a description or a
+parameter since 2026-08-21.** Serialized as the compact JSON a `tools/list`
+answer is, twenty-six tools come to **52,462 characters**, around 2,000
+each, of which `server_status` is 829. Roughly
 13,500 to 16,500 tokens, estimated at 3.2 to 3.8 characters per token rather
 than counted with a tokenizer.
 
 | Part | Characters | Share |
 |---|---|---|
-| Input schemas | 34,793 | 66% |
-| Tool descriptions, the part under a ceiling | 12,044 | 23% |
+| Input schemas | 34,557 | 66% |
+| Tool descriptions, the part under a ceiling | 11,981 | 23% |
 | Output schemas, the three file tools alone | 2,594 | 5% |
 | Annotations | 1,108 | 2% |
-| Names, titles and the rest | ~2,230 | 4% |
+| Names, titles and the rest | ~2,220 | 4% |
 
 The figures move whenever a description is touched, so they carry a date
 rather than a promise. `CLAUDE.md` holds the one-liner that measures them.
@@ -88,13 +90,13 @@ under no ceiling at all and is not visible while writing a docstring, which is
 where it should be watched: `create_voucher` spends 1,634 characters on
 sixteen parameter descriptions, nearly three times its own description.
 
-**The six structured tools carry half of it.** `create_sales_document` (5,307),
-`create_voucher` (4,192), `update_voucher` (4,114), `create_contact` (3,976),
-`update_contact` (3,926) and `search_vouchers` (3,433) come to 47% of the total
+**The six structured tools carry half of it.** `create_sales_document` (5,185),
+`create_voucher` (4,148), `update_voucher` (4,043), `create_contact` (3,976),
+`update_contact` (3,835) and `search_vouchers` (3,433) come to 47% of the total
 between them. Every one of them takes a record's worth of arguments, and the
 largest takes a nested model of line items on top. The policy file of
 [section 9](permissions.md#9-permission-model) is therefore also a context
-lever, not only a permission one: a `read-only` installation sends 23,856
+lever, not only a permission one: a `read-only` installation sends 23,673
 characters, `server_status` included, a little under half.
 
 The numbers move whenever a description does, so they are a measurement with
