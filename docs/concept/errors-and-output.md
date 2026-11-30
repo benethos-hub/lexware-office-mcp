@@ -158,8 +158,11 @@ says how to look.
   tell whether a client has a sandbox, the model can. The description
   suggests `"pdf"` for a long PDF or its exact wording, to a model that can
   open files: every page arrives, and its text costs less than a picture of
-  each. Asked what a one-page receipt said, with code execution on, the
-  model took the pages on 2026-11-30, one call where the file takes two.
+  each. Both choices were measured on 2026-11-30 with code execution on.
+  Asked what a one-page receipt said, the model took the pages, one call
+  where the file takes two. Asked for the exact wording of an invoice
+  PDF, without the parameter named, it took the file and read it with
+  `pdftotext` in its sandbox, lines and columns as printed.
 - **So a PDF is delivered as pictures of its pages.** `read_download` renders
   them rather than handing over bytes no client will show, and **the rendered
   pages were confirmed to arrive in Claude Desktop on 2026-08-20**: the client
