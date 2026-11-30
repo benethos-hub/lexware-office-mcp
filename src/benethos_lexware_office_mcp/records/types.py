@@ -55,13 +55,11 @@ Role = Literal["customer", "vendor"]
 RoleFilter = Literal["customer", "vendor", "any"]
 
 
+# A contact holds at most one billing and one shipping address, which the
+# API enforces: a second entry is refused with
+# ``addresses.billing.size: invalid_value``. Verified 2026-08-20.
 class Address(BaseModel):
-    """One postal address.
-
-    A contact holds at most one billing and one shipping address, which the
-    API enforces: a second entry is refused with
-    ``addresses.billing.size: invalid_value``. Verified 2026-08-20.
-    """
+    """One postal address."""
 
     street: str | None = Field(
         None, description="Street and house number, for example 'Musterweg 1'."
@@ -137,15 +135,13 @@ VoucherType = Literal[
 TaxType = Literal["net", "gross", "vatfree"]
 
 
+# The API checks these against the voucher's totals and refuses a mismatch
+# with ``totalGrossAmount: invalid_total_amount``. It also checks the tax
+# against the tax type: with ``net`` the amount is net and a gross figure is
+# refused as ``voucherItems[0].taxAmount: invalid_taxamount``. Verified
+# 2026-08-20.
 class VoucherItem(BaseModel):
-    """One line of a bookkeeping voucher.
-
-    The API checks these against the voucher's totals and refuses a mismatch
-    with ``totalGrossAmount: invalid_total_amount``. It also checks the tax
-    against the tax type: with ``net`` the amount is net and a gross figure is
-    refused as ``voucherItems[0].taxAmount: invalid_taxamount``. Verified
-    2026-08-20.
-    """
+    """One line of a bookkeeping voucher."""
 
     amount: float = Field(
         description=(
@@ -221,14 +217,12 @@ RecurringSort = Literal[
 LineItemType = Literal["custom", "material", "service", "text"]
 
 
+# The price is one number, and which side it is comes from the document's
+# tax type rather than from the line: a `net` document carries net line
+# prices throughout. The API adds the totals up itself, so nothing here is
+# summed.
 class SalesLineItem(BaseModel):
-    """One line of a sales document.
-
-    The price is one number, and which side it is comes from the document's
-    tax type rather than from the line: a `net` document carries net line
-    prices throughout. The API adds the totals up itself, so nothing here is
-    summed.
-    """
+    """One line of a sales document."""
 
     name: str = Field(description="What the line is called on the document.")
     # Optional because a 'text' line has none of the four below. Every other
@@ -313,14 +307,12 @@ Format = Literal["pdf", "xml"]
 PdfAs = Literal["pages", "file"]
 
 
+# Declared as a model rather than a bare dict so the schema the client sees
+# says what the fields are. `path` and `uri` name the same file: the path is
+# usable when the client shares a machine with the server, the URI when it
+# does not.
 class Download(BaseModel):
-    """What a download reports back.
-
-    Declared as a model rather than a bare dict so the schema the client sees
-    says what the fields are. `path` and `uri` name the same file: the path is
-    usable when the client shares a machine with the server, the URI when it
-    does not.
-    """
+    """What a download reports back."""
 
     path: str = Field(description="Where the file was written on the server.")
     uri: str = Field(
