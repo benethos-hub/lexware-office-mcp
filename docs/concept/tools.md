@@ -12,7 +12,7 @@ exposed one tool per path.
 **What the tool list actually costs, measured on 2026-11-30 after
 `read_download` learned to hand over a PDF whole, and before that at every
 change to a description or a parameter since 2026-08-21.** Serialized as the
-compact JSON a `tools/list` answer is, twenty-six tools come to **52,827
+compact JSON a `tools/list` answer is, twenty-six tools come to **52,767
 characters**, around 2,000 each, of which `server_status` is 862. Roughly
 13,500 to 16,500 tokens, estimated at 3.2 to 3.8 characters per token rather
 than counted with a tokenizer.
@@ -20,7 +20,7 @@ than counted with a tokenizer.
 | Part | Characters | Share |
 |---|---|---|
 | Input schemas | 34,789 | 66% |
-| Tool descriptions, the part under a ceiling | 12,102 | 23% |
+| Tool descriptions, the part under a ceiling | 12,043 | 23% |
 | Output schemas, the three file tools alone | 2,593 | 5% |
 | Annotations | 1,108 | 2% |
 | Names, titles and the rest | ~2,230 | 4% |
@@ -94,7 +94,7 @@ sixteen parameter descriptions, nearly three times its own description.
 between them. Every one of them takes a record's worth of arguments, and the
 largest takes a nested model of line items on top. The policy file of
 [section 9](permissions.md#9-permission-model) is therefore also a context
-lever, not only a permission one: a `read-only` installation sends 23,910
+lever, not only a permission one: a `read-only` installation sends 23,850
 characters, `server_status` included, a little under half.
 
 The numbers move whenever a description does, so they are a measurement with

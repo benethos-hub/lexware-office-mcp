@@ -155,9 +155,11 @@ says how to look.
   note alone. Neither breaks the turn, and pictures of the pages arrive in
   both.
 - **So pages stay the default and the model chooses.** The server cannot
-  tell whether a client has a sandbox, the model can. The description says
-  to pass `"pdf"` when it can open files, where every page arrives and its
-  text costs less than a picture of each.
+  tell whether a client has a sandbox, the model can. The description
+  suggests `"pdf"` for a long PDF or its exact wording, to a model that can
+  open files: every page arrives, and its text costs less than a picture of
+  each. Asked what a one-page receipt said, with code execution on, the
+  model took the pages on 2026-11-30, one call where the file takes two.
 - **So a PDF is delivered as pictures of its pages.** `read_download` renders
   them rather than handing over bytes no client will show, and **the rendered
   pages were confirmed to arrive in Claude Desktop on 2026-08-20**: the client

@@ -183,11 +183,10 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         What arrives depends on the file: XML as **text**, so an XRechnung can
         be read. PDF as **pictures of its pages**, first {pages} unless
         `max_pages` says otherwise — check `pages` against `pagesShown` and
-        raise it, or pass null for up to {limit}, if the rest matters. If you
-        can open files yourself, pass `pdf_as` "pdf": the PDF itself arrives
-        as a file, every page, and its text costs less than pictures. If not,
-        it arrives as a note only. Images as images. Anything else as an
-        embedded binary.
+        raise it, or pass null for up to {limit}, if the rest matters. For a
+        long PDF or its exact wording, pass `pdf_as` "pdf" if you can open
+        files: the PDF itself arrives as a file. Images as images. Anything
+        else as an embedded binary.
         """
         if resources.name_of(uri) is None:
             raise ValidationError(

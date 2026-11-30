@@ -20,10 +20,9 @@ housekeeping are out of scope here — design decisions live in
   with `application/pdf`, instead of as pictures of its pages, and
   `deliveredAs` says `pdf`. Nothing is rendered, the 5 MiB ceiling still
   applies, and pictures of the pages stay the default. The description
-  tells a model that can open files to ask for it: every page arrives,
-  and its text costs less than pictures. Claude Desktop saves the file in
-  the chat's sandbox, where a model without code execution cannot reach
-  it.
+  suggests it for a long PDF or its exact wording, to a model that can
+  open files. Claude Desktop saves the file in the chat's sandbox, where
+  a model without code execution cannot reach it.
 
 ## [0.10.9] - 2026-11-30
 
