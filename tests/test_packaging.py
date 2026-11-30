@@ -307,13 +307,18 @@ def test_the_publishing_environment_is_named_for_the_package() -> None:
 
 
 def test_the_image_is_pushed_under_the_package_name_alone() -> None:
-    """The repository's name got the 0.4 patch releases and none after."""
+    """The repository's name got the 0.4 patch releases and none after.
+
+    The tag is read as PEP 440 and checked against pyproject.toml, which is
+    what the organisation's action does unless told otherwise, so neither
+    input is set here.
+    """
     steps = _publish_steps("ghcr-publish")
 
     assert "uses: benethos-hub/.github/actions/publish/ghcr@main" in steps
     assert "\n          image: benethos-lexware-office-mcp\n" in steps
-    assert "\n          version-scheme: pep440\n" in steps
-    assert "\n          version-file: pyproject.toml\n" in steps
+    assert "version-scheme:" not in steps
+    assert "version-file:" not in steps
 
 
 def test_the_release_reuses_the_arm64_layers_ci_builds() -> None:
