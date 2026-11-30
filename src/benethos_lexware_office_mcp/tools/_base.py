@@ -215,8 +215,7 @@ def register_tool(server: MCPServer, func: Callable[..., Awaitable[Any]]) -> Non
     The docstring becomes the description the model reads, and descriptions
     are sent on **every** request. Python keeps the source indentation on
     every line after the first, so registering a docstring as written pays for
-    that whitespace forever. ``cleandoc`` strips the common indent and the
-    trailing blank line.
+    that whitespace forever. The docstring is tidied first, see :func:`tidy`.
     """
     tidy(func)
     policy = getattr(server, "policy", None)

@@ -7,7 +7,7 @@ a person   --browser-->  configui/ (setup, localhost, on request only)
                                              |  writes the .env and tools.json
                                              |  the server reads
                                              v
-MCP client --stdio/HTTP--> transport/ --> server.py (PolicyServer)
+MCP client --stdio/HTTP--> transport/ --> server.py (PolicyServer) --> prompts/
                                              |  policy.py decides, on every
                                              |  listing and every call
                                              v
@@ -28,7 +28,7 @@ beneath every layer: errors.py, settings/, logbook/ (stderr only)
 
 | Module | Responsibility |
 |--------|----------------|
-| `server.py` | The `PolicyServer`, an `MCPServer` listing only what the policy file allows, and `build_server`, which makes one from the settings and fills the tool registry. |
+| `server.py` | The `PolicyServer`, an `MCPServer` listing only what the policy file allows, and `build_server`, which makes one from the settings and fills the tool registry. What it lists is a copy of each tool with the schema titles and the null pairs of a null default left out, made by `published`. `every_tool` answers every registered tool in that form, enabled or not, which `list_tools` filters and the permissions page measures. |
 | `cli.py` | The console script and `python -m`: the arguments, `--tools`, `setup`, `--settings-sample`, what a start reports on stderr, and handing the server to the transport the command line asked for. |
 | `__main__.py` | Enables `python -m benethos_lexware_office_mcp`. |
 | `__init__.py` | `__version__`, read from the installed distribution, which every module may import. |

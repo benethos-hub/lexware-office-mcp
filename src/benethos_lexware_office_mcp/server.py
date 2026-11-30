@@ -299,9 +299,9 @@ class PolicyServer(MCPServer):
 
     async def list_tools(self) -> list[Tool]:
         # One reading of the file for the whole list. Asking `enabled` per
-        # tool would open and parse it once per tool, which is fifteen times
-        # for an answer that has to be consistent anyway - a file edited
-        # halfway through would otherwise produce a list that never existed.
+        # tool would open and parse it once per tool, for an answer that
+        # has to be consistent anyway - a file edited halfway through would
+        # otherwise produce a list that never existed.
         allowed = self._policy.as_map()
         return [
             tool
