@@ -102,12 +102,8 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
     ) -> Annotated[CallToolResult, Download]:
         """Save a stored file, such as an uploaded receipt. One API call.
 
-        The bytes are not in this answer. Two ways to reach them:
-
-        - `path` — the file on the server's disk. Works if the client runs on
-          that machine.
-        - `uri` — pass it to `read_download` to put the content in the
-          conversation, or read it as a resource.
+        The bytes stay out of the answer: `path` is for a client on this
+        machine, `uri` for `read_download` or a resource read.
 
         For a link a person can click, call `get_deeplink` with the voucher
         that lists this file. The web app has no page for the file itself.
