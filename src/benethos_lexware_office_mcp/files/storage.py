@@ -487,8 +487,14 @@ def _refuse_another_share(raw_path: str, allowed: Path | None) -> None:
     the share is compared as text, before anything reaches the file system.
     Any two separators open one on Windows, and the rule holds on every
     platform, so a path is answered the same wherever the server runs.
+
+    The NT object prefix ``\\??\\`` reaches the same hosts in another
+    spelling, ``\\??\\UNC\\host\\share``, and is never a way an upload has to
+    be written, so it is refused whatever ``allowed`` says.
     """
     text = raw_path.lstrip()
+    if _NT_PREFIX.match(text):
+        raise _network_path_refused()
     if len(text) < 2 or text[0] not in "\\/" or text[1] not in "\\/":
         return
     share = PureWindowsPath(text).drive.rstrip("\\").lower()
@@ -497,10 +503,17 @@ def _refuse_another_share(raw_path: str, allowed: Path | None) -> None:
         or not share
         or PureWindowsPath(str(allowed)).drive.rstrip("\\").lower() != share
     ):
-        raise ValidationError(
-            "A network path is read only when LXO_MCP_UPLOAD_DIR names the "
-            "same share. Give a path on this machine, or ask the account owner."
-        )
+        raise _network_path_refused()
+
+
+_NT_PREFIX = re.compile(r"[\\/]\?\?[\\/]")
+
+
+def _network_path_refused() -> ValidationError:
+    return ValidationError(
+        "A network path is read only when LXO_MCP_UPLOAD_DIR names the "
+        "same share. Give a path on this machine, or ask the account owner."
+    )
 
 
 def _read_upload(raw_path: str, allowed: Path | None) -> Upload:

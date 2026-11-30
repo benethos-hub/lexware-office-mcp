@@ -63,6 +63,13 @@ housekeeping are out of scope here — design decisions live in
   explicit null is still accepted. With every tool on, the list shrinks
   by about 6,900 characters.
 
+### Fixed
+
+- **An upload path starting with `\??\` is refused** like any other
+  network path. On Windows that prefix reaches a share as well, as in
+  `\??\UNC\host\share\receipt.pdf`, and got past the check that keeps
+  the server from connecting to a host the path names.
+
 ## [0.10.9] - 2026-11-30
 
 A patch release for the container image and the pinned extension,
