@@ -41,6 +41,8 @@ housekeeping are out of scope here — design decisions live in
   to be changed rather than removed.
 - **`get_master_data` names its four lists** in its first line:
   countries, payment conditions, posting categories and print layouts.
+- **`search_articles` points to `get_article`** for the record behind an
+  id, and leaves the matching of its filters to their field descriptions.
 
 ## [0.10.9] - 2026-11-30
 

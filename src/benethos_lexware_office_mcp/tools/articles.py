@@ -103,7 +103,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         and silently ignores anything else, so finding an article by name
         means paging through the list and reading the titles.
 
-        Both filters match in full, not by fragment.
+        With an id in hand, `get_article` reads the record.
         """
         payload = await provider.get().articles(
             article_number=article_number,
