@@ -53,6 +53,8 @@ housekeeping are out of scope here — design decisions live in
   and `get_sales_document` for the document itself, and
   `get_recurring_templates` says plainly that a row leaves out the lines
   and tax, which a read by id shows.
+- **`read_download` says how to get more pages in a sentence of its
+  own**, rather than after a dash.
 
 ## [0.10.9] - 2026-11-30
 

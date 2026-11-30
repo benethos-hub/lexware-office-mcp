@@ -177,8 +177,8 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         the `uri`, or when the content itself is the answer.
 
         What arrives depends on the file: XML as **text**, so an XRechnung can
-        be read. PDF as **pictures of its pages**, first {pages} unless
-        `max_pages` says otherwise — check `pages` against `pagesShown` and
+        be read. PDF as **pictures of its pages**, the first {pages} unless
+        `max_pages` says otherwise. Check `pages` against `pagesShown` and
         raise it, or pass null for up to {limit}, if the rest matters. For a
         long PDF or its exact wording, pass `pdf_as` "file" if you can open
         files: the PDF itself arrives as a file. Images as images. Anything
