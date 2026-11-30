@@ -13,6 +13,13 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Changed
+
+- **httpx2 2.17.0 in the lockfile** for the image and the pinned
+  extension, which comes with mcp. The server sends no request through
+  it, so nothing it answers or logs changes. httpcore2 moves to 2.17.0
+  with it.
+
 ## [0.11.0] - 2026-11-30
 
 A minor release, because an installation can trip over it: a download
