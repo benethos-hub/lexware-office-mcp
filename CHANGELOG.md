@@ -34,6 +34,9 @@ housekeeping are out of scope here — design decisions live in
 - **`server_status` points to `get_profile`.** Its description now sends
   a question about the account itself to `get_profile`, and reads as
   three short paragraphs rather than one long sentence.
+- **`upload_file` names its two neighbours.** Its description now sends
+  a file for a voucher that already exists to `attach_file_to_voucher`,
+  and a booking without a receipt to `create_voucher`.
 
 ## [0.10.9] - 2026-11-30
 

@@ -229,6 +229,9 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
     ) -> dict[str, Any]:
         """Upload a receipt, which also creates a bookkeeping voucher for it.
 
+        When the voucher already exists, `attach_file_to_voucher` adds the
+        file to it instead. To book without a receipt, use `create_voucher`.
+
         Writes real accounting data, and **the API cannot take it back**:
         the answer carries a `voucherId` as well as a file id, and no call
         here deletes a voucher. Correcting one is a job for the web app.
