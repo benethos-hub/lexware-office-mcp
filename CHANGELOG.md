@@ -13,13 +13,21 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+## [0.10.9] - 2026-11-30
+
+A patch release for the container image and the pinned extension,
+whose lockfile moves. The tool list is that of 0.10.8, and the
+package changes in its version alone. An installation from the
+index resolved these versions already.
+
 ### Changed
 
-- **uvicorn 0.55.0 serves the HTTP transports in the image**, which
-  comes with mcp. A request line in the log shows the path as the client
-  sent it, so `/one%2Ftwo` stays `/one%2Ftwo` where it used to read
-  `/one/two`. The query string is still left out. platformdirs moves to
-  4.14.9 with it, a fix for Android alone.
+- **uvicorn 0.55.0 in the lockfile** for the image and the pinned
+  extension, which comes with mcp and serves the HTTP transports. A
+  request line in the log shows the path as the client sent it, so
+  `/one%2Ftwo` stays `/one%2Ftwo` where it used to read `/one/two`. The
+  query string is still left out. platformdirs moves to 4.14.9 with it,
+  a fix for Android alone.
 
 ## [0.10.8] - 2026-11-27
 
@@ -2090,7 +2098,8 @@ subscriptions — see the roadmap in [SPECS.md](SPECS.md) section 16, along with
 the questions still open against the live API. The HTTP transport is planned
 for 0.2.0 and will ship with its own authentication in front of the API key.
 
-[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.10.8...HEAD
+[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.10.9...HEAD
+[0.10.9]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.10.8...v0.10.9
 [0.10.8]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.10.7...v0.10.8
 [0.10.7]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.10.6...v0.10.7
 [0.10.6]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.10.5...v0.10.6
