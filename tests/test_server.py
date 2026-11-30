@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 from collections.abc import Callable
@@ -13,10 +14,15 @@ import pytest
 
 from benethos_lexware_office_mcp import __version__
 from benethos_lexware_office_mcp.cli import main
-from benethos_lexware_office_mcp.policy import ToolPolicy
-from benethos_lexware_office_mcp.server import build_server
+from benethos_lexware_office_mcp.policy import ToolPolicy, known_tools
+from benethos_lexware_office_mcp.server import (
+    _INSTRUCTIONS,
+    _SETUP_HINT,
+    build_server,
+)
 from benethos_lexware_office_mcp.settings import Settings
 from benethos_lexware_office_mcp.settings.locations import settings_sample
+from benethos_lexware_office_mcp.tools import ALWAYS_OFFERED
 from helpers import server_obeying
 
 
@@ -358,3 +364,18 @@ def test_printing_the_sample_starts_no_server(monkeypatch: pytest.MonkeyPatch) -
     )
 
     main(["--settings-sample"])
+
+
+def test_every_tool_the_server_texts_name_exists() -> None:
+    """The instructions and the setup hint name tools as plain text.
+
+    Nothing else holds them to the registry, so a renamed tool would leave
+    a model told to call one that is not there. A setting name is upper
+    case and does not match.
+    """
+    build_server(Settings())  # fills the registry known_tools reads
+    tools = known_tools().keys() | ALWAYS_OFFERED
+    for text in (_INSTRUCTIONS, _SETUP_HINT):
+        named = set(re.findall(r"\b[a-z]+(?:_[a-z]+)+\b", text))
+        assert named, "the pattern found no tool name"
+        assert named <= tools, named - tools
