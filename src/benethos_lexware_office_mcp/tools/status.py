@@ -133,14 +133,16 @@ def register(
             bool, Field(description="Also check Lexware and the tool policy file.")
         ] = False,
     ) -> CallToolResult:
-        """Report which server is running: name, version, transport, Python and
-        MCP library versions and uptime, without an API call. With details,
-        also whether Lexware answers and accepts the key, at most one API call
-        every 60 seconds, whether the tool policy file is loaded, and which
-        tools are offered, of which the client may hide some. If the file is
-        not loaded, no other tool is offered. An answer holds for the moment it was
-        given: after the settings change, call it again rather than rely on an
-        earlier one.
+        """Report which server is running: name, version, transport, library
+        versions and uptime. No API call.
+
+        With `details`, also whether Lexware accepts the key, checked at most
+        once every 60 seconds, whether the tool policy file is loaded, and
+        which tools are offered, of which the client may hide some. Without
+        the file no other tool is offered.
+
+        For the account itself use `get_profile`. The answer holds for the
+        moment it was given: after a settings change, call it again.
         """
         block = core()
         if details:
