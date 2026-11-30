@@ -13,6 +13,14 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Changed
+
+- **uvicorn 0.55.0 serves the HTTP transports in the image**, which
+  comes with mcp. A request line in the log shows the path as the client
+  sent it, so `/one%2Ftwo` stays `/one%2Ftwo` where it used to read
+  `/one/two`. The query string is still left out. platformdirs moves to
+  4.14.9 with it, a fix for Android alone.
+
 ## [0.10.8] - 2026-11-27
 
 `server_status` names the tools on offer, httpx moves to 0.29.0,
