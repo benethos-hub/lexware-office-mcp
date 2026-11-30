@@ -86,6 +86,9 @@ housekeeping are out of scope here — design decisions live in
   came out the same once made safe, such as `Rechnung Maerz.txt` for
   `Rechnung_Maerz.txt`, was answered with that file under the name
   asked for.
+- **A key saved to a settings file that cannot be read** is no longer
+  answered as a file that is not UTF-8. The answer says the file could
+  not be read, and the log names it.
 
 ## [0.10.9] - 2026-11-30
 

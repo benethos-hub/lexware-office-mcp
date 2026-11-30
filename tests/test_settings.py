@@ -475,9 +475,32 @@ def test_a_late_key_file_not_in_utf8_is_named_on_stderr_alone(
     with pytest.raises(ConfigError) as refused:
         settings.require_api_key()
 
-    assert "not UTF-8" in str(refused.value)
+    assert "could not be read" in str(refused.value)
     assert str(tmp_path) not in str(refused.value)
     assert str(env_file) in caplog.text
+
+
+@pytest.mark.usefixtures("no_configuration_from_this_machine")
+def test_a_late_key_file_that_cannot_be_read_is_not_called_the_wrong_encoding(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Locked or not permitted, the file is no encoding question."""
+    settings, env_file = _started_without_key(tmp_path)
+    env_file.write_text(f"LXO_MCP_API_KEY={LATE}\n", encoding="utf-8")
+
+    def refused_by_the_system(path: Path) -> dict[str, str]:
+        raise ConfigError(f"{path} could not be read: Permission denied.")
+
+    monkeypatch.setattr(C, "read_env_file", refused_by_the_system)
+
+    with pytest.raises(ConfigError) as refused:
+        settings.require_api_key()
+
+    message = str(refused.value)
+    assert "could not be read" in message
+    assert "UTF-8" not in message
+    assert str(tmp_path) not in message
+    assert tmp_path.as_posix() not in message
 
 
 @pytest.mark.usefixtures("no_configuration_from_this_machine")
