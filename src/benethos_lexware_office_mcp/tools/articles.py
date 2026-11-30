@@ -103,7 +103,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         and silently ignores anything else, so finding an article by name
         means paging through the list and reading the titles.
 
-        Both filters match in full, not by fragment.
+        With an id in hand, `get_article` reads the record.
         """
         payload = await provider.get().articles(
             article_number=article_number,
@@ -245,11 +245,11 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         Read it with `get_article` first: that shows what is there and carries
         the `version` this needs. Two API calls.
 
-        If the article changed since that read, nothing is written and the
-        error says so.
-
         Giving `price` replaces the side named by `leading_price` and leaves
         the other for the API to recompute.
+
+        Answers with the id and the new `version`, which the next update
+        needs.
         """
         client = provider.get()
         current = await client.article(article_id)
@@ -284,6 +284,8 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         ] = False,
     ) -> dict[str, Any]:
         """Delete an article. The API has no way back.
+
+        To change the article rather than remove it, use `update_article`.
 
         The record is removed, not archived: reading it afterwards is a "not
         found". One API call, and only once `confirm` is true.

@@ -146,7 +146,6 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         get in touch. A row marked `archived` is no longer in active use.
 
         Filters combine with AND. Giving none lists the account in name order.
-        Read `page` before asking for another one.
         """
         payload = await provider.get().contacts(
             name=name,
@@ -280,9 +279,8 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         first: it shows what is there and carries the `version` this needs.
         Two API calls.
 
-        If the contact changed since that read, nothing is written and the
-        error says so. Read it again and decide what to do with the change you
-        would have overwritten.
+        Answers with the id and the new `version`, which the next update
+        needs.
         """
         client = provider.get()
         current = await client.contact(contact_id)

@@ -36,8 +36,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
             Field(
                 description=(
                     "The Lexware id of a record of that exact type. A file id "
-                    "is not the id of the voucher it hangs on, and the "
-                    "mismatch still builds a link — one that leads nowhere."
+                    "is not the id of the voucher it hangs on."
                 )
             ),
         ],
@@ -57,8 +56,8 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         have. Use it whenever a person should look at something themselves,
         rather than describing where to click.
 
-        The link is not checked for existence, and a wrong id still produces
-        one. Take the id from a search rather than from memory.
+        Answers with `url`. Nothing checks that the record exists, so take
+        the id from a search, not from memory.
         """
         return {"url": permalink(settings, target, target_id, action)}
 

@@ -27,7 +27,8 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
 
         Call it before anything that changes data, so the organization is
         confirmed rather than assumed. It doubles as the connection check: if
-        it succeeds, the API key works.
+        it succeeds, the API key works. `server_status` with details checks
+        the same without reading the account.
         """
         return formatting.profile(await provider.get().profile())
 

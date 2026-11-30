@@ -24,6 +24,38 @@ housekeeping are out of scope here — design decisions live in
   open files. Claude Desktop saves the file in the chat's sandbox, where
   a model without code execution cannot reach it.
 
+### Changed
+
+- **`create_sales_document` points to `create_voucher`.** Its description
+  now sends a purchase or a receipt to `create_voucher` and says the
+  answer is the new id and `version`, not the document. What each kind of
+  document requires is left to the field descriptions, which already say
+  it.
+- **`server_status` points to `get_profile`.** Its description now sends
+  a question about the account itself to `get_profile`, and reads as
+  three short paragraphs rather than one long sentence.
+- **`upload_file` names its two neighbours.** Its description now sends
+  a file for a voucher that already exists to `attach_file_to_voucher`,
+  and a booking without a receipt to `create_voucher`.
+- **`delete_article` points to `update_article`** for an article that is
+  to be changed rather than removed.
+- **`get_master_data` names its four lists** in its first line:
+  countries, payment conditions, posting categories and print layouts.
+- **`search_articles` points to `get_article`** for the record behind an
+  id, and leaves the matching of its filters to their field descriptions.
+- **`create_voucher` says what it answers**, the new id and `version`.
+  The posting category field of a line, in `create_voucher` and
+  `update_voucher`, now says only that it takes the id rather than the
+  name. Where the id comes from stays in `create_voucher`'s description.
+- **`get_profile`, `get_payments` and `get_recurring_templates` name their
+  neighbours.** `get_profile` points to `server_status` for a connection
+  check that reads nothing of the account, `get_payments` to `get_voucher`
+  and `get_sales_document` for the document itself, and
+  `get_recurring_templates` says plainly that a row leaves out the lines
+  and tax, which a read by id shows.
+- **`read_download` says how to get more pages in a sentence of its
+  own**, rather than after a dash.
+
 ## [0.10.9] - 2026-11-30
 
 A patch release for the container image and the pinned extension,

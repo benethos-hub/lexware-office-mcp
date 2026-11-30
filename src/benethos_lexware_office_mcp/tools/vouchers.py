@@ -237,7 +237,8 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
 
         Takes the id of the **voucher**, not of a payment. An `openAmount` of
         0 is the answer to "is it settled" and is reported rather than
-        omitted.
+        omitted. For the document itself use `get_voucher` or
+        `get_sales_document`.
         """
         return formatting.payments(await provider.get().payments(voucher_id))
 
@@ -325,7 +326,8 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         with kind 'posting-categories'. Totals are added up from the lines
         unless stated. It is booked immediately and no status can be asked
         for. To record a receipt for review instead, use `upload_file`, which
-        files it as an unchecked purchase invoice.
+        files it as an unchecked purchase invoice. Answers with the new id and
+        `version`.
         """
         body = voucher_body(
             voucher_type=voucher_type,
@@ -407,8 +409,9 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         An `unchecked` voucher takes new data and stays unchecked until
         `finalize` books it, which needs its number, date, contact and lines.
 
-        If the voucher changed since that read, nothing is written. One that
-        is already paid or booked may be refused whatever the version.
+        One that is already paid or booked may be refused whatever the
+        version. Answers with the id and the new `version`, which the next
+        update needs.
         """
         require_finalize_confirmed(
             finalize,

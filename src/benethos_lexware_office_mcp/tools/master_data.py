@@ -63,7 +63,8 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
             ),
         ] = DEFAULT_PAGE_SIZE,
     ) -> dict[str, Any]:
-        """Read one of the lists this account is configured with.
+        """List the account's countries, payment conditions, posting categories
+        or print layouts.
 
         One API call. Countries and posting categories run into the hundreds,
         so `search` is usually the difference between an answer and a wall of

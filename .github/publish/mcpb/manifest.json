@@ -51,7 +51,7 @@
   "tools": [
     {
       "name": "server_status",
-      "description": "Report which server is running: name, version, transport, Python and MCP library versions and uptime, without an API call."
+      "description": "Report which server is running: name, version, transport, library versions and uptime."
     },
     {
       "name": "get_profile",
@@ -151,7 +151,7 @@
     },
     {
       "name": "get_master_data",
-      "description": "Read one of the lists this account is configured with."
+      "description": "List the account's countries, payment conditions, posting categories or print layouts."
     }
   ],
   "tools_generated": true,

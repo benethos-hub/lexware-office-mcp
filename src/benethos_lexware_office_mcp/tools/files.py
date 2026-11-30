@@ -102,12 +102,8 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
     ) -> Annotated[CallToolResult, Download]:
         """Save a stored file, such as an uploaded receipt. One API call.
 
-        The bytes are not in this answer. Two ways to reach them:
-
-        - `path` — the file on the server's disk. Works if the client runs on
-          that machine.
-        - `uri` — pass it to `read_download` to put the content in the
-          conversation, or read it as a resource.
+        The bytes stay out of the answer: `path` is for a client on this
+        machine, `uri` for `read_download` or a resource read.
 
         For a link a person can click, call `get_deeplink` with the voucher
         that lists this file. The web app has no page for the file itself.
@@ -181,8 +177,8 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         the `uri`, or when the content itself is the answer.
 
         What arrives depends on the file: XML as **text**, so an XRechnung can
-        be read. PDF as **pictures of its pages**, first {pages} unless
-        `max_pages` says otherwise — check `pages` against `pagesShown` and
+        be read. PDF as **pictures of its pages**, the first {pages} unless
+        `max_pages` says otherwise. Check `pages` against `pagesShown` and
         raise it, or pass null for up to {limit}, if the rest matters. For a
         long PDF or its exact wording, pass `pdf_as` "file" if you can open
         files: the PDF itself arrives as a file. Images as images. Anything
@@ -232,6 +228,9 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         source: UploadSource,
     ) -> dict[str, Any]:
         """Upload a receipt, which also creates a bookkeeping voucher for it.
+
+        When the voucher already exists, `attach_file_to_voucher` adds the
+        file to it instead. To book without a receipt, use `create_voucher`.
 
         Writes real accounting data, and **the API cannot take it back**:
         the answer carries a `voucherId` as well as a file id, and no call

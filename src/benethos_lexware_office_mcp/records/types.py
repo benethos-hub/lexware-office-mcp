@@ -159,12 +159,7 @@ class VoucherItem(BaseModel):
     tax_rate_percent: float = Field(
         description="The tax rate as a percentage, for example 19."
     )
-    category_id: str = Field(
-        description=(
-            "The posting category this line books to, from get_master_data "
-            "with kind 'posting-categories'. Not a name, the category's id."
-        )
-    )
+    category_id: str = Field(description="The posting category's id, not its name.")
 
 
 # -- articles -------------------------------------------------------------

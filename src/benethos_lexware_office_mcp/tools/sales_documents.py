@@ -98,9 +98,8 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         One API call. With `template_id` it answers with that one template,
         without it with a page of them.
 
-        A row is shorter than the record behind it: what a template will
-        actually invoice, its lines and tax, is only in the record, so read by
-        id to see that.
+        The list leaves out what a template will invoice, its lines and tax.
+        Read one by id to see them.
 
         `recurringTemplateSettings` carries the schedule. `executionStatus`
         says whether it still runs, and `finalize` false means each run leaves
@@ -212,13 +211,11 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         A draft can still be edited or deleted in the web app. `finalize`
         issues it instead and the API cannot take that back. Set it **only
         when the user asked to issue the document**, never on your own
-        initiative. It needs `confirm` too.
+        initiative.
 
-        Each kind wants one thing of its own: `shipping_date` for an invoice,
-        order confirmation and delivery note, `expiration_date` for a
-        quotation, `preceding_sales_voucher_id` for a dunning.
-
-        Totals are added up by the API from the lines.
+        For a purchase or a receipt, which is a bookkeeping record, use
+        `create_voucher`. Answers with the new id and `version`, not the
+        document.
         """
         require_finalize_confirmed(
             finalize,
