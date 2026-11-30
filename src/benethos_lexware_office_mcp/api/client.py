@@ -532,6 +532,11 @@ class ClientProvider:
         self.fetch_transport = fetch_transport
         self.health = Health(self)
 
+    @property
+    def settings(self) -> Settings:
+        """The settings every client this provider builds is made from."""
+        return self._settings
+
     def get(self) -> LexwareClient:
         """The process-wide client, built on first use."""
         if self._client is None:
@@ -584,7 +589,7 @@ class Health:
     async def check(self) -> Checked:
         """The last check if it stands, else a new one. Never raises."""
         try:
-            key = self._provider._settings.require_api_key()
+            key = self._provider.settings.require_api_key()
         except (ConfigError, OSError):
             return Checked(token_set=False)
         async with self._lock:

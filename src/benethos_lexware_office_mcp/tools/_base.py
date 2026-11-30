@@ -34,6 +34,7 @@ __all__ = [
     "UploadSource",
     "VersionField",
     "as_result",
+    "policy_of",
     "register_tool",
     "require_finalize_confirmed",
     "require_version",
@@ -218,15 +219,22 @@ def register_tool(server: MCPServer, func: Callable[..., Awaitable[Any]]) -> Non
     that whitespace forever. The docstring is tidied first, see :func:`tidy`.
     """
     tidy(func)
-    policy = getattr(server, "policy", None)
-    if not isinstance(policy, ToolPolicy):
-        policy = ToolPolicy()
-    tool = logged(guarded(func, policy))
+    tool = logged(guarded(func, policy_of(server)))
     record = _returns_record(func)
     server.tool(
         annotations=_annotations(func.__name__),
         structured_output=False if record else None,
     )(as_result(tool) if record else tool)
+
+
+def policy_of(server: MCPServer) -> ToolPolicy:
+    """The policy ``server`` carries, or one without a file, which enables nothing.
+
+    A ``PolicyServer`` carries the one its settings name. A plain
+    ``MCPServer`` a test builds carries none.
+    """
+    policy = getattr(server, "policy", None)
+    return policy if isinstance(policy, ToolPolicy) else ToolPolicy()
 
 
 def tidy(func: Callable[..., Any]) -> None:

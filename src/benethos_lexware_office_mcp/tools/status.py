@@ -30,7 +30,7 @@ from .. import __version__
 from ..api.client import Checked, ClientProvider
 from ..policy import ToolPolicy
 from ..settings import Settings
-from ._base import tidy
+from ._base import policy_of, tidy
 
 __all__ = ["ALWAYS_OFFERED", "NAME", "register", "render", "upstream"]
 
@@ -112,9 +112,7 @@ def register(
     and the call log around a tool, and this one answers to neither.
     """
     started = clock()
-    policy = getattr(server, "policy", None)
-    if not isinstance(policy, ToolPolicy):
-        policy = ToolPolicy()
+    policy = policy_of(server)
     python = ".".join(str(part) for part in sys.version_info[:3])
     mcp = _mcp_version()
 

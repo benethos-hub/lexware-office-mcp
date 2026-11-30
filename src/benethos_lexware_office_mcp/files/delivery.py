@@ -35,7 +35,7 @@ from ..errors import NotFoundError, ValidationError
 from ..settings import Settings
 from . import rendering, resources, storage
 
-__all__ = ["deliver", "inline", "load_inline", "saved"]
+__all__ = ["deliver", "load_inline", "saved"]
 
 # Types a model can actually read. XML is the one that matters: an XRechnung
 # is an invoice in text form.
@@ -75,7 +75,7 @@ def _save(content: bytes, name: str, settings: Settings) -> Path:
 
 
 def load_inline(
-    uri: str, settings: Settings, max_pages: int, pdf_whole: bool = False
+    uri: str, settings: Settings, max_pages: int, *, whole_pdf: bool = False
 ) -> CallToolResult:
     """Find a download, read it and build the answer. Blocking, run in a thread."""
     with storage.on_disk("read the download"):
@@ -94,7 +94,7 @@ def load_inline(
             raise ValidationError(resources.too_large_to_inline(uri, size))
         payload = found.read_bytes()
     mime = storage.content_type_for(found)
-    return inline(uri, payload, mime, max_pages, pdf_whole)
+    return _inline(uri, payload, mime, max_pages, whole_pdf=whole_pdf)
 
 
 def saved(written: Path, link: ResourceLink, size: int) -> CallToolResult:
@@ -118,20 +118,18 @@ def saved(written: Path, link: ResourceLink, size: int) -> CallToolResult:
     )
 
 
-def inline(
-    uri: str,
-    payload: bytes,
-    mime: str,
-    max_pages: int | None = None,
-    pdf_whole: bool = False,
+def _inline(
+    uri: str, payload: bytes, mime: str, max_pages: int, *, whole_pdf: bool
 ) -> CallToolResult:
     """The content block that makes this file usable, by its type.
 
-    A PDF is rendered to pages unless ``pdf_whole`` asks for the file itself.
+    A PDF is rendered to pages unless ``whole_pdf`` asks for the file itself.
     """
     summary = {"uri": uri, "mimeType": mime, "size": len(payload)}
 
-    if mime == "application/pdf" and not pdf_whole:
+    if mime == "application/pdf":
+        if whole_pdf:
+            return _embedded(uri, payload, mime, summary, "file")
         return _rendered(uri, payload, summary, max_pages)
 
     if mime.startswith("text/") or mime in TEXT_TYPES:
@@ -141,13 +139,21 @@ def inline(
             structured_content={**summary, "deliveredAs": "text"},
         )
 
-    encoded = base64.b64encode(payload).decode("ascii")
     if mime.startswith("image/"):
+        encoded = base64.b64encode(payload).decode("ascii")
         return CallToolResult(
             content=[ImageContent(type="image", data=encoded, mime_type=mime)],
             structured_content={**summary, "deliveredAs": "image"},
         )
 
+    return _embedded(uri, payload, mime, summary, "binary")
+
+
+def _embedded(
+    uri: str, payload: bytes, mime: str, summary: dict[str, Any], delivered_as: str
+) -> CallToolResult:
+    """The file itself, as an embedded resource."""
+    encoded = base64.b64encode(payload).decode("ascii")
     return CallToolResult(
         content=[
             EmbeddedResource(
@@ -155,10 +161,7 @@ def inline(
                 resource=BlobResourceContents(uri=uri, mime_type=mime, blob=encoded),
             )
         ],
-        structured_content={
-            **summary,
-            "deliveredAs": "file" if mime == "application/pdf" else "binary",
-        },
+        structured_content={**summary, "deliveredAs": delivered_as},
     )
 
 

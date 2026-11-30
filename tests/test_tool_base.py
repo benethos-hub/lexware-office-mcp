@@ -9,7 +9,7 @@ import pytest
 from mcp.types import TextContent
 
 from benethos_lexware_office_mcp.errors import ConflictError
-from benethos_lexware_office_mcp.server import _plain_optional, build_server
+from benethos_lexware_office_mcp.server import _collapsed, _walk, build_server
 from benethos_lexware_office_mcp.settings import Settings
 from benethos_lexware_office_mcp.tools._base import require_version, unwrap
 
@@ -148,7 +148,7 @@ async def test_an_optional_argument_is_published_as_its_type() -> None:
 )
 def test_a_null_that_means_something_stays(schema: dict[str, object]) -> None:
     """A default other than null, or none at all: the pair is the meaning."""
-    assert _plain_optional(schema) == schema
+    assert _walk(schema, _collapsed) == schema
 
 
 async def test_a_call_is_still_checked_against_the_full_argument_model() -> None:
