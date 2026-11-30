@@ -12,8 +12,10 @@ from typing import Any
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
+from pydantic import ConfigDict
 
 from benethos_lexware_office_mcp.files import rendering
+from benethos_lexware_office_mcp.records.types import Delivered, Download
 from benethos_lexware_office_mcp.server import build_server
 from benethos_lexware_office_mcp.settings import (
     DEFAULT_PDF_PAGES,
@@ -580,3 +582,51 @@ async def test_the_description_says_null_stops_at_the_ceiling(tmp_path: Path) ->
 
     assert f"null for up to {MAX_PDF_PAGES}" in description
     assert "{limit}" not in description
+
+
+class _StrictDownload(Download):
+    model_config = ConfigDict(extra="forbid")
+
+
+class _StrictDelivered(Delivered):
+    model_config = ConfigDict(extra="forbid")
+
+
+async def test_a_saved_download_answers_in_the_shape_of_its_model(
+    tmp_path: Path,
+) -> None:
+    """`files` may not import `records`, so the keys are written twice."""
+    handler = recorder(headers={"content-type": "application/pdf"})
+    server, provider = server_with(handler, download_path=tmp_path)
+
+    result = await server.call_tool("download_file", {"file_id": FILE_ID})
+
+    _StrictDownload.model_validate(result.structured_content)
+
+
+@pytest.mark.parametrize(
+    ("name", "content", "arguments", "delivered"),
+    [
+        ("a.xml", b"<Invoice/>", {}, "text"),
+        ("a.png", b"\x89PNG\r\n\x1a\n", {}, "image"),
+        ("a.pdf", PDF, {}, "pages"),
+        ("a.pdf", PDF, {"pdf_as": "file"}, "file"),
+        ("a.bin", b"\x00\x01\x02", {}, "binary"),
+    ],
+)
+async def test_every_answer_read_download_gives_fits_its_model(
+    tmp_path: Path,
+    name: str,
+    content: bytes,
+    arguments: dict[str, Any],
+    delivered: str,
+) -> None:
+    (tmp_path / name).write_bytes(content)
+    server, provider = server_with(recorder(), download_path=tmp_path)
+
+    result = await server.call_tool(
+        "read_download", {"uri": f"lexware://download/{name}", **arguments}
+    )
+
+    answer = _StrictDelivered.model_validate(result.structured_content)
+    assert answer.deliveredAs == delivered
