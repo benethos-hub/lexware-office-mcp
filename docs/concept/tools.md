@@ -11,21 +11,20 @@ exposed one tool per path.
 
 **What the tool list actually costs, measured on 2026-11-30 after the
 descriptions were reworked to name their neighbours and to drop what the
-schema already says, the Desktop manifest written again with
-`--sync-manifest`, and before that at every change to a description or a
-parameter since 2026-08-21.** Serialized as the compact JSON a `tools/list`
-answer is, twenty-six tools come to **52,462 characters**, around 2,000
-each, of which `server_status` is 829. Roughly
-13,500 to 16,500 tokens, estimated at 3.2 to 3.8 characters per token rather
-than counted with a tokenizer.
+schema already says, and the schemas lost what nobody reads, see below,
+and before that at every change to a description or a parameter since
+2026-08-21.** Serialized as the compact JSON a `tools/list` answer is,
+twenty-six tools come to **43,742 characters**, around 1,700 each, of
+which `server_status` is 773. Roughly 11,500 to 13,700 tokens, estimated
+at 3.2 to 3.8 characters per token rather than counted with a tokenizer.
 
 | Part | Characters | Share |
 |---|---|---|
-| Input schemas | 34,557 | 66% |
-| Tool descriptions, the part under a ceiling | 11,981 | 23% |
-| Output schemas, the three file tools alone | 2,594 | 5% |
-| Annotations | 1,108 | 2% |
-| Names, titles and the rest | ~2,220 | 4% |
+| Input schemas | 26,719 | 61% |
+| Tool descriptions, the part under a ceiling | 11,981 | 27% |
+| Output schemas, the three file tools alone | 1,827 | 4% |
+| Annotations | 1,108 | 3% |
+| Names, titles and the rest | ~2,110 | 5% |
 
 The figures move whenever a description is touched, so they carry a date
 rather than a promise. `CLAUDE.md` holds the one-liner that measures them.
@@ -90,13 +89,31 @@ under no ceiling at all and is not visible while writing a docstring, which is
 where it should be watched: `create_voucher` spends 1,634 characters on
 sixteen parameter descriptions, nearly three times its own description.
 
-**The six structured tools carry half of it.** `create_sales_document` (5,185),
-`create_voucher` (4,148), `update_voucher` (4,043), `create_contact` (3,976),
-`update_contact` (3,835) and `search_vouchers` (3,433) come to 47% of the total
+**What the generator emits and nobody reads is left out of the list.**
+Since 2026-11-30 `PolicyServer.list_tools` in `server.py` sends each tool
+with a copy of its schemas. The copy drops the `title` pydantic writes for
+every field and model, "Voucher Date" for `voucher_date`, 4,474
+characters that no client or model acts on. And it publishes an optional
+argument as its type with a null default rather than as an `anyOf` of
+that type and null, 87 pairs and 2,436 characters, since the default
+already says the argument may be left out. Neither copy is what a call is
+checked against: the SDK validates the arguments against the model it
+built from the signature, so an explicit null is still accepted. An output
+schema keeps its null branches, which say what an answer may hold. For
+the same reason the docstring of a model a schema embeds, such as
+`VoucherItem`, is one line, because pydantic sends it as the model's
+description: what was verified and why the model exists stand in a comment
+above the class. And `tidy` in `tools/_base.py` joins the lines a
+description is wrapped at in the source, so a paragraph reaches the client
+as one line and a sentence is not cut in two.
+
+**The six structured tools carry close to half of it.** `create_sales_document`
+(4,024), `create_voucher` (3,277), `create_contact` (3,092), `search_vouchers`
+(3,056), `update_voucher` (3,048) and `update_contact` (2,874) come to 44% of the total
 between them. Every one of them takes a record's worth of arguments, and the
 largest takes a nested model of line items on top. The policy file of
 [section 9](permissions.md#9-permission-model) is therefore also a context
-lever, not only a permission one: a `read-only` installation sends 23,673
+lever, not only a permission one: a `read-only` installation sends 20,935
 characters, `server_status` included, a little under half.
 
 The numbers move whenever a description does, so they are a measurement with
