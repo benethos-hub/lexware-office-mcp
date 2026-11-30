@@ -82,6 +82,10 @@ housekeeping are out of scope here — design decisions live in
 - **The permissions page shows what a tool costs as the list sends it.**
   It measured each tool with the schema titles and null pairs the list
   no longer sends, about 6,900 characters too many with every tool on.
+- **A download link reads only the file it names.** A name that only
+  came out the same once made safe, such as `Rechnung Maerz.txt` for
+  `Rechnung_Maerz.txt`, was answered with that file under the name
+  asked for.
 
 ## [0.10.9] - 2026-11-30
 
