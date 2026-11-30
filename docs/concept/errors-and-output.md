@@ -129,9 +129,9 @@ says how to look.
   result. Base64 costs roughly 1.37 times the file size in the client's context
   window, is spent whether or not anybody wanted the file, and a model without
   a sandbox cannot read a PDF anyway. Instead each download is reported twice:
-  a `path`, which
-  is what a client sharing the machine with the server wants, and a `uri` under
-  which the client can read the bytes on demand. Both name the same file.
+  a `path`, which is what a client sharing the machine with the server wants,
+  and a `uri` under which the client can read the bytes on demand. Both name
+  the same file.
 - **On 2026-08-20 a PDF could not be delivered to Claude Desktop at all.**
   Measured that day by reading the raw JSON-RPC off a real subprocess:
   the server sends `type: "resource"` with `mimeType: application/pdf` and a
