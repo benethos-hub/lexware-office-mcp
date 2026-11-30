@@ -151,7 +151,7 @@
     },
     {
       "name": "get_master_data",
-      "description": "Read one of the lists this account is configured with."
+      "description": "List the account's countries, payment conditions, posting categories or print layouts."
     }
   ],
   "tools_generated": true,

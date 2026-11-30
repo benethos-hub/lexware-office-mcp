@@ -39,6 +39,8 @@ housekeeping are out of scope here — design decisions live in
   and a booking without a receipt to `create_voucher`.
 - **`delete_article` points to `update_article`** for an article that is
   to be changed rather than removed.
+- **`get_master_data` names its four lists** in its first line:
+  countries, payment conditions, posting categories and print layouts.
 
 ## [0.10.9] - 2026-11-30
 
