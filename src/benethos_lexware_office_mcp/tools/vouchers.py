@@ -325,7 +325,8 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         with kind 'posting-categories'. Totals are added up from the lines
         unless stated. It is booked immediately and no status can be asked
         for. To record a receipt for review instead, use `upload_file`, which
-        files it as an unchecked purchase invoice.
+        files it as an unchecked purchase invoice. Answers with the new id and
+        `version`.
         """
         body = voucher_body(
             voucher_type=voucher_type,

@@ -43,6 +43,10 @@ housekeeping are out of scope here — design decisions live in
   countries, payment conditions, posting categories and print layouts.
 - **`search_articles` points to `get_article`** for the record behind an
   id, and leaves the matching of its filters to their field descriptions.
+- **`create_voucher` says what it answers**, the new id and `version`.
+  The posting category field of a line, in `create_voucher` and
+  `update_voucher`, now says only that it takes the id rather than the
+  name. Where the id comes from stays in `create_voucher`'s description.
 
 ## [0.10.9] - 2026-11-30
 
