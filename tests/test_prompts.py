@@ -70,18 +70,19 @@ def _declared(name: str) -> str:
 # -- what a client lists --------------------------------------------------------
 
 
-def test_the_client_lists_three_recipes_in_this_order() -> None:
+def test_the_client_lists_the_recipes_in_this_order() -> None:
     assert [p.name for p in PROMPTS] == [
         "open_items",
         "missing_receipts",
         "contact_overview",
+        "contact_duplicates",
     ]
 
 
 def test_they_are_offered_without_a_policy_file() -> None:
     """A recipe reaches no data, the tools it leads to still answer to the file."""
     assert [t.name for t in asyncio.run(SERVER.list_tools())] == ["server_status"]
-    assert len(PROMPTS) == 3
+    assert len(PROMPTS) == 4
 
 
 def test_each_prompt_sits_in_the_module_of_its_name() -> None:
@@ -110,6 +111,7 @@ def test_only_the_contact_overview_requires_its_argument() -> None:
         "open_items": [False],
         "missing_receipts": [False],
         "contact_overview": [True],
+        "contact_duplicates": [False],
     }
 
 
@@ -198,6 +200,8 @@ def test_every_recipe_opens_with_the_policy_and_ends_with_the_rules(name: str) -
         ("missing_receipts", {"period": "2026-Q3"}),
         ("missing_receipts", {}),
         ("contact_overview", {"contact": "10001"}),
+        ("contact_duplicates", {"scope": "vendors"}),
+        ("contact_duplicates", {"scope": ""}),
     ],
 )
 def test_the_text_is_the_declared_one_with_the_arguments_put_in(

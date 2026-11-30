@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from .contact_duplicates import ContactDuplicates
 from .contact_overview import ContactOverview
 from .missing_receipts import MissingReceipts
 from .open_items import OpenItems
@@ -37,6 +38,7 @@ _PROMPTS = (
     OpenItems(),
     MissingReceipts(),
     ContactOverview(),
+    ContactDuplicates(),
 )
 
 

@@ -96,7 +96,7 @@ customer order, which receipt belongs to that expense — and those are exactly
 the questions an assistant answers well once it can see the data. This server
 makes that possible without exporting anything, using an API key the account
 owner generates and can revoke. For the questions that come back every
-month, three built-in [prompts](#prompts) ask them the same careful way each
+month, four built-in [prompts](#prompts) ask them the same careful way each
 time: what is still open, which receipt is missing, where a customer stands.
 
 ## Safety first
@@ -345,7 +345,7 @@ network unencrypted. In a container, the same machine is the container.
 
 ## Prompts
 
-Three recipes come with the server. Pick one in the client and fill in its
+Four recipes come with the server. Pick one in the client and fill in its
 argument, and the model calls the right tools in the right order and minds
 the traps of the books on the way: a quotation that owes nothing, an amount
 that is never rounded, an id that comes from a search and never from memory.
@@ -356,6 +356,7 @@ They read the books and never write to them.
 | **Open items** | a contact, optional | What is still unpaid, owed to you and owed by you, overdue first, with a link to each overdue document |
 | **Missing receipts** | a period, optional: `2026-10`, `2026-Q3` or a year, the last complete month if left out | Reads the rhythm of the twelve months before, such as a supplier who bills every month or a customer invoiced every quarter, and lists where the period breaks it, and the drafts and unchecked vouchers of the period |
 | **Contact overview** | a name, or a customer or vendor number | The contact, the latest documents and what is open, with a link |
+| **Duplicate contacts** | `customers` or `vendors`, optional, every contact if left out | Contacts that may be the same customer or vendor twice, by name or email address, with which one carries the documents and a link to each |
 
 **Starting one.** In Claude Desktop and Claude Code a prompt is picked by
 you: the model cannot start one on its own and does not see that they
@@ -383,8 +384,10 @@ file: when one is not enabled, the model says which and leaves that step out.
 **Missing receipts** needs `search_vouchers` and `get_recurring_templates`,
 and pages through the twelve months before the period and the period itself,
 one call per 250 vouchers. **Contact overview** needs `search_contacts`,
-`get_contact` and `search_vouchers`. All three add links through
-`get_deeplink`, which costs no call.
+`get_contact` and `search_vouchers`.
+**Duplicate contacts** needs `search_contacts` and `search_vouchers`, one
+call per 250 contacts and one per member of a group.
+Every one adds links through `get_deeplink`, which costs no call.
 
 **A rhythm needs a history.** Missing receipts reads it from the months
 before the period: an account with only a few weeks of vouchers shows no

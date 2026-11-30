@@ -23,6 +23,11 @@ housekeeping are out of scope here — design decisions live in
   suggests it for a long PDF or its exact wording, to a model that can
   open files. Claude Desktop saves the file in the chat's sandbox, where
   a model without code execution cannot reach it.
+- **A prompt, Duplicate contacts.** Contacts that may be the same
+  customer or vendor twice, found by fixed rules on the name and the
+  email address, with how many documents hang on each and a link. Lexware
+  allows a second contact of the same name, and a later document may
+  attach to either. It reads and merges nothing.
 
 ### Changed
 
