@@ -55,6 +55,51 @@ def _links_a_download(result: Any) -> bool:
     )
 
 
+# The keys of a JSON schema whose value is a schema, and those whose value is a
+# list or a mapping of schemas. Nothing else is walked: a `default`, an `enum`
+# or a `const` is data, and a property may well be called "title".
+_SUBSCHEMA = ("items", "additionalProperties", "not")
+_SUBSCHEMA_LISTS = ("anyOf", "oneOf", "allOf", "prefixItems")
+_SUBSCHEMA_MAPS = ("properties", "$defs")
+
+
+def _lean(schema: Any) -> Any:
+    """A copy of ``schema`` without the `title` pydantic gives every model and field.
+
+    "Voucher Date" for `voucher_date`, "create_voucherArguments" for the
+    arguments: nothing a model or a client acts on, and 8% of the tool list.
+    """
+    if not isinstance(schema, dict):
+        return schema
+    lean: dict[str, Any] = {}
+    for key, value in schema.items():
+        if key == "title" and isinstance(value, str):
+            continue
+        if key in _SUBSCHEMA:
+            value = _lean(value)
+        elif key in _SUBSCHEMA_LISTS and isinstance(value, list):
+            value = [_lean(item) for item in value]
+        elif key in _SUBSCHEMA_MAPS and isinstance(value, dict):
+            value = {name: _lean(item) for name, item in value.items()}
+        lean[key] = value
+    return lean
+
+
+def _published(tool: Tool) -> Tool:
+    """``tool`` as the list sends it, its schemas without what nobody reads.
+
+    A copy: the SDK keeps the original, and validates a call against the
+    argument model rather than against either schema. The tool's own `title`
+    is not a schema title and stays.
+    """
+    return tool.model_copy(
+        update={
+            "input_schema": _lean(tool.input_schema),
+            "output_schema": _lean(tool.output_schema),
+        }
+    )
+
+
 def _reaches(connection: Connection) -> bool:
     """Whether a list notification sent on ``connection``'s channel arrives.
 
@@ -210,7 +255,7 @@ class PolicyServer(MCPServer):
         allowed = self._policy.as_map()
         tools = await super().list_tools()
         return [
-            tool
+            _published(tool)
             for tool in tools
             if tool.name in ALWAYS_OFFERED or allowed.get(tool.name, False)
         ]

@@ -75,3 +75,41 @@ async def test_a_description_breaks_a_line_only_between_paragraphs() -> None:
 def test_unwrap_keeps_paragraphs_and_list_items() -> None:
     text = "One line\nand its rest.\n\nA list:\n- first\n  item\n- second"
     assert unwrap(text) == "One line and its rest.\n\nA list:\n- first item\n- second"
+
+
+def _schema_titles(schema: object, where: str = "") -> list[str]:
+    """Every `title` keyword in ``schema``, found wherever it is nested."""
+    found: list[str] = []
+    if isinstance(schema, dict):
+        for key, value in schema.items():
+            if key == "title" and isinstance(value, str):
+                found.append(where or "/")
+            found.extend(_schema_titles(value, f"{where}/{key}"))
+    elif isinstance(schema, list):
+        for index, item in enumerate(schema):
+            found.extend(_schema_titles(item, f"{where}/{index}"))
+    return found
+
+
+async def test_the_list_sends_no_generated_schema_title() -> None:
+    """Pydantic titles every model and field, and nothing reads them.
+
+    The tool's own title is not a schema title, and a parameter that is
+    called `title` keeps its place among the properties.
+    """
+    server = build_server(Settings())
+    tools = {tool.name: tool for tool in await server.list_tools()}
+    for tool in tools.values():
+        assert not _schema_titles(tool.input_schema), tool.name
+        assert not _schema_titles(tool.output_schema), tool.name
+    assert tools["server_status"].title == "Server status"
+    assert "title" in tools["create_sales_document"].input_schema["properties"]
+
+
+async def test_a_call_is_still_checked_against_the_full_argument_model() -> None:
+    """The published schema is a copy, so validation does not depend on it."""
+    server = build_server(Settings())
+    await server.list_tools()
+    tool = server._tool_manager.get_tool("get_deeplink")
+    assert tool is not None
+    assert tool.parameters.get("title") == "get_deeplinkArguments"
