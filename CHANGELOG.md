@@ -33,6 +33,11 @@ housekeeping are out of scope here — design decisions live in
   it, week by week from the Monday of this week. What is overdue already
   stands on top, and the invoices the recurring templates will issue
   count as expected, up to ten of them read. It reads and never writes.
+- **A prompt, Receipts to check.** The uploaded receipts not yet booked,
+  ten unless the person says how many, oldest first. Each receipt is
+  read and compared with what its voucher records: what matches, what
+  differs and what the voucher still lacks, with a link to fix it in the
+  web app. The first recipe that reads a file. It changes nothing.
 
 ### Changed
 

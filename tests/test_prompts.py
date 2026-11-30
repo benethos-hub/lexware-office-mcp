@@ -75,6 +75,7 @@ def test_the_client_lists_the_recipes_in_this_order() -> None:
         "open_items",
         "due_dates_ahead",
         "missing_receipts",
+        "unchecked_receipts",
         "contact_overview",
         "contact_duplicates",
     ]
@@ -83,7 +84,7 @@ def test_the_client_lists_the_recipes_in_this_order() -> None:
 def test_they_are_offered_without_a_policy_file() -> None:
     """A recipe reaches no data, the tools it leads to still answer to the file."""
     assert [t.name for t in asyncio.run(SERVER.list_tools())] == ["server_status"]
-    assert len(PROMPTS) == 5
+    assert len(PROMPTS) == 6
 
 
 def test_each_prompt_sits_in_the_module_of_its_name() -> None:
@@ -112,6 +113,7 @@ def test_only_the_contact_overview_requires_its_argument() -> None:
         "open_items": [False],
         "due_dates_ahead": [False],
         "missing_receipts": [False],
+        "unchecked_receipts": [False],
         "contact_overview": [True],
         "contact_duplicates": [False],
     }
@@ -206,6 +208,8 @@ def test_every_recipe_opens_with_the_policy_and_ends_with_the_rules(name: str) -
         ("contact_duplicates", {"scope": ""}),
         ("due_dates_ahead", {"weeks": "8"}),
         ("due_dates_ahead", {}),
+        ("unchecked_receipts", {"limit": "3"}),
+        ("unchecked_receipts", {}),
     ],
 )
 def test_the_text_is_the_declared_one_with_the_arguments_put_in(

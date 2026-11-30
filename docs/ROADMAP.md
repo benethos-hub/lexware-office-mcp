@@ -48,8 +48,8 @@ Built, tested offline and exercised against a live test account:
   the client, see
   [section 7.1](concept/configuration-interface.md#71-the-configuration-interface)
   and items 7 and 8 below
-- **five prompts**: Open items, Missing receipts and Contact
-  overview since 0.10.0, Due dates ahead and Duplicate contacts not released yet, recipes a person picks
+- **six prompts**: Open items, Missing receipts and Contact
+  overview since 0.10.0, Due dates ahead, Receipts to check and Duplicate contacts not released yet, recipes a person picks
   in the client that read and never write,
   offered whatever the policy file says, with both extensions leaving their
   tools and prompts to the server, see [section 8](concept/tools.md#8-tools)

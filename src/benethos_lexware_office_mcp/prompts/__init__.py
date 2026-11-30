@@ -28,6 +28,7 @@ from .contact_overview import ContactOverview
 from .due_dates_ahead import DueDatesAhead
 from .missing_receipts import MissingReceipts
 from .open_items import OpenItems
+from .unchecked_receipts import UncheckedReceipts
 
 if TYPE_CHECKING:  # pragma: no cover - imported for typing only
     from mcp.server.mcpserver import MCPServer
@@ -39,6 +40,7 @@ _PROMPTS = (
     OpenItems(),
     DueDatesAhead(),
     MissingReceipts(),
+    UncheckedReceipts(),
     ContactOverview(),
     ContactDuplicates(),
 )
