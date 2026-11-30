@@ -199,7 +199,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         # takes seconds of CPU, and on the event loop every other call this
         # server is answering would wait for it.
         return await asyncio.to_thread(
-            delivery.load_inline, uri, settings, pages, pdf_as == "file"
+            delivery.load_inline, uri, settings, pages, whole_pdf=pdf_as == "file"
         )
 
     # The page default is configurable, so both the schema and the description
