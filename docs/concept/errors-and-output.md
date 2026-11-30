@@ -127,8 +127,9 @@ says how to look.
   three are dropped.
 - **A downloaded file is named, not embedded.** The bytes never go into a tool
   result. Base64 costs roughly 1.37 times the file size in the client's context
-  window, is spent whether or not anybody wanted the file, and a model cannot
-  read a PDF anyway. Instead each download is reported twice: a `path`, which
+  window, is spent whether or not anybody wanted the file, and a model without
+  a sandbox cannot read a PDF anyway. Instead each download is reported twice:
+  a `path`, which
   is what a client sharing the machine with the server wants, and a `uri` under
   which the client can read the bytes on demand. Both name the same file.
 - **On 2026-08-20 a PDF could not be delivered to Claude Desktop at all.**
@@ -164,11 +165,12 @@ says how to look.
   PDF, without the parameter named, it took the file, a value then still
   spelled `"pdf"`, and read it with `pdftotext` in its sandbox, lines and
   columns as printed.
-- **So a PDF is delivered as pictures of its pages.** `read_download` renders
-  them rather than handing over bytes no client will show, and **the rendered
-  pages were confirmed to arrive in Claude Desktop on 2026-08-20**: the client
-  that refuses the blob displays these. The decisions behind them were
-  measured the same day against a two-page A4 invoice:
+- **So a PDF is delivered as pictures of its pages by default.**
+  `read_download` renders them rather than handing over bytes no client would
+  then show, and **the rendered pages were confirmed to arrive in Claude
+  Desktop on 2026-08-20**: the client that refused the blob displayed these.
+  The decisions behind them were measured the same day against a two-page A4
+  invoice:
   - **`pypdfium2`, not PyMuPDF.** PyMuPDF is faster and better known, and it
     is AGPL-3.0 or a commercial licence from Artifex, which an MIT project
     cannot take. `pypdfium2` binds the same PDFium that Chrome uses, under
