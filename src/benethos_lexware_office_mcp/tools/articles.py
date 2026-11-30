@@ -285,6 +285,8 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
     ) -> dict[str, Any]:
         """Delete an article. The API has no way back.
 
+        To change the article rather than remove it, use `update_article`.
+
         The record is removed, not archived: reading it afterwards is a "not
         found". One API call, and only once `confirm` is true.
 

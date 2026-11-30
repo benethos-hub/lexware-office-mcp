@@ -37,6 +37,8 @@ housekeeping are out of scope here — design decisions live in
 - **`upload_file` names its two neighbours.** Its description now sends
   a file for a voucher that already exists to `attach_file_to_voucher`,
   and a booking without a receipt to `create_voucher`.
+- **`delete_article` points to `update_article`** for an article that is
+  to be changed rather than removed.
 
 ## [0.10.9] - 2026-11-30
 
