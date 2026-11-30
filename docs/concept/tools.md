@@ -12,15 +12,16 @@ exposed one tool per path.
 **What the tool list actually costs, measured on 2026-11-30 after the
 descriptions were reworked to name their neighbours and to drop what the
 schema already says, and the schemas lost what nobody reads, see below,
-and before that at every change to a description or a parameter since
-2026-08-21.** Serialized as the compact JSON a `tools/list` answer is,
-twenty-six tools come to **43,742 characters**, around 1,700 each, of
+then once more the same day when `max_pages` got its null back, and before
+that at every change to a description or a parameter since 2026-08-21.**
+Serialized as the compact JSON a `tools/list` answer is, twenty-six tools
+come to **43,770 characters**, around 1,700 each, of
 which `server_status` is 773. Roughly 11,500 to 13,700 tokens, estimated
 at 3.2 to 3.8 characters per token rather than counted with a tokenizer.
 
 | Part | Characters | Share |
 |---|---|---|
-| Input schemas | 26,719 | 61% |
+| Input schemas | 26,747 | 61% |
 | Tool descriptions, the part under a ceiling | 11,981 | 27% |
 | Output schemas, the three file tools alone | 1,827 | 4% |
 | Annotations | 1,108 | 3% |
@@ -80,25 +81,28 @@ says, over stdio, before and after.
 
 Two things follow, and neither was obvious before the measurement.
 
-**The 700-character ceiling governs a fifth of the cost.** Of the 34,382
-characters of input schema measured on 2026-10-15, before `server_status`
-added 189, 13,686 are prose from `Field(description=...)` and
-the remaining 20,696 are structure the schema generator emits: types,
-defaults, `$defs`, `anyOf` branches and generated titles. Parameter prose is
-under no ceiling at all and is not visible while writing a docstring, which is
-where it should be watched: `create_voucher` spends 1,634 characters on
-sixteen parameter descriptions, nearly three times its own description.
+**The 700-character ceiling governs about a quarter of the cost.** Of the
+26,747 characters of input schema measured on 2026-11-30, 12,424 are prose
+from `Field(description=...)` and the remaining 14,323 are structure the
+schema generator emits: keys, types, defaults, `$defs` and the `anyOf`
+branches that remain. Parameter prose is under no ceiling at all and is not
+visible while writing a docstring, which is where it should be watched:
+`create_voucher` spends 995 characters on eleven parameter descriptions,
+more than one and a half times the 628 of its own description.
 
 **What the generator emits and nobody reads is left out of the list.**
-Since 2026-11-30 `PolicyServer.list_tools` in `server.py` sends each tool
-with a copy of its schemas. The copy drops the `title` pydantic writes for
+Since 2026-11-30 `published` in `server.py` makes a copy of each tool's
+schemas, which `PolicyServer.list_tools` sends and the permissions page
+measures. The copy drops the `title` pydantic writes for
 every field and model, "Voucher Date" for `voucher_date`, 4,474
 characters that no client or model acts on. And it publishes an optional
 argument as its type with a null default rather than as an `anyOf` of
-that type and null, 87 pairs and 2,436 characters, since the default
-already says the argument may be left out. Neither copy is what a call is
-checked against: the SDK validates the arguments against the model it
-built from the signature, so an explicit null is still accepted. An output
+that type and null, 86 pairs and 2,408 characters, since the default
+already says the argument may be left out. Only where the default is null:
+`read_download`'s `max_pages` defaults to 10 and reads null as every page,
+so it keeps its pair. Neither copy is what a call is checked against: the
+SDK validates the arguments against the model it built from the
+signature, so an explicit null is still accepted. An output
 schema keeps its null branches, which say what an answer may hold. For
 the same reason the docstring of a model a schema embeds, such as
 `VoucherItem`, is one line, because pydantic sends it as the model's
@@ -113,13 +117,14 @@ as one line and a sentence is not cut in two.
 between them. Every one of them takes a record's worth of arguments, and the
 largest takes a nested model of line items on top. The policy file of
 [section 9](permissions.md#9-permission-model) is therefore also a context
-lever, not only a permission one: a `read-only` installation sends 20,935
+lever, not only a permission one: a `read-only` installation sends 20,963
 characters, `server_status` included, a little under half.
 
 The numbers move whenever a description does, so they are a measurement with
-a date on it rather than a budget. What is stable is the shape: schemas cost
-three times what descriptions cost, and the tools that take structured
-arguments cost three to four times what the simple ones do.
+a date on it rather than a budget. What is stable is the shape: input
+schemas cost a little over twice what descriptions cost, measured on
+2026-11-30 once the generated titles had gone, and the tools that take
+structured arguments cost three to four times what the simple ones do.
 
 ### The status tool
 
