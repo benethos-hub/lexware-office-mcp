@@ -94,7 +94,7 @@ src/benethos_lexware_office_mcp/
     types.py      # every Literal and model a tool's schema is built from
   api/            # everything that talks to Lexware
     connection.py # ALL HTTP access to Lexware: auth, retries, error mapping
-    client.py     # LexwareClient: one method per endpoint, on a connection
+    client.py     # LexwareClient, one method per endpoint, ClientProvider, Health
     ratelimit.py  # the one token bucket, clock injectable for tests
     refusal.py    # a refused answer read into a ToolError
   files/          # what becomes of a file, behind the files tools
