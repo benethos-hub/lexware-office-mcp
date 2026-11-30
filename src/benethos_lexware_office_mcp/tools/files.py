@@ -21,7 +21,7 @@ from ..errors import ValidationError
 from ..files import delivery, fetch, resources, storage
 from ..policy import classify
 from ..records import formatting
-from ..records.types import RESOURCES, Delivered, Download, Format
+from ..records.types import RESOURCES, Delivered, Download, Format, PdfAs
 from ..settings import MAX_PDF_PAGES, Settings
 from ._base import DocumentIdField, DocumentTypeField, UploadSource, register_tool
 
@@ -57,7 +57,7 @@ def max_pages_field(default: int) -> Any:
         int | None,
         Field(
             description=(
-                "For a PDF, how many pages to render from the front. "
+                "For a PDF as pages, how many to render from the front. "
                 f"Defaults to {default}. Pass null for every page, up to "
                 f"{MAX_PDF_PAGES}, and expect roughly two thousand tokens per page."
             ),
@@ -164,6 +164,16 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
             ),
         ],
         max_pages: int | None = settings.pdf_pages,
+        pdf_as: Annotated[
+            PdfAs,
+            Field(
+                description=(
+                    "A PDF as pictures of its pages, which every client can "
+                    "show, or as the file itself, for a model that can open "
+                    "files."
+                )
+            ),
+        ] = "pages",
     ) -> Annotated[CallToolResult, Delivered]:
         """Put the contents of a downloaded file into this conversation.
 
@@ -173,9 +183,10 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         What arrives depends on the file: XML as **text**, so an XRechnung can
         be read. PDF as **pictures of its pages**, first {pages} unless
         `max_pages` says otherwise — check `pages` against `pagesShown` and
-        raise it, or pass null for up to {limit}, if the rest matters. Images
-        as images.
-        Anything else as an embedded binary.
+        raise it, or pass null for up to {limit}, if the rest matters. For a
+        long PDF or its exact wording, pass `pdf_as` "file" if you can open
+        files: the PDF itself arrives as a file. Images as images. Anything
+        else as an embedded binary.
         """
         if resources.name_of(uri) is None:
             raise ValidationError(
@@ -191,7 +202,9 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         # Reading and rendering run in a worker thread. Rendering a long PDF
         # takes seconds of CPU, and on the event loop every other call this
         # server is answering would wait for it.
-        return await asyncio.to_thread(delivery.load_inline, uri, settings, pages)
+        return await asyncio.to_thread(
+            delivery.load_inline, uri, settings, pages, pdf_as == "file"
+        )
 
     # The page default is configurable, so both the schema and the description
     # have to state the value this process actually uses rather than a number

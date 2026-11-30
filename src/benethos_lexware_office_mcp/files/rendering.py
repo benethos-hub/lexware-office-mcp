@@ -1,11 +1,14 @@
 """PDF pages as PNG images.
 
-A PDF cannot be handed to every client as a PDF. Claude Desktop maps a binary
-resource onto an image block when it builds its own API request, and
-``application/pdf`` is not a permitted image type there, so the request is
-refused outright (docs/concept/errors-and-output.md section 13). Rendering the
-pages is what makes a document visible at all in such a client, confirmed
-against Claude Desktop on 2026-08-20 rather than merely reasoned about.
+A PDF cannot be handed to every client as a PDF. On 2026-08-20 Claude Desktop
+mapped a binary resource onto an image block when it built its own API
+request, and ``application/pdf`` is not a permitted image type there, so the
+request was refused outright. By 2026-11-30 it saves the blob as a file in
+the chat's sandbox instead, where only a model with code execution reaches
+it (docs/concept/errors-and-output.md section 13). Pictures of the pages are
+what every client shows, confirmed against Claude Desktop on both days rather
+than merely reasoned about, so they stay the default and ``read_download``
+hands over the file itself only when asked.
 
 Two choices worth stating, both measured rather than assumed on 2026-08-20
 against a two-page A4 invoice:

@@ -3,6 +3,7 @@
 Four shapes, because the same bytes are worth different things: text a model
 can read, an image it can see, a PDF turned into pictures of its pages so
 that it can be seen at all, and a blob only the client can do anything with.
+A PDF can go as that blob too, the file itself, for a client that takes it.
 ``read_download`` decides *whether* a file goes into the answer and how many
 pages of it, this module decides *how* it goes in.
 
@@ -73,7 +74,9 @@ def _save(content: bytes, name: str, settings: Settings) -> Path:
     return written
 
 
-def load_inline(uri: str, settings: Settings, max_pages: int) -> CallToolResult:
+def load_inline(
+    uri: str, settings: Settings, max_pages: int, pdf_whole: bool = False
+) -> CallToolResult:
     """Find a download, read it and build the answer. Blocking, run in a thread."""
     with storage.on_disk("read the download"):
         found = storage.resolve(
@@ -91,7 +94,7 @@ def load_inline(uri: str, settings: Settings, max_pages: int) -> CallToolResult:
             raise ValidationError(resources.too_large_to_inline(uri, size))
         payload = found.read_bytes()
     mime = storage.content_type_for(found)
-    return inline(uri, payload, mime, max_pages)
+    return inline(uri, payload, mime, max_pages, pdf_whole)
 
 
 def saved(written: Path, link: ResourceLink, size: int) -> CallToolResult:
@@ -116,12 +119,19 @@ def saved(written: Path, link: ResourceLink, size: int) -> CallToolResult:
 
 
 def inline(
-    uri: str, payload: bytes, mime: str, max_pages: int | None = None
+    uri: str,
+    payload: bytes,
+    mime: str,
+    max_pages: int | None = None,
+    pdf_whole: bool = False,
 ) -> CallToolResult:
-    """The content block that makes this file usable, by its type."""
+    """The content block that makes this file usable, by its type.
+
+    A PDF is rendered to pages unless ``pdf_whole`` asks for the file itself.
+    """
     summary = {"uri": uri, "mimeType": mime, "size": len(payload)}
 
-    if mime == "application/pdf":
+    if mime == "application/pdf" and not pdf_whole:
         return _rendered(uri, payload, summary, max_pages)
 
     if mime.startswith("text/") or mime in TEXT_TYPES:
@@ -145,7 +155,10 @@ def inline(
                 resource=BlobResourceContents(uri=uri, mime_type=mime, blob=encoded),
             )
         ],
-        structured_content={**summary, "deliveredAs": "binary"},
+        structured_content={
+            **summary,
+            "deliveredAs": "file" if mime == "application/pdf" else "binary",
+        },
     )
 
 

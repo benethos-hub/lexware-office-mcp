@@ -271,15 +271,16 @@ into the answer. What arrives depends on the file:
 | File | Arrives as |
 |---|---|
 | XML | text, so an XRechnung can actually be read |
-| PDF | pictures of its pages, the first 10 by default |
+| PDF | pictures of its pages, the first 10 by default, or with `pdf_as` `"file"` the file itself |
 | Image | the image |
 | Anything else | an embedded binary for the client to handle |
 
-A PDF is rendered rather than passed through because Claude Desktop turns
-an embedded binary into an image block when it calls the API, and
-`application/pdf` is not a permitted image type there, so the whole
-request is refused. Rendering costs no API call either, since the file is
-already on the server.
+Pictures of the pages are the default because every client shows them.
+The file itself is for a model that can open files: Claude Desktop saves
+it in the chat's sandbox, where the model reads every page as text, which
+costs less than a picture of each. With code execution off, the model is
+told only where the file went. Neither costs an API call, since the file
+is already on the server.
 
 A link into the web app is a separate tool. `get_deeplink` turns an id into
 a URL for a browser, costs no API call, and is the route that still works when

@@ -9,19 +9,19 @@ every request, so a wide surface is paid for continuously. Related endpoints
 are therefore grouped behind one tool with an enum parameter rather than
 exposed one tool per path.
 
-**What the tool list actually costs, measured on 2026-11-24 after
-`server_status` named the tools on offer, and before that at every change to a
-description or a parameter since 2026-08-21.** Serialized as the compact JSON
-a `tools/list` answer is, twenty-six tools come to **52,406 characters**,
-around 2,000 each, of which `server_status` is 862. Roughly 13,500 to 16,000
-tokens, estimated at 3.2 to 3.8 characters per token rather than counted with
-a tokenizer.
+**What the tool list actually costs, measured on 2026-11-30 after
+`read_download` learned to hand over a PDF whole, and before that at every
+change to a description or a parameter since 2026-08-21.** Serialized as the
+compact JSON a `tools/list` answer is, twenty-six tools come to **52,773
+characters**, around 2,000 each, of which `server_status` is 862. Roughly
+13,500 to 16,500 tokens, estimated at 3.2 to 3.8 characters per token rather
+than counted with a tokenizer.
 
 | Part | Characters | Share |
 |---|---|---|
-| Input schemas | 34,571 | 66% |
-| Tool descriptions, the part under a ceiling | 11,929 | 23% |
-| Output schemas, the three file tools alone | 2,567 | 5% |
+| Input schemas | 34,793 | 66% |
+| Tool descriptions, the part under a ceiling | 12,044 | 23% |
+| Output schemas, the three file tools alone | 2,594 | 5% |
 | Annotations | 1,108 | 2% |
 | Names, titles and the rest | ~2,230 | 4% |
 
@@ -90,11 +90,11 @@ sixteen parameter descriptions, nearly three times its own description.
 
 **The six structured tools carry half of it.** `create_sales_document` (5,307),
 `create_voucher` (4,192), `update_voucher` (4,114), `create_contact` (3,976),
-`update_contact` (3,926) and `search_vouchers` (3,433) come to 48% of the total
+`update_contact` (3,926) and `search_vouchers` (3,433) come to 47% of the total
 between them. Every one of them takes a record's worth of arguments, and the
 largest takes a nested model of line items on top. The policy file of
 [section 9](permissions.md#9-permission-model) is therefore also a context
-lever, not only a permission one: a `read-only` installation sends 23,415
+lever, not only a permission one: a `read-only` installation sends 23,856
 characters, `server_status` included, a little under half.
 
 The numbers move whenever a description does, so they are a measurement with
@@ -213,7 +213,7 @@ Should a field ever have to go, the answer's first line becomes
 | `get_master_data` | `kind` (countries, payment-conditions, posting-categories, print-layouts), `search`, `limit` | `{kind, total, matched?, shown, entries}`. Nothing is dropped from a row: every field of these four decides something, including a `contactRequired` of false. What is trimmed is the number of rows, because two of the lists run into the hundreds and none of them pages, so the whole list arrives whatever the caller wanted. `search` matches every text a row carries except its id, which is one parameter instead of one per field and narrows by name, group, country code or category type alike. `matched` appears only when a search was given, where it would otherwise restate `total`. Built and verified live 2026-08-21. | 1 |
 | `download_document` | `document_type`, `document_id`, `file_format` (pdf/xml) | `{path, uri, mimeType, size}` plus a `resource_link` block, the same delivery as `download_file`. Renamed from the planned `get_document_pdf`, which promised a format the tool does not always fetch, and reduced to **one** behaviour and **one** call: it downloads and saves. The planned variant that returned a `documentFileId` without saving was dropped, because the only thing a caller could do with that id is hand it to `download_file` — the same work through a second tool, and the two were measured on 2026-08-21 to return the same bytes. Verified live the same day against a real invoice, in both the rendered and the draft case. | 1 |
 | `download_file` | `file_id`, `file_format` (pdf/xml) | `{path, uri, mimeType, size}` plus a `resource_link` block. No deeplink: a download reports where the bytes are, and a link into the web app is `get_deeplink`'s answer to a different question. The two were joined until 2026-08-21, which is how a link to a route that does not exist rode along with a download that worked. The bytes stay out of the answer and are fetched by the client from `uri` when it wants them, see [section 13](errors-and-output.md#13-output-format). An existing file is never replaced. Built and verified live 2026-08-20. | 1 |
-| `read_download` | `uri`, `max_pages` | `{uri, mimeType, size, deliveredAs, pages?, pagesShown?}` plus the content itself. The fallback for a client that does not follow resource links: it puts a downloaded file into the answer as text, as an image, as **rendered page images for a PDF**, or as an embedded binary, depending on what the file is. Refuses anything outside `lexware://download/`, so it is not a file reader, and refuses above 5 MiB. Built 2026-08-20 after Claude Desktop turned out not to resolve resource links. | 0 |
+| `read_download` | `uri`, `max_pages`, `pdf_as` | `{uri, mimeType, size, deliveredAs, pages?, pagesShown?}` plus the content itself. The fallback for a client that does not follow resource links: it puts a downloaded file into the answer as text, as an image, as **rendered page images for a PDF**, or as an embedded binary, depending on what the file is. With `pdf_as` `"file"` a PDF goes as the file itself, an embedded resource, for a model that can open files. Refuses anything outside `lexware://download/`, so it is not a file reader, and refuses above 5 MiB. Built 2026-08-20 after Claude Desktop turned out not to resolve resource links. | 0 |
 | `get_deeplink` | `target`, `target_id`, `action` (view/edit) | `{url}`. `target` reaches past the sales documents to contacts and vouchers, since the permalink shape is the same for them and the extra entries cost nothing. A stored file is **not** a target and a contact ignores `edit`, both because the app answers those with a 404, see [section 5](upstream-api.md#5-upstream-api). Built 2026-08-20, corrected against the live app 2026-08-21. | 0 |
 
 ### Write tools

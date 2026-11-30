@@ -127,12 +127,13 @@ says how to look.
   three are dropped.
 - **A downloaded file is named, not embedded.** The bytes never go into a tool
   result. Base64 costs roughly 1.37 times the file size in the client's context
-  window, is spent whether or not anybody wanted the file, and a model cannot
-  read a PDF anyway. Instead each download is reported twice: a `path`, which
-  is what a client sharing the machine with the server wants, and a `uri` under
-  which the client can read the bytes on demand. Both name the same file.
-- **A PDF cannot be delivered to Claude Desktop at all, in any encoding.**
-  Measured on 2026-08-20 by reading the raw JSON-RPC off a real subprocess:
+  window, is spent whether or not anybody wanted the file, and a model without
+  a sandbox cannot read a PDF anyway. Instead each download is reported twice:
+  a `path`, which is what a client sharing the machine with the server wants,
+  and a `uri` under which the client can read the bytes on demand. Both name
+  the same file.
+- **On 2026-08-20 a PDF could not be delivered to Claude Desktop at all.**
+  Measured that day by reading the raw JSON-RPC off a real subprocess:
   the server sends `type: "resource"` with `mimeType: application/pdf` and a
   blob, which is what the specification prescribes and contains no image block
   of any kind. Claude Desktop nevertheless maps a binary embedded resource
@@ -145,11 +146,31 @@ says how to look.
   things follow: re-encoding the same bytes cannot help, and the only way to
   put a PDF in front of that client is to turn it into something else, namely
   its extracted text or its pages rendered as images.
-- **So a PDF is delivered as pictures of its pages.** `read_download` renders
-  them rather than handing over bytes no client will show, and **the rendered
-  pages were confirmed to arrive in Claude Desktop on 2026-08-20**: the client
-  that refuses the blob displays these. The decisions behind them were
-  measured the same day against a two-page A4 invoice:
+- **Measured again on 2026-11-30, the refusal is gone.** `read_download`
+  with `pdf_as` `"file"` sends the PDF as that embedded resource, untouched
+  and unrendered, under the same 5 MiB ceiling. Claude Desktop, whose chat
+  reaches a local server as a remote device by now, saves the blob as a
+  file in the chat's sandbox and tells the model where. With code execution
+  on, the model opens it and reads text and page alike. With it off, the
+  file is saved all the same but out of the model's reach, and it sees that
+  note alone. Neither breaks the turn, and pictures of the pages arrive in
+  both.
+- **So pages stay the default and the model chooses.** The server cannot
+  tell whether a client has a sandbox, the model can. The description
+  suggests `"file"` for a long PDF or its exact wording, to a model that can
+  open files: every page arrives, and its text costs less than a picture of
+  each. Both choices were measured on 2026-11-30 with code execution on.
+  Asked what a one-page receipt said, the model took the pages, one call
+  where the file takes two. Asked for the exact wording of an invoice
+  PDF, without the parameter named, it took the file, a value then still
+  spelled `"pdf"`, and read it with `pdftotext` in its sandbox, lines and
+  columns as printed.
+- **So a PDF is delivered as pictures of its pages by default.**
+  `read_download` renders them rather than handing over bytes no client would
+  then show, and **the rendered pages were confirmed to arrive in Claude
+  Desktop on 2026-08-20**: the client that refused the blob displayed these.
+  The decisions behind them were measured the same day against a two-page A4
+  invoice:
   - **`pypdfium2`, not PyMuPDF.** PyMuPDF is faster and better known, and it
     is AGPL-3.0 or a commercial licence from Artifex, which an MIT project
     cannot take. `pypdfium2` binds the same PDFium that Chrome uses, under
