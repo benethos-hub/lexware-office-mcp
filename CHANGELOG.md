@@ -69,6 +69,10 @@ housekeeping are out of scope here — design decisions live in
   network path. On Windows that prefix reaches a share as well, as in
   `\??\UNC\host\share\receipt.pdf`, and got past the check that keeps
   the server from connecting to a host the path names.
+- **The download tools never list or hand out a dot-file or a
+  `tools.json`.** With `LXO_MCP_DOWNLOAD_DIR` set to the directory the
+  settings live in, `read_download` and the resource list offered the
+  `.env` with the API key, and the policy file, like any download.
 
 ## [0.10.9] - 2026-11-30
 

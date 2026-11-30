@@ -245,6 +245,9 @@ says how to look.
   startup fixed that, at the price of a start that read every file and a
   registry that only grew. Answering from the disk keeps what the fix was for,
   drops a file removed from the directory at once, and reads nothing at start.
+  A dot-file and `tools.json` are never listed or read, under any spelling
+  of the name: the directory can be the one the settings live in, where
+  `.env` holds the key (review of 2026-11-30).
 - **The download directory is a cache of the newest 100 downloads**, decided
   2026-09-30. Nothing used to delete a download, so the directory grew with
   every distinct document and kept business records on disk for as long as

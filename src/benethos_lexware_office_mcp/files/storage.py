@@ -24,6 +24,7 @@ from urllib.parse import unquote
 from .. import logbook
 from ..errors import ConfigError, LocalFileError, ValidationError
 from ..settings import Settings
+from ..settings.locations import TOOL_POLICY_NAME
 
 __all__ = [
     "CONTENT_TYPES",
@@ -129,6 +130,8 @@ def newest(directory: Path, *, downloads_only: bool = False) -> list[Path]:
     could not have written, which the clean-up must never delete and the
     list still names.
 
+    Neither ever sees a file :func:`_never_served` names.
+
     A directory that cannot be listed has nothing in it to offer or to
     clean, rather than ending ``resources/list`` in an internal error.
     """
@@ -139,6 +142,8 @@ def newest(directory: Path, *, downloads_only: bool = False) -> list[Path]:
     found: list[tuple[float, str, Path]] = []
     for path in entries:
         try:
+            if _never_served(path.name):
+                continue
             if path.is_symlink() or not path.is_file():
                 continue
             if downloads_only and not _could_be_a_download(path):
@@ -148,6 +153,16 @@ def newest(directory: Path, *, downloads_only: bool = False) -> list[Path]:
             continue
     found.sort(key=lambda entry: (-entry[0], entry[1]))
     return [path for _, _, path in found]
+
+
+def _never_served(name: str) -> bool:
+    """Whether ``name`` is a file the download tools never list or hand out.
+
+    A dot-file, such as ``.env``, and the policy file. The download directory
+    can be any directory, the one the settings live in included, and this
+    server never saves a download under either kind of name.
+    """
+    return name.startswith(".") or name.casefold() == TOOL_POLICY_NAME
 
 
 def _could_be_a_download(path: Path) -> bool:
@@ -313,17 +328,22 @@ def resolve(name: str, directory: Path) -> Path | None:
     is listed as it is, and a file put there by hand - ``my invoice.pdf`` -
     was listed as a resource under its own name and then looked up here
     under a sanitized one it did not have.
+
+    A file :func:`_never_served` names is not found, whichever spelling
+    reached it.
     """
     base = directory.resolve()
     for attempt in dict.fromkeys(
         (_one_component(name), _one_component(unquote(name)), _safe_name(name))
     ):
-        if not attempt:
+        if not attempt or _never_served(attempt):
             continue
         candidate = (directory / attempt).resolve()
         try:
             candidate.relative_to(base)
         except ValueError:
+            continue
+        if _never_served(candidate.name):
             continue
         if candidate.is_file():
             return candidate
