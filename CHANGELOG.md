@@ -23,6 +23,26 @@ housekeeping are out of scope here — design decisions live in
   suggests it for a long PDF or its exact wording, to a model that can
   open files. Claude Desktop saves the file in the chat's sandbox, where
   a model without code execution cannot reach it.
+- **A prompt, Duplicate contacts.** Contacts that may be the same
+  customer or vendor twice, found by fixed rules on the name and the
+  email address, with how many documents hang on each and a link. Lexware
+  allows a second contact of the same name, and a later document may
+  attach to either. It reads and merges nothing.
+- **A prompt, Due dates ahead.** What falls due in the coming weeks,
+  six unless the person says how many, owed to the company and owed by
+  it, week by week from the Monday of this week. What is overdue already
+  stands on top, and the invoices the recurring templates will issue
+  count as expected, up to ten of them read. It reads and never writes.
+- **A prompt, Receipts to check.** The uploaded receipts not yet booked,
+  ten unless the person says how many, oldest first. Each receipt is
+  read and compared with what its voucher records: what matches, what
+  differs and what the voucher still lacks, with a link to fix it in the
+  web app. The first recipe that reads a file. It changes nothing.
+- **A prompt, Find a document.** Everything about one document by its
+  number: type, status, dates, the contact, the lines and totals, what is
+  paid and open with each payment, the files, and the documents it led
+  to, with a link. A number in use more than once is listed and asked
+  about.
 
 ### Changed
 

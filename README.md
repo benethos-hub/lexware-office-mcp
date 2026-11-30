@@ -96,7 +96,7 @@ customer order, which receipt belongs to that expense — and those are exactly
 the questions an assistant answers well once it can see the data. This server
 makes that possible without exporting anything, using an API key the account
 owner generates and can revoke. For the questions that come back every
-month, three built-in [prompts](#prompts) ask them the same careful way each
+month, seven built-in [prompts](#prompts) ask them the same careful way each
 time: what is still open, which receipt is missing, where a customer stands.
 
 ## Safety first
@@ -345,7 +345,7 @@ network unencrypted. In a container, the same machine is the container.
 
 ## Prompts
 
-Three recipes come with the server. Pick one in the client and fill in its
+Seven recipes come with the server. Pick one in the client and fill in its
 argument, and the model calls the right tools in the right order and minds
 the traps of the books on the way: a quotation that owes nothing, an amount
 that is never rounded, an id that comes from a search and never from memory.
@@ -354,8 +354,12 @@ They read the books and never write to them.
 | Prompt | Asks for | What you get |
 |--------|----------|--------------|
 | **Open items** | a contact, optional | What is still unpaid, owed to you and owed by you, overdue first, with a link to each overdue document |
+| **Due dates ahead** | a number of weeks, optional, six if left out | What falls due week by week, owed to you and owed by you, what is overdue already on top, the invoices your recurring templates will issue marked as expected, and the ten largest with a link |
 | **Missing receipts** | a period, optional: `2026-10`, `2026-Q3` or a year, the last complete month if left out | Reads the rhythm of the twelve months before, such as a supplier who bills every month or a customer invoiced every quarter, and lists where the period breaks it, and the drafts and unchecked vouchers of the period |
+| **Receipts to check** | a number, optional, ten if left out | Your uploaded receipts not yet booked, oldest first, each read and compared with its voucher: what matches, what differs and what the voucher still lacks, with a link |
 | **Contact overview** | a name, or a customer or vendor number | The contact, the latest documents and what is open, with a link |
+| **Duplicate contacts** | `customers` or `vendors`, optional, every contact if left out | Contacts that may be the same customer or vendor twice, by name or email address, with which one carries the documents and a link to each |
+| **Find a document** | a document number such as `RE0001` | The document with its contact, lines, totals, payments and files, and the documents it led to, with a link |
 
 **Starting one.** In Claude Desktop and Claude Code a prompt is picked by
 you: the model cannot start one on its own and does not see that they
@@ -383,8 +387,17 @@ file: when one is not enabled, the model says which and leaves that step out.
 **Missing receipts** needs `search_vouchers` and `get_recurring_templates`,
 and pages through the twelve months before the period and the period itself,
 one call per 250 vouchers. **Contact overview** needs `search_contacts`,
-`get_contact` and `search_vouchers`. All three add links through
-`get_deeplink`, which costs no call.
+`get_contact` and `search_vouchers`.
+**Duplicate contacts** needs `search_contacts` and `search_vouchers`, one
+call per 250 contacts and one per member of a group.
+**Due dates ahead** needs `search_vouchers` and `get_recurring_templates`,
+one call per 250 open documents and one per template it reads, ten at most.
+**Receipts to check** needs `search_vouchers`, `get_voucher`,
+`download_file` and `read_download`, and `get_contact` where a voucher names
+a contact, two or three calls per receipt.
+**Find a document** needs `search_vouchers`, `get_sales_document` or
+`get_voucher`, `get_payments` and `get_contact`, four calls at most.
+Every one adds links through `get_deeplink`, which costs no call.
 
 **A rhythm needs a history.** Missing receipts reads it from the months
 before the period: an account with only a few weeks of vouchers shows no
