@@ -108,7 +108,8 @@ async def upload_from(
     _refuse_file_url(source)
     if is_url(source):
         return await fetch(source.strip(), settings.upload_urls, transport=transport)
-    return await asyncio.to_thread(storage.read_upload, source, settings.upload_path)
+    allowed = (settings.upload_path,) if settings.upload_path else ()
+    return await asyncio.to_thread(storage.read_upload, source, allowed)
 
 
 async def fetch(

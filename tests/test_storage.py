@@ -266,9 +266,11 @@ def test_the_upload_check_refuses_a_type_the_api_does_not_take(
 )
 def test_a_network_path_outside_the_upload_share_is_refused(source: str) -> None:
     with pytest.raises(ValidationError, match="A network path is read only"):
-        storage.read_upload(source, None)
+        storage.read_upload(source, ())
     with pytest.raises(ValidationError, match="A network path is read only"):
-        storage.read_upload(source, Path(r"\\other\share"))
+        storage.read_upload(source, (Path(r"\\other\share"),))
+    with pytest.raises(ValidationError, match="A network path is read only"):
+        storage.read_upload(source, (Path("/srv/inbox"), Path("/srv/belege")))
 
 
 def test_a_network_path_on_the_upload_share_is_read_like_any_other(
@@ -279,16 +281,97 @@ def test_a_network_path_on_the_upload_share_is_read_like_any_other(
     monkeypatch.setattr(Path, "is_file", lambda self: False)
 
     with pytest.raises(ValidationError, match="No file at"):
-        storage.read_upload("//server/share/inbox/receipt.pdf", Path("//server/share"))
+        storage.read_upload(
+            "//server/share/inbox/receipt.pdf", (Path("//server/share"),)
+        )
     # Windows compares a share without regard to case, and so does the check.
     with pytest.raises(ValidationError) as excinfo:
-        storage.read_upload(r"\\SERVER\share\receipt.pdf", Path(r"\\server\Share"))
+        storage.read_upload(r"\\SERVER\share\receipt.pdf", (Path(r"\\server\Share"),))
     assert "network path" not in str(excinfo.value)
+    # One directory on the share is enough, whichever place it has.
+    with pytest.raises(ValidationError, match="No file at"):
+        storage.read_upload(
+            "//server/share/inbox/receipt.pdf",
+            (Path("/srv/inbox"), Path("//server/share/inbox")),
+        )
+
+
+def test_a_network_path_is_refused_before_the_file_system_sees_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """With local directories only, nothing may touch the share, not even to
+    find out that the file is outside them."""
+
+    def never_touch_the_share(*_: Any, **__: Any) -> Any:
+        raise AssertionError("the file system was asked about a network path")
+
+    for name in ("resolve", "is_file", "stat"):
+        monkeypatch.setattr(Path, name, never_touch_the_share)
+
+    with pytest.raises(ValidationError, match="A network path is read only"):
+        storage.read_upload(
+            r"\\server\share\receipt.pdf", (Path("/srv/inbox"), Path("/srv/belege"))
+        )
 
 
 def test_a_local_path_is_not_taken_for_a_network_path(tmp_path: Path) -> None:
     with pytest.raises(ValidationError, match="No file at"):
-        storage.read_upload(str(tmp_path / "missing.pdf"), tmp_path)
+        storage.read_upload(str(tmp_path / "missing.pdf"), (tmp_path,))
+
+
+def test_a_file_in_the_second_of_two_directories_is_read(tmp_path: Path) -> None:
+    first, second = tmp_path / "first", tmp_path / "second"
+    first.mkdir()
+    second.mkdir()
+    (second / "receipt.pdf").write_bytes(PDF)
+
+    upload = storage.read_upload(str(second / "receipt.pdf"), (first, second))
+
+    assert upload.content == PDF
+
+
+def test_a_file_in_none_of_the_directories_is_refused_without_naming_them(
+    tmp_path: Path,
+) -> None:
+    first, second, elsewhere = (tmp_path / name for name in ("a", "b", "elsewhere"))
+    for directory in (first, second, elsewhere):
+        directory.mkdir()
+    (elsewhere / "receipt.pdf").write_bytes(PDF)
+
+    with pytest.raises(ValidationError, match="is outside the directory") as excinfo:
+        storage.read_upload(str(elsewhere / "receipt.pdf"), (first, second))
+
+    assert str(tmp_path) not in str(excinfo.value)
+
+
+def test_a_way_out_of_one_directory_into_none_is_refused(tmp_path: Path) -> None:
+    first, second = tmp_path / "first", tmp_path / "second"
+    first.mkdir()
+    second.mkdir()
+    (tmp_path / "receipt.pdf").write_bytes(PDF)
+
+    with pytest.raises(ValidationError, match="is outside the directory"):
+        storage.read_upload(str(first / ".." / "receipt.pdf"), (first, second))
+
+
+def test_a_directory_that_cannot_be_resolved_matches_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    broken, good = tmp_path / "broken", tmp_path / "good"
+    good.mkdir()
+    (good / "receipt.pdf").write_bytes(PDF)
+    real_resolve = Path.resolve
+
+    def resolved(self: Path, strict: bool = False) -> Path:
+        if self == broken:
+            raise OSError("not there to look at")
+        return real_resolve(self, strict)
+
+    monkeypatch.setattr(Path, "resolve", resolved)
+
+    assert storage.read_upload(str(good / "receipt.pdf"), (broken, good)).content == PDF
+    with pytest.raises(ValidationError, match="is outside the directory"):
+        storage.read_upload(str(good / "receipt.pdf"), (broken,))
 
 
 # -- the file read for an upload ---------------------------------------------
@@ -311,7 +394,7 @@ def test_the_file_that_was_checked_is_the_file_that_is_read(
 
     monkeypatch.setattr(Path, "resolve", resolved)
 
-    upload = storage.read_upload(str(given), tmp_path)
+    upload = storage.read_upload(str(given), (tmp_path,))
 
     assert upload.content == PDF
     # What the caller called the file, which is what a refusal names too.
@@ -351,14 +434,14 @@ def test_a_file_that_grew_after_it_was_measured_is_not_loaded_whole(
     monkeypatch.setattr(Path, "open", counting)
 
     with pytest.raises(ValidationError, match="big.pdf is larger than 5 MiB"):
-        storage.read_upload(str(big), None)
+        storage.read_upload(str(big), ())
 
     assert read == [storage.MAX_UPLOAD + 1]
 
 
 def test_a_directory_is_no_file_to_upload(tmp_path: Path) -> None:
     with pytest.raises(ValidationError, match="No file at"):
-        storage.read_upload(str(tmp_path), None)
+        storage.read_upload(str(tmp_path), ())
 
 
 @pytest.mark.parametrize("with_directory", [True, False])
@@ -376,7 +459,7 @@ def test_a_relative_path_is_refused_though_a_file_is_there(
     monkeypatch.chdir(tmp_path)
 
     with pytest.raises(ValidationError, match="is not a full path"):
-        storage.read_upload(source, tmp_path if with_directory else None)
+        storage.read_upload(source, (tmp_path,) if with_directory else ())
 
 
 def test_a_path_from_the_home_directory_is_a_full_one(
@@ -386,4 +469,4 @@ def test_a_path_from_the_home_directory_is_a_full_one(
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
 
-    assert storage.read_upload("~/receipt.pdf", None).content == PDF
+    assert storage.read_upload("~/receipt.pdf", ()).content == PDF
