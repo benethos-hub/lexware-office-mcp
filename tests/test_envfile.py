@@ -149,6 +149,32 @@ def test_an_update_keeps_comments_ordering_and_strangers(tmp_path: Path) -> None
     )
 
 
+def test_a_removed_key_loses_every_line_and_nothing_else_does(tmp_path: Path) -> None:
+    path = tmp_path / ".env"
+    path.write_text(
+        "# the inbox\nLXO_MCP_UPLOAD_DIR=a\nOTHER=1\nexport LXO_MCP_UPLOAD_DIR=b\n",
+        encoding="utf-8",
+    )
+
+    update_env_file(path, {"LXO_MCP_UPLOAD_DIRS": "a"}, remove=["LXO_MCP_UPLOAD_DIR"])
+
+    assert path.read_text(encoding="utf-8") == (
+        "# the inbox\nOTHER=1\nLXO_MCP_UPLOAD_DIRS=a\n"
+    )
+
+
+@pytest.mark.parametrize(
+    "value",
+    ['"a, b"', "'Belege'", '"a, b", c', "plain", '"', "''", 'x"'],
+)
+def test_a_literal_value_is_read_back_as_it_was(tmp_path: Path, value: str) -> None:
+    path = tmp_path / ".env"
+
+    update_env_file(path, {"KEY": envfile.literal(value)})
+
+    assert read_env_file(path) == {"KEY": value}
+
+
 def test_a_new_key_is_appended(tmp_path: Path) -> None:
     path = tmp_path / ".env"
     path.write_text("LXO_MCP_RATE=1.5\n", encoding="utf-8")

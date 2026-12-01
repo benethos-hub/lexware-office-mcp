@@ -13,11 +13,32 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Added
+
+- **Several upload directories, `LXO_MCP_UPLOAD_DIRS`.** A comma
+  separated list of the directories `upload_file` and
+  `attach_file_to_voucher` may read from, each a full path, a file
+  passing when it lies in any of them. An entry with a comma in its name
+  goes in double quotes, `"~/Belege, 2026"`, with a double quote inside
+  it doubled. `LXO_MCP_UPLOAD_DIR` is still read as one directory and
+  adds to the list, and a directory named twice counts once. In a `.env`
+  file a list that starts and ends with the same quote mark goes inside
+  the other one, `LXO_MCP_UPLOAD_DIRS='"~/Belege, 2026"'`, since the
+  file reader takes off one pair of quotes around a whole value. A
+  refusal now names `LXO_MCP_UPLOAD_DIRS`, and still no directory.
+
 ### Changed
 
+- **One field for the upload directories in the configuration
+  interface.** The settings page edits `LXO_MCP_UPLOAD_DIRS` and shows
+  what the file holds under both names as one list. Saving the page
+  moves a value under `LXO_MCP_UPLOAD_DIR` into the list and deletes
+  its line, and the answer says so, so a directory removed in the field
+  does not come back from the older line.
 - **An upload takes a full path only.** `upload_file` and
   `attach_file_to_voucher` refuse a relative `source` such as
-  `receipt.pdf`, and say to give the whole path. It was read from the
+  `receipt.pdf`, and say to give the whole path. The description of
+  `source` says a full path too. It was read from the
   directory the server was started in, which over stdio the client
   chooses. A path starting with `~` still works.
 - **`LXO_MCP_UPLOAD_DIR` has to be a full path.** A relative one, such
@@ -37,6 +58,16 @@ housekeeping are out of scope here — design decisions live in
   extension, which comes with mcp. The server sends no request through
   it, so nothing it answers or logs changes. httpcore2 moves to 2.17.0
   with it.
+
+### Deprecated
+
+- **`LXO_MCP_UPLOAD_DIR`**, the older name for one upload directory. It
+  is still read, as one directory added to `LXO_MCP_UPLOAD_DIRS`, and no
+  date is set for its removal. Where it is set, a warning at start says
+  so, naming both settings and no directory. **A version before this one does not know
+  `LXO_MCP_UPLOAD_DIRS`** and reads any path again where only the new
+  name is set, so set it only where every installation reading the file
+  runs this version or a later one.
 
 ### Fixed
 

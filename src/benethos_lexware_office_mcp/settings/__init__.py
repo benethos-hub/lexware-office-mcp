@@ -25,7 +25,7 @@ from .parse import (
     flag,
     https_url,
     plain_path,
-    upload_directory,
+    upload_directories,
     url_prefixes,
     user_path,
 )
@@ -143,7 +143,10 @@ class Settings:
     base_url: str = DEFAULT_BASE_URL
     app_base_url: str = DEFAULT_APP_BASE_URL
     download_path: Path | None = None
-    upload_path: Path | None = None
+    # The directories an upload may be read from. None set, any path is read.
+    upload_paths: tuple[Path, ...] = ()
+    # Whether LXO_MCP_UPLOAD_DIR, the older name, holds one of them.
+    upload_dir_legacy: bool = False
     # The addresses an upload may be fetched from. None set, none is fetched.
     upload_urls: tuple[str, ...] = ()
     timeout: float = DEFAULT_TIMEOUT
@@ -323,7 +326,14 @@ def load_settings(
             get("APP_BASE_URL"), DEFAULT_APP_BASE_URL, name="LXO_MCP_APP_BASE_URL"
         ),
         download_path=user_path(get("DOWNLOAD_DIR"), name="LXO_MCP_DOWNLOAD_DIR"),
-        upload_path=upload_directory(get("UPLOAD_DIR"), name="LXO_MCP_UPLOAD_DIR"),
+        # The list, and the older name for one directory, read beside it.
+        upload_paths=upload_directories(
+            get("UPLOAD_DIRS"),
+            get("UPLOAD_DIR"),
+            list_name="LXO_MCP_UPLOAD_DIRS",
+            single_name="LXO_MCP_UPLOAD_DIR",
+        ),
+        upload_dir_legacy=bool(get("UPLOAD_DIR")),
         upload_urls=url_prefixes(
             get("UPLOAD_URLS"), name="LXO_MCP_UPLOAD_URLS", loopback=LOOPBACK_NAMES
         ),

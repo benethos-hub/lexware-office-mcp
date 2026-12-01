@@ -39,7 +39,9 @@ from .state import (
     LOG_LEVEL_KEY,
     POLICY_KEY,
     SETUP_PROMPT_KEY,
+    UPLOAD_DIRS_KEY,
     Installation,
+    file_fields,
     if_emptied,
     resolved,
 )
@@ -96,7 +98,7 @@ SETTINGS_CARDS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         (
             "LXO_MCP_DOWNLOAD_DIR",
             "LXO_MCP_KEPT_DOWNLOADS",
-            "LXO_MCP_UPLOAD_DIR",
+            UPLOAD_DIRS_KEY,
             "LXO_MCP_UPLOAD_URLS",
         ),
     ),
@@ -541,7 +543,7 @@ def settings(inst: Installation, *, typed: dict[str, str] | None = None) -> Page
     variable holds is shown and offered as no field: typing over it would
     change nothing, since the variable outranks every file.
     """
-    env = inst.file_env()
+    env = file_fields(inst.file_env())
     shown = {**env, **(typed or {})}
     values = resolved(inst)
     default = if_emptied(inst)

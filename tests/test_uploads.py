@@ -65,7 +65,7 @@ async def test_an_upload_sends_the_part_and_the_type_the_api_demands(
 def upload_server(
     handler: Scripted, tmp_path: Path, allowed: Path
 ) -> tuple[Any, ClientProvider]:
-    return server_with(handler, download_path=tmp_path, upload_path=allowed)
+    return server_with(handler, download_path=tmp_path, upload_paths=(allowed,))
 
 
 @pytest.mark.parametrize("tool", ["upload_file", "attach_file_to_voucher"])
@@ -80,7 +80,7 @@ async def test_an_upload_outside_the_upload_directory_is_refused(
     handler = recorder(status=202, json_body=UPLOADED)
     server, provider = upload_server(handler, tmp_path, inbox)
 
-    with pytest.raises(ToolError, match="LXO_MCP_UPLOAD_DIR") as excinfo:
+    with pytest.raises(ToolError, match=r"LXO_MCP_UPLOAD_DIRS\.") as excinfo:
         await server.call_tool(tool, upload_arguments(tool, str(elsewhere)))
 
     assert str(inbox) not in str(excinfo.value)
@@ -392,7 +392,7 @@ async def test_a_network_path_is_refused_before_the_share_is_reached(
     """A path from a prompt must not send the server to a host it names."""
     fields: dict[str, Any] = {"download_path": tmp_path}
     if with_directory:
-        fields["upload_path"] = tmp_path
+        fields["upload_paths"] = (tmp_path,)
     handler = recorder(status=202, json_body=UPLOADED)
     server, provider = server_with(handler, **fields)
     never_touch_the_share(monkeypatch)

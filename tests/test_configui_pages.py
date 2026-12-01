@@ -490,7 +490,10 @@ def test_the_upload_addresses_are_offered_beside_the_upload_directory(
 
     assert "Uploads von Adressen" in body
     assert field.format("") in body
-    assert body.index("LXO_MCP_UPLOAD_DIR") < body.index("LXO_MCP_UPLOAD_URLS")
+    assert body.index('name="LXO_MCP_UPLOAD_DIRS"') < body.index(
+        'name="LXO_MCP_UPLOAD_URLS"'
+    )
+    assert 'name="LXO_MCP_UPLOAD_DIR"' not in body
 
     inst.env_path.write_text(
         "LXO_MCP_UPLOAD_URLS=https://files.example.com/inbox/\n", encoding="utf-8"

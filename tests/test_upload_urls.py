@@ -282,6 +282,18 @@ def test_the_setting_is_a_comma_separated_list() -> None:
     assert settings.upload_urls == (INBOX, "http://127.0.0.1:8765/")
 
 
+def test_a_comma_inside_an_address_is_written_percent_2c() -> None:
+    """The list is split at every comma, so one inside an address ends it.
+    Written %2C it stays one prefix, and a link is compared with it as
+    text, so the link has to carry %2C the same way."""
+    encoded = "https://a.example/x%2Cy/"
+
+    assert load_settings(env={"LXO_MCP_UPLOAD_URLS": encoded}).upload_urls == (encoded,)
+    assert fetch._within(encoded + "receipt.pdf", (encoded,))
+    with pytest.raises(ConfigError, match="got 'y/'"):
+        load_settings(env={"LXO_MCP_UPLOAD_URLS": "https://a.example/x,y/"})
+
+
 async def test_a_file_url_is_refused_with_the_way_that_works(tmp_path: Path) -> None:
     receipt = tmp_path / "receipt.pdf"
     receipt.write_bytes(PDF)

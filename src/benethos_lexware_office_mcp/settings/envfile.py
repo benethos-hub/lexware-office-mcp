@@ -17,11 +17,28 @@ import contextlib
 import os
 import stat
 import tempfile
+from collections.abc import Collection
 from pathlib import Path
 
 from ..errors import ConfigError
 
-__all__ = ["read_env_file", "update_env_file", "write_atomically"]
+__all__ = ["literal", "read_env_file", "update_env_file", "write_atomically"]
+
+_QUOTES = "\"'"
+
+
+def literal(value: str) -> str:
+    """``value`` as a line of this file has to hold it to be read back as is.
+
+    The reader takes one pair of matching quotes off a whole value, so a
+    value that starts and ends with the same quote mark would lose them. It
+    goes inside the other quote mark, which the reader takes off instead.
+    Any other value is written as it is.
+    """
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in _QUOTES:
+        other = _QUOTES.replace(value[0], "")
+        return f"{other}{value}{other}"
+    return value
 
 
 def read_env_file(path: Path) -> dict[str, str]:
@@ -46,13 +63,16 @@ def read_env_file(path: Path) -> dict[str, str]:
     return values
 
 
-def update_env_file(path: Path, updates: dict[str, str]) -> None:
+def update_env_file(
+    path: Path, updates: dict[str, str], *, remove: Collection[str] = ()
+) -> None:
     """Merge ``updates`` into the file at ``path``, creating it if needed.
 
     A key already in the file is rewritten where it stands, so the comment
     above it still describes the line below it. A key that is not becomes a
-    new line at the end. Comments, blank lines, ordering and every setting not
-    named in ``updates`` survive untouched.
+    new line at the end. Every line of a key in ``remove`` is dropped,
+    ``export`` lines included. Comments, blank lines, ordering and every
+    setting named in neither survive untouched.
 
     A value is written as it was given. Nothing here quotes or escapes,
     because the settings this project has are keys, URLs, paths and numbers,
@@ -82,6 +102,8 @@ def update_env_file(path: Path, updates: dict[str, str]) -> None:
     lines: list[str] = []
     for raw in _existing_lines(path):
         key, _ = _split(raw)
+        if key and key in remove and key not in updates:
+            continue
         if key and key in updates:
             # The reader takes `export KEY=`, so a file may be sourced by a
             # shell as well. Dropping the word would quietly end that.

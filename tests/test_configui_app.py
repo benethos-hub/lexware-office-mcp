@@ -7,6 +7,7 @@ is the only function in the interface that would.
 
 from __future__ import annotations
 
+import html
 import json
 import logging
 import re
@@ -34,9 +35,14 @@ from benethos_lexware_office_mcp.configui.app import (
 from benethos_lexware_office_mcp.configui.profiles import ProfileStore
 from benethos_lexware_office_mcp.configui.state import Installation
 from benethos_lexware_office_mcp.policy import ToolPolicy, known_tools
-from benethos_lexware_office_mcp.settings import DEFAULT_PAGE_SIZE, Settings, envfile
+from benethos_lexware_office_mcp.settings import (
+    DEFAULT_PAGE_SIZE,
+    Settings,
+    envfile,
+    load_settings,
+)
 from benethos_lexware_office_mcp.settings.envfile import read_env_file
-from helpers import Browser, serving, signed_in
+from helpers import Browser, capture_lines, serving, signed_in
 from helpers import installation as make_installation
 
 ACCOUNT = probe.Account(company="Test Inc.", tax_type="net")
@@ -505,12 +511,106 @@ def test_a_relative_upload_directory_is_refused_before_the_file_is_written(
 ) -> None:
     """The rule the server starts by, in the server's own words."""
     status, body, _ = browser.post(
-        "/settings", {"LXO_MCP_UPLOAD_DIR": "inbox"}, follow=False
+        "/settings", {"LXO_MCP_UPLOAD_DIRS": "inbox"}, follow=False
     )
 
     assert status == 400
-    assert "LXO_MCP_UPLOAD_DIR must be a full path" in note(body)
+    assert "LXO_MCP_UPLOAD_DIRS must be a full path" in note(body)
     assert "UPLOAD_DIR" not in installation.env_path.read_text(encoding="utf-8")
+
+
+def file_lines(installation: Installation) -> list[str]:
+    return installation.env_path.read_text(encoding="utf-8").splitlines()
+
+
+def with_old_directory(installation: Installation, directory: Path) -> None:
+    """A file written before the list existed."""
+    with installation.env_path.open("a", encoding="utf-8") as file:
+        file.write(f"export LXO_MCP_UPLOAD_DIR={directory}\n")
+    installation.reload()
+
+
+def test_a_save_with_nothing_changed_moves_the_older_directory(
+    browser: Browser, installation: Installation, tmp_path: Path
+) -> None:
+    inbox = tmp_path / "inbox"
+    with_old_directory(installation, inbox)
+
+    _, body, _ = browser.post("/settings", {"LXO_MCP_PAGE_SIZE": "50"})
+
+    lines = file_lines(installation)
+    assert f"LXO_MCP_UPLOAD_DIRS={inbox}" in lines
+    assert not [line for line in lines if "LXO_MCP_UPLOAD_DIR=" in line]
+    assert "LXO_MCP_UPLOAD_DIR wurde in LXO_MCP_UPLOAD_DIRS übernommen." in note(body)
+    assert load_settings(read_env_file(installation.env_path)).upload_paths == (inbox,)
+
+
+def test_the_older_directory_is_shown_in_the_one_field(
+    browser: Browser, installation: Installation, tmp_path: Path
+) -> None:
+    named = tmp_path / "Belege, 2026"
+    with_old_directory(installation, named)
+
+    _, body, _ = browser.get("/settings")
+
+    assert 'name="LXO_MCP_UPLOAD_DIR"' not in body
+    found = re.search(r'name="LXO_MCP_UPLOAD_DIRS" type="text" value="([^"]*)"', body)
+    assert found is not None
+    assert html.unescape(found.group(1)) == f'"{named}"'
+
+
+def test_a_directory_removed_from_the_field_does_not_come_back(
+    browser: Browser, installation: Installation, tmp_path: Path
+) -> None:
+    with_old_directory(installation, tmp_path / "inbox")
+
+    browser.post("/settings", {"LXO_MCP_UPLOAD_DIRS": ""})
+
+    assert "UPLOAD_DIR" not in installation.env_path.read_text(encoding="utf-8")
+    _, body, _ = browser.get("/settings")
+    assert 'name="LXO_MCP_UPLOAD_DIRS" type="text" value=""' in body
+    assert 'placeholder="überall"' in body
+
+
+def test_two_directories_saved_are_read_back_as_two(
+    browser: Browser, installation: Installation, tmp_path: Path
+) -> None:
+    a, b = tmp_path / "a", tmp_path / "b"
+
+    browser.post("/settings", {"LXO_MCP_UPLOAD_DIRS": f"{a}, {b}"})
+
+    assert load_settings(read_env_file(installation.env_path)).upload_paths == (a, b)
+
+
+def test_a_directory_with_a_comma_survives_the_file(
+    browser: Browser, installation: Installation, tmp_path: Path
+) -> None:
+    """Alone in the list it is quoted at both ends, which the file reader
+    would take off: so the line is written inside single quotes."""
+    named = tmp_path / "Belege, 2026"
+
+    browser.post("/settings", {"LXO_MCP_UPLOAD_DIRS": f'"{named}"'})
+
+    assert f"LXO_MCP_UPLOAD_DIRS='\"{named}\"'" in file_lines(installation)
+    assert load_settings(read_env_file(installation.env_path)).upload_paths == (named,)
+
+
+def test_moving_is_a_line_naming_both_settings_and_no_directory(
+    browser: Browser,
+    installation: Installation,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    with_old_directory(installation, tmp_path / "inbox")
+    capture_lines(caplog, "INFO")
+
+    browser.post("/settings", {"LXO_MCP_PAGE_SIZE": "50"})
+
+    saved = [r.getMessage() for r in caplog.records if "written to" in r.getMessage()]
+    assert saved == [
+        "2 settings written to .env: LXO_MCP_UPLOAD_DIR, LXO_MCP_UPLOAD_DIRS"
+    ]
+    assert str(tmp_path) not in caplog.text
 
 
 def test_a_refused_form_keeps_the_tick_and_the_level_it_was_sent_with(

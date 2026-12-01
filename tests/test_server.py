@@ -201,6 +201,31 @@ def test_starting_names_the_env_file_it_read(
     assert f"Settings from {env}" in caplog.text
 
 
+@pytest.mark.parametrize("older", [True, False])
+def test_starting_with_the_older_upload_name_says_so_without_the_directory(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    older: bool,
+) -> None:
+    inbox = tmp_path / "inbox"
+    started_cli(
+        monkeypatch,
+        Settings(
+            tool_policy_path=tmp_path / "absent.json",
+            upload_paths=(inbox,),
+            upload_dir_legacy=older,
+        ),
+    )
+
+    with caplog.at_level("WARNING"):
+        main(["--log-level", "WARNING"])
+
+    line = "LXO_MCP_UPLOAD_DIR is the older name and still read."
+    assert (line in caplog.text) is older
+    assert str(inbox) not in caplog.text
+
+
 @pytest.mark.usefixtures("no_configuration_from_this_machine")
 def test_starting_says_when_no_env_file_was_found(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture

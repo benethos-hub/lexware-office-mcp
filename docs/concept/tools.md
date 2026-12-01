@@ -12,16 +12,17 @@ exposed one tool per path.
 **What the tool list actually costs, measured on 2026-11-30 after the
 descriptions were reworked to name their neighbours and to drop what the
 schema already says, and the schemas lost what nobody reads, see below, then
-once more the same day when `max_pages` got its null back, and before that at
-every change to a description or a parameter since 2026-08-21.** Serialized
-as the compact JSON a `tools/list` answer is, twenty-six tools come to
-**43,770 characters**, around 1,700 each, of which `server_status` is 773.
+once more the same day when `max_pages` got its null back, on 2026-12-01
+when `source` came to say a full path, and before that at every change to a
+description or a parameter since 2026-08-21.** Serialized as the compact
+JSON a `tools/list` answer is, twenty-six tools come to **43,780
+characters**, around 1,700 each, of which `server_status` is 773.
 Roughly 11,500 to 13,700 tokens, estimated at 3.2 to 3.8 characters per token
 rather than counted with a tokenizer.
 
 | Part | Characters | Share |
 |---|---|---|
-| Input schemas | 26,747 | 61% |
+| Input schemas | 26,757 | 61% |
 | Tool descriptions, the part under a ceiling | 11,981 | 27% |
 | Output schemas, the three file tools alone | 1,827 | 4% |
 | Annotations | 1,108 | 3% |
@@ -82,7 +83,7 @@ says, over stdio, before and after.
 Two things follow, and neither was obvious before the measurement.
 
 **The 700-character ceiling governs about a quarter of the cost.** Of the
-26,747 characters of input schema measured on 2026-11-30, 12,424 are prose
+26,757 characters of input schema measured on 2026-12-01, 12,434 are prose
 from `Field(description=...)` and the remaining 14,323 are structure the
 schema generator emits: keys, types, defaults, `$defs` and the `anyOf`
 branches that remain. Parameter prose is under no ceiling at all and is not

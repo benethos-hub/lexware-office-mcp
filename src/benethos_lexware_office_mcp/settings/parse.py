@@ -10,7 +10,11 @@ lives here for both.
 
 from __future__ import annotations
 
+import csv
+import io
 import math
+import os
+from collections.abc import Iterable
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -21,9 +25,11 @@ __all__ = [
     "as_int",
     "credential",
     "csv_tuple",
+    "directories_text",
     "flag",
     "https_url",
     "plain_path",
+    "upload_directories",
     "upload_directory",
     "url_prefixes",
     "user_path",
@@ -234,6 +240,60 @@ def upload_directory(raw: str | None, *, name: str) -> Path | None:
             "server is started."
         )
     return path
+
+
+def _list_entries(raw: str) -> list[str]:
+    """The entries of a comma separated list of directories, read as csv.
+
+    Entries between commas, an entry with a comma in its name in double
+    quotes, a double quote inside one doubled, blanks around each taken
+    off and an empty one left out, so a trailing comma is nothing. The
+    reader is lenient with odd quoting, and what it makes of such a value
+    is a path that matches no file, which fails closed.
+    """
+    rows = list(csv.reader([raw], skipinitialspace=True))
+    return [each.strip() for each in (rows[0] if rows else []) if each.strip()]
+
+
+def directories_text(paths: Iterable[Path | str]) -> str:
+    """``paths`` as the list text :func:`upload_directories` reads back.
+
+    The inverse of :func:`_list_entries`: csv with its minimal quoting, so
+    only an entry with a comma or a double quote in it is quoted.
+    """
+    out = io.StringIO()
+    csv.writer(out, lineterminator="").writerow([str(path) for path in paths])
+    return out.getvalue()
+
+
+def upload_directories(
+    listed: str | None, single: str | None, *, list_name: str, single_name: str
+) -> tuple[Path, ...]:
+    """The directories uploads are read from: the list, then the older name.
+
+    ``listed`` is a comma separated list, see :func:`_list_entries`.
+    ``single`` is the older setting for one directory, taken whole and never
+    split, so a comma in a value written for it keeps working. Every entry
+    has to be a full path, see :func:`upload_directory`, and a refusal
+    names the setting it came from. A directory named twice, under either
+    name, counts once. Two are the same when their text is, after case and
+    separators are made alike where the platform makes them alike. Nothing
+    asks the file system: a directory on a share would connect to its host
+    at every start.
+    """
+    _one_line(listed, name=list_name)
+    found = [
+        path
+        for entry in _list_entries(listed or "")
+        if (path := upload_directory(entry, name=list_name)) is not None
+    ]
+    older = upload_directory(single, name=single_name)
+    if older is not None:
+        found.append(older)
+    unique: dict[str, Path] = {}
+    for path in found:
+        unique.setdefault(os.path.normcase(os.path.normpath(path)), path)
+    return tuple(unique.values())
 
 
 def as_int(

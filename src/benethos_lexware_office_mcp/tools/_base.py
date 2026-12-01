@@ -155,8 +155,8 @@ UploadSource = Annotated[
     str,
     Field(
         description=(
-            "The file: a path on this machine, or a URL to fetch it from. A "
-            "URL works only for addresses the account owner allowed."
+            "The file: a full path on this machine, or a URL to fetch it from. "
+            "A URL works only for addresses the account owner allowed."
         )
     ),
 ]

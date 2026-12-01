@@ -509,6 +509,8 @@ def _run(
     server = build_server(settings)
     logbook.lifecycle.started(__version__, settings.transport)
     logbook.lifecycle.settings_from(env_file_in_effect(named=named_env))
+    if settings.upload_dir_legacy:
+        logbook.lifecycle.older_upload_dir()
     _report_what_is_enabled(server.policy, settings.offers_setup_prompt())
     # Here and after each download, and nowhere else: `--tools`, `setup` and
     # anything else that builds a server to look at it deletes nothing.

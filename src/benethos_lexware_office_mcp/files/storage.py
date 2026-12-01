@@ -7,7 +7,7 @@ overwritten. A download that silently replaces last month's invoice with this
 month's is worse than one that fails.
 
 The other direction lives here too: a file the model names for upload is
-read under the one rule that bounds it, ``LXO_MCP_UPLOAD_DIR``, and whatever
+read under the one rule that bounds it, ``LXO_MCP_UPLOAD_DIRS``, and whatever
 an upload sends - read here or fetched from a URL by ``fetch`` - passes the
 one check :func:`accepted` makes.
 """
@@ -490,14 +490,19 @@ def upload_name(disposition: str, url_path: str, content_type: str) -> str:
     return name[: MAX_NAME - len(extension)] + extension
 
 
-def read_upload(raw_path: str, allowed: Path | None) -> Upload:
+def read_upload(raw_path: str, allowed: tuple[Path, ...]) -> Upload:
     """Read a local file for upload, the file system's refusals turned into answers."""
     with on_disk("read the file to upload"):
         return _read_upload(raw_path, allowed)
 
 
-def _refuse_another_share(raw_path: str, allowed: Path | None) -> None:
-    """Refuse a network path unless ``allowed`` names the same share.
+def _share(text: str) -> str:
+    """The share a path names, as text and lowercased, or ``""`` for none."""
+    return PureWindowsPath(text).drive.rstrip("\\").lower()
+
+
+def _refuse_another_share(raw_path: str, allowed: tuple[Path, ...]) -> None:
+    """Refuse a network path unless one of ``allowed`` names the same share.
 
     On Windows ``\\\\host\\share\\x.pdf`` is a path like any other, and the
     first call that touches it - ``resolve()`` and ``is_file()`` included -
@@ -517,12 +522,8 @@ def _refuse_another_share(raw_path: str, allowed: Path | None) -> None:
         raise _network_path_refused()
     if len(text) < 2 or text[0] not in "\\/" or text[1] not in "\\/":
         return
-    share = PureWindowsPath(text).drive.rstrip("\\").lower()
-    if (
-        allowed is None
-        or not share
-        or PureWindowsPath(str(allowed)).drive.rstrip("\\").lower() != share
-    ):
+    share = _share(text)
+    if not share or not any(_share(str(each)) == share for each in allowed):
         raise _network_path_refused()
 
 
@@ -531,17 +532,31 @@ _NT_PREFIX = re.compile(r"[\\/]\?\?[\\/]")
 
 def _network_path_refused() -> ValidationError:
     return ValidationError(
-        "A network path is read only when LXO_MCP_UPLOAD_DIR names the "
-        "same share. Give a path on this machine, or ask the account owner."
+        "A network path is read only when LXO_MCP_UPLOAD_DIRS names a "
+        "directory on the same share. Give a path on this machine, or ask the "
+        "account owner."
     )
 
 
-def _read_upload(raw_path: str, allowed: Path | None) -> Upload:
+def _inside(found: Path, directory: Path) -> bool:
+    """Whether ``found``, resolved already, lies in ``directory``.
+
+    A directory that cannot be resolved matches nothing.
+    """
+    try:
+        found.relative_to(directory.expanduser().resolve())
+    except (OSError, ValueError, RuntimeError):
+        return False
+    return True
+
+
+def _read_upload(raw_path: str, allowed: tuple[Path, ...]) -> Upload:
     """Read a local file for upload, refusing what the API would refuse.
 
-    ``allowed`` is ``LXO_MCP_UPLOAD_DIR``. The path comes from the model, so
-    where one is set, the file has to resolve inside it - links followed
-    first, so one placed in the directory cannot point out of it. What the
+    ``allowed`` is ``LXO_MCP_UPLOAD_DIRS``, and empty when none is set. The
+    path comes from the model, so where a directory is set, the file has to
+    resolve inside one of them - links followed first, so one placed in a
+    directory cannot point out of it. What the
     operating system refuses is left to the caller to turn into an answer.
 
     **The directory is checked before the file is looked for.** The other
@@ -583,19 +598,14 @@ def _read_upload(raw_path: str, allowed: Path | None) -> Upload:
     except (OSError, RuntimeError):
         # A loop of links, or a part the file system will not look at.
         found = None
-    if allowed is not None:
-        try:
-            if found is None:
-                raise ValueError
-            found.relative_to(allowed.expanduser().resolve())
-        except (OSError, ValueError, RuntimeError):
-            # Without the directory: it describes this machine, and the
-            # person who can change it knows where it is.
-            raise ValidationError(
-                f"{path.name} is outside the directory this server may upload "
-                "from. Move the file there, or ask the account owner about "
-                "LXO_MCP_UPLOAD_DIR."
-            ) from None
+    if allowed and (found is None or not any(_inside(found, d) for d in allowed)):
+        # Without the directory: it describes this machine, and the
+        # person who can change it knows where it is.
+        raise ValidationError(
+            f"{path.name} is outside the directories this server may upload "
+            "from. Move the file into one of them, or ask the account owner "
+            "about LXO_MCP_UPLOAD_DIRS."
+        )
     # Asked first for the plain answer: a directory cannot be opened on
     # Windows, and what refuses it there reads like a locked file.
     if found is None or not found.is_file():

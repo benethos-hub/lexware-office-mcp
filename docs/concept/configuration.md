@@ -13,8 +13,9 @@ Part of the [concept](../CONCEPT.md): sections 7 and 7.2.
 | `LXO_MCP_TOOL_POLICY` | The per-tool policy file, see [section 9.2](permissions.md#92-the-policy). Without it the file is searched the same way the `.env` is, so a `config/tools.json` in a checkout overrides an installed one. | `tools.json`, resolved |
 | `LXO_MCP_DOWNLOAD_DIR` | Where downloaded documents are written. Not the directory the settings live in, the configuration directory or that of the `.env` or the policy file in effect, which ends the start in one line. | user cache dir |
 | `LXO_MCP_KEPT_DOWNLOADS` | How many downloads the directory keeps, newest by modification time, and how many `resources/list` names. Older ones are deleted at start and after each download, see [section 13](errors-and-output.md#13-output-format). Unset, the default cache directory keeps 100 and a directory named by `LXO_MCP_DOWNLOAD_DIR` keeps everything, since that may be somebody's own folder. `0` keeps everything anywhere, and the list stays at 100. | unset |
-| `LXO_MCP_UPLOAD_DIR` | The one directory `upload_file` and `attach_file_to_voucher` may read from, subdirectories included, links resolved before the check. A full path, from the drive or the root or starting with `~`: a relative one ends the start in one line since 2026-12-01, because it was resolved at every call against the directory the process was started in, which over stdio the client chooses, so the fence stood somewhere else in every client. A tab, a line break or another control character in it ends the start too. Unset, they read any file the process can read with an accepted extension, except one on a network share (section 7.2), which is what a local stdio server has always done - the model names the path, so this is the setting that decides what can leave the machine. An `.xml` counts as a document there: any XML file the process can read is sent, and only the API refuses one that is not an XRechnung. | unset, anywhere |
-| `LXO_MCP_UPLOAD_URLS` | The URL prefixes the same two tools may fetch a file from, comma separated: a scheme and a host, optionally a port and the start of a path. A prefix, not a pattern, so no wildcard. Unset, no URL is fetched. `https://` for any host, `http://` for `127.0.0.1`, `::1` and `localhost` alone - any other is a `ConfigError` at startup, and in the configuration interface before the file is written. So is a tab, a line break or another control character anywhere in the list, since 2026-12-01: the URL parser drops a tab and a line break without a word, so a prefix with one in its host allowed the host without it, which is not what the setting showed. See section 7.2. | unset, none |
+| `LXO_MCP_UPLOAD_DIRS` | The directories `upload_file` and `attach_file_to_voucher` may read from, comma separated, a file passing when it lies in any of them. Read as one row of csv: an entry with a comma in double quotes, a double quote inside it doubled, blanks around an entry and an empty entry dropped. Every entry follows the rules of the row below, and a refusal names this setting. With `LXO_MCP_UPLOAD_DIR` set as well, both add up, the list first, and a directory named twice counts once (section 7.2). | unset, anywhere |
+| `LXO_MCP_UPLOAD_DIR` | Deprecated since 2026-12-01, with no date for its removal. The older name for one directory, still read, taken whole and never split at a comma, and added to `LXO_MCP_UPLOAD_DIRS`. The rules of a directory are these: `upload_file` and `attach_file_to_voucher` may read from it, subdirectories included, links resolved before the check. A full path, from the drive or the root or starting with `~`: a relative one ends the start in one line since 2026-12-01, because it was resolved at every call against the directory the process was started in, which over stdio the client chooses, so the fence stood somewhere else in every client. A tab, a line break or another control character in it ends the start too. Unset, they read any file the process can read with an accepted extension, except one on a network share (section 7.2), which is what a local stdio server has always done - the model names the path, so this is the setting that decides what can leave the machine. An `.xml` counts as a document there: any XML file the process can read is sent, and only the API refuses one that is not an XRechnung. | unset, anywhere |
+| `LXO_MCP_UPLOAD_URLS` | The URL prefixes the same two tools may fetch a file from, comma separated: a scheme and a host, optionally a port and the start of a path. A prefix, not a pattern, so no wildcard. A comma inside an address is written `%2C`, and since a link is compared with a prefix as text, the link has to carry `%2C` the same way. Unset, no URL is fetched. `https://` for any host, `http://` for `127.0.0.1`, `::1` and `localhost` alone - any other is a `ConfigError` at startup, and in the configuration interface before the file is written. So is a tab, a line break or another control character anywhere in the list, since 2026-12-01: the URL parser drops a tab and a line break without a word, so a prefix with one in its host allowed the host without it, which is not what the setting showed. See section 7.2. | unset, none |
 | `LXO_MCP_PDF_PAGES` | Pages of a PDF `read_download` renders when the call does not say. Deliberately not named after a page size: `LXO_MCP_PAGE_SIZE` counts rows of a search result, this counts sheets of a document, and one answering for the other would be a quiet mistake. No upstream ceiling exists to derive a maximum from, and a caller overrides it per call anyway - up to 100, the most one call renders even when it passes null for every page. | `10`, at most `100` |
 | `LXO_MCP_TIMEOUT` | HTTP timeout in seconds. | `30` |
 | `LXO_MCP_RATE` | Token bucket refill, requests per second, global. | `1.5` |
@@ -96,16 +97,17 @@ line named `http://127.0.0.1` and nothing after it.
 **One parameter, `source`, replaced `path`.** A value that starts with
 `https://` or `http://`, in any case, is a URL. A `file:` URL is refused with
 the advice to give the path itself, since it would be a path read past
-`LXO_MCP_UPLOAD_DIR` in disguise. Anything else is a path, read as before,
+`LXO_MCP_UPLOAD_DIRS` in disguise. Anything else is a path, read as before,
 with the one exception below. Two parameters would have needed a rule for
 which wins when both are given, and a caller would have had to learn it. The
 cost is a renamed argument: a caller that passed `path` by name is refused
 until it lists the tools again. No tool is new, so a policy file reads
 exactly as it did.
 
-**A network path is read only from the upload directory's share.** Two
+**A network path is read only from an upload directory's share.** Two
 separators of either kind at the start, `\\host\share` or `//host/share`,
-make a path that is refused unless `LXO_MCP_UPLOAD_DIR` names the same share.
+make a path that is refused unless `LXO_MCP_UPLOAD_DIRS` names a directory
+on the same share.
 Windows connects to the host on the first call that touches such a path,
 `resolve()` included, and signs in as the user running the server: 21 seconds
 against an address that did not answer, measured 2026-10-28, before the
@@ -142,6 +144,25 @@ path reaches the tool by copy and paste or from the chat, where it is the
 full one anyway. Reading a relative path below the upload directory was the
 other way, and was not taken: it would have been a second rule, and one that
 applies only where the directory is set.
+
+**Several upload directories since 2026-12-01.** With one directory, receipts
+in several folders meant naming their common parent, which lets through more
+than was meant, or naming none, which lets through everything, and across
+drives or a share there is no common parent at all. So the owner decided on
+a list, `LXO_MCP_UPLOAD_DIRS`, read as one row of csv: entries between
+commas, an entry with a comma in its name in double quotes, a double quote
+inside one doubled. The older `LXO_MCP_UPLOAD_DIR` stays, read as one
+directory and never split, so a value written for it keeps its meaning, and
+it is marked deprecated with no date: reading it costs nothing, and removing
+it would drop the fence of whoever forgot the line. Both are read together
+when the settings are loaded, the list first, and a directory named twice
+counts once. Two are the same when their text is, after case and separators
+are made alike where the platform makes them alike. They are not resolved
+for that: a directory on a share would connect to its host at every start,
+which the share check above exists to prevent. In a `.env` file a list that
+starts and ends with the same quote mark goes inside the other one, since the
+file reader takes one matching pair off a whole value. A real environment
+variable is taken as it is.
 
 **No URL without the setting.** The model chooses the URL, and a model reads
 email. Without a list, one prompt in a message could have this server fetch
