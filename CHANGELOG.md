@@ -48,23 +48,25 @@ directory out in full first.
   does not come back from the older line.
 - **An upload takes a full path only.** `upload_file` and
   `attach_file_to_voucher` refuse a relative `source` such as
-  `receipt.pdf`, and say to give the whole path. The description of
-  `source` says a full path too. It was read from the
+  `receipt.pdf`, and say to give the whole path. It was read from the
   directory the server was started in, which over stdio the client
-  chooses. A path starting with `~` still works.
-- **`LXO_MCP_UPLOAD_DIR` has to be a full path.** A relative one, such
-  as `inbox`, ends the start in one line, and the configuration
-  interface refuses it before the file is written. It was resolved at
+  chooses. A path starting with `~` still works. The description of
+  `source` says a full path too.
+- **An upload directory has to be a full path.** A relative
+  `LXO_MCP_UPLOAD_DIR`, such as `inbox`, ends the start in one line, and
+  so does a relative entry in `LXO_MCP_UPLOAD_DIRS`. The configuration
+  interface refuses one before the file is written. It was resolved at
   every call against the directory the server was started in, so the
   directory uploads were held to depended on the client. A value
   starting with `~` still works. **If yours is relative, write it out
   in full before updating.**
-- **No tab or line break inside the two upload settings.** A control
-  character in `LXO_MCP_UPLOAD_DIR` or `LXO_MCP_UPLOAD_URLS` ends the
-  start in one line, and the configuration interface refuses it before
-  the file is written. In an address it was dropped without a word, so
-  the setting allowed another host than it showed. Blanks and line
-  breaks at the ends of a value are ignored as before.
+- **No tab or line break inside the upload settings.** A control
+  character in `LXO_MCP_UPLOAD_DIRS`, `LXO_MCP_UPLOAD_DIR` or
+  `LXO_MCP_UPLOAD_URLS` ends the start in one line, and the
+  configuration interface refuses it before the file is written. In an
+  address it was dropped without a word, so the setting allowed another
+  host than it showed. Blanks and line breaks at the ends of a value
+  are ignored as before.
 - **httpx2 2.17.0 in the lockfile** for the image and the pinned
   extension, which comes with mcp. The server sends no request through
   it, so nothing it answers or logs changes. httpcore2 moves to 2.17.0
@@ -76,14 +78,14 @@ directory out in full first.
 - **`LXO_MCP_UPLOAD_DIR`**, the older name for one upload directory. It
   is still read, as one directory added to `LXO_MCP_UPLOAD_DIRS`, and no
   date is set for its removal. Where it is set, a warning at start says
-  so, naming both settings and no directory. **A version before this one does not know
-  `LXO_MCP_UPLOAD_DIRS`** and reads any path again where only the new
-  name is set, so set it only where every installation reading the file
-  runs this version or a later one.
+  so, naming both settings and no directory. **A version before this
+  one does not know `LXO_MCP_UPLOAD_DIRS`** and reads any path again
+  where only the new name is set, so set it only where every
+  installation reading the file runs this version or a later one.
 
 ### Fixed
 
-- **An upload reads the file it checked.** With `LXO_MCP_UPLOAD_DIR` set,
+- **An upload reads the file it checked.** With an upload directory set,
   a path was checked with its links followed and then read as given, so a
   link exchanged between the two was followed out of the directory. That
   took write access to the directory. The path is resolved once now and
