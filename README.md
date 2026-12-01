@@ -295,7 +295,9 @@ broken link to ride along with a working download.
 machine the server runs on, or a URL to fetch the file from. Either way they
 accept PDF, JPEG, PNG and XML, at most 5 MiB per file, which is what the API
 takes. An XML file is treated as an XRechnung and is rejected if it is not
-one.
+one. The path has to be the full one, from the drive or the root: a relative
+one is refused, since it would be read from wherever the client started the
+server.
 
 **The model chooses the path.** Without `LXO_MCP_UPLOAD_DIR`, `upload_file`
 and `attach_file_to_voucher` read any file this process can read that has

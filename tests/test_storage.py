@@ -359,3 +359,31 @@ def test_a_file_that_grew_after_it_was_measured_is_not_loaded_whole(
 def test_a_directory_is_no_file_to_upload(tmp_path: Path) -> None:
     with pytest.raises(ValidationError, match="No file at"):
         storage.read_upload(str(tmp_path), None)
+
+
+@pytest.mark.parametrize("with_directory", [True, False])
+@pytest.mark.parametrize(
+    "source", ["receipt.pdf", "inbox/receipt.pdf", "./receipt.pdf"]
+)
+def test_a_relative_path_is_refused_though_a_file_is_there(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, source: str, with_directory: bool
+) -> None:
+    """It would be read from wherever the process was started, which over
+    stdio the client chooses."""
+    (tmp_path / "inbox").mkdir()
+    (tmp_path / "receipt.pdf").write_bytes(PDF)
+    (tmp_path / "inbox" / "receipt.pdf").write_bytes(PDF)
+    monkeypatch.chdir(tmp_path)
+
+    with pytest.raises(ValidationError, match="is not a full path"):
+        storage.read_upload(source, tmp_path if with_directory else None)
+
+
+def test_a_path_from_the_home_directory_is_a_full_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "receipt.pdf").write_bytes(PDF)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+
+    assert storage.read_upload("~/receipt.pdf", None).content == PDF

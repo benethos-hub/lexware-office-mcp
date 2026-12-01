@@ -130,6 +130,19 @@ the check and the opening, which takes the same write access. Closing that
 too means asking the open file where it lies, which every platform answers in
 its own way, and was left out.
 
+**A relative path is refused.** Until 2026-12-01 it was read from the
+directory the process was started in. Over stdio the client chooses that
+directory, so `receipt.pdf` named one file in one client and another in the
+next, and with an upload directory set it passed only where the process
+happened to start inside it. The owner's decision of 2026-12-01 is one rule:
+`source` is a full path, from the drive or the root, with `~` expanded
+first. A path on a Windows drive without its root, `C:receipt.pdf`, or from
+the root without a drive is relative in the same way and refused with it. A
+path reaches the tool by copy and paste or from the chat, where it is the
+full one anyway. Reading a relative path below the upload directory was the
+other way, and was not taken: it would have been a second rule, and one that
+applies only where the directory is set.
+
 **No URL without the setting.** The model chooses the URL, and a model reads
 email. Without a list, one prompt in a message could have this server fetch
 from anywhere it can reach - a document server on the local network that

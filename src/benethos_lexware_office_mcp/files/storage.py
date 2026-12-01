@@ -557,6 +557,12 @@ def _read_upload(raw_path: str, allowed: Path | None) -> Upload:
     read, so a file that grew after it was measured is refused without
     being loaded whole. The name and the type stay those of the path as
     given, which is what the caller called the file.
+
+    **A relative path is refused.** It would be read from the directory
+    the process was started in, which over stdio the client chooses, so
+    the same words named one file here and another there. A path on a
+    Windows drive without its root, or from the root without a drive, is
+    relative in the same way.
     """
     _refuse_another_share(raw_path, allowed)
     missing = ValidationError(
@@ -567,6 +573,11 @@ def _read_upload(raw_path: str, allowed: Path | None) -> Upload:
     except RuntimeError:
         # `~` with no home directory to expand it to.
         raise missing from None
+    if not path.is_absolute():
+        raise ValidationError(
+            f"{raw_path} is not a full path. Give the whole path of the file, "
+            "from the drive or the root."
+        )
     try:
         found: Path | None = path.resolve()
     except (OSError, RuntimeError):

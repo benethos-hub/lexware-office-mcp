@@ -15,6 +15,11 @@ housekeeping are out of scope here — design decisions live in
 
 ### Changed
 
+- **An upload takes a full path only.** `upload_file` and
+  `attach_file_to_voucher` refuse a relative `source` such as
+  `receipt.pdf`, and say to give the whole path. It was read from the
+  directory the server was started in, which over stdio the client
+  chooses. A path starting with `~` still works.
 - **httpx2 2.17.0 in the lockfile** for the image and the pinned
   extension, which comes with mcp. The server sends no request through
   it, so nothing it answers or logs changes. httpcore2 moves to 2.17.0
