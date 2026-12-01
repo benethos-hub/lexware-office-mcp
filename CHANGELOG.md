@@ -15,14 +15,13 @@ housekeeping are out of scope here — design decisions live in
 
 ## [0.12.0] - 2026-12-01
 
-A minor release, because an installation can trip over it: a relative
-`LXO_MCP_UPLOAD_DIR`, or a tab or line break in either upload setting,
-now ends the start in one line, and a relative `source` is refused.
-Uploads can come from several directories, named in
-`LXO_MCP_UPLOAD_DIRS`, and `LXO_MCP_UPLOAD_DIR` is deprecated but still
-read. An upload reads the very file it checked. The auto-update
-extension takes this release with a restart, so write a relative upload
-directory out in full first.
+A minor release for a new setting and a deprecated one: uploads can
+come from several directories, named in `LXO_MCP_UPLOAD_DIRS`, and
+`LXO_MCP_UPLOAD_DIR` is deprecated but still read. An upload reads the
+very file it checked, and takes a full path only. An upload directory
+has to be a full path as well, and an upload setting may hold no tab or
+line break, or the start ends in one line that names the setting. The
+auto-update extension takes this release with a restart.
 
 ### Added
 
