@@ -13,6 +13,17 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-01
+
+A minor release, because an installation can trip over it: a relative
+`LXO_MCP_UPLOAD_DIR`, or a tab or line break in either upload setting,
+now ends the start in one line, and a relative `source` is refused.
+Uploads can come from several directories, named in
+`LXO_MCP_UPLOAD_DIRS`, and `LXO_MCP_UPLOAD_DIR` is deprecated but still
+read. An upload reads the very file it checked. The auto-update
+extension takes this release with a restart, so write a relative upload
+directory out in full first.
+
 ### Added
 
 - **Several upload directories, `LXO_MCP_UPLOAD_DIRS`.** A comma
@@ -2272,7 +2283,8 @@ subscriptions — see the roadmap in [SPECS.md](SPECS.md) section 16, along with
 the questions still open against the live API. The HTTP transport is planned
 for 0.2.0 and will ship with its own authentication in front of the API key.
 
-[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.10.9...v0.11.0
 [0.10.9]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.10.8...v0.10.9
 [0.10.8]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.10.7...v0.10.8
