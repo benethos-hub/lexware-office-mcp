@@ -106,6 +106,24 @@ def https_url(raw: str | None, fallback: str, *, name: str) -> str:
     return value
 
 
+def _one_line(raw: str | None, *, name: str) -> None:
+    """Refuse a tab, a line break or any other control character in ``raw``.
+
+    For the two settings that decide what an upload may read. Neither a
+    directory nor an address is written with one, and the value then
+    means something other than it shows: ``urlsplit`` drops a tab and a
+    line break without a word, so a prefix with one in its host allowed
+    the host without it. The ends are no concern, a setting is stripped
+    before it gets here. The message does not quote the value, since
+    what is wrong with it cannot be seen.
+    """
+    if raw and any(ord(char) < 32 or ord(char) == 127 for char in raw):
+        raise ConfigError(
+            f"{name} contains a tab, a line break or another character that "
+            "cannot be seen. Write the value again, on one line."
+        )
+
+
 def url_prefixes(
     raw: str | None, *, name: str, loopback: frozenset[str]
 ) -> tuple[str, ...]:
@@ -122,8 +140,10 @@ def url_prefixes(
     it is taken for a service on this machine alone, a host in ``loopback``,
     and refused for any other: a setting that would send an upload across a
     network unencrypted is a mistake to stop at startup, not at the first
-    call.
+    call. A control character anywhere in the setting is refused before
+    it is split, see :func:`_one_line`.
     """
+    _one_line(raw, name=name)
     prefixes: list[str] = []
     for entry in csv_tuple(raw):
         refused = ConfigError(
@@ -202,8 +222,10 @@ def upload_directory(raw: str | None, *, name: str) -> Path | None:
     then stood somewhere else in every client, and nowhere anybody chose.
     ``~`` is expanded first, so a directory under home is a full path. On
     Windows a path from the root without a drive is relative in the same
-    way, since the drive is the one the process happens to be on.
+    way, since the drive is the one the process happens to be on. A
+    control character is refused before either, see :func:`_one_line`.
     """
+    _one_line(raw, name=name)
     path = user_path(raw, name=name)
     if path is not None and not path.is_absolute():
         raise ConfigError(

@@ -27,6 +27,12 @@ housekeeping are out of scope here — design decisions live in
   directory uploads were held to depended on the client. A value
   starting with `~` still works. **If yours is relative, write it out
   in full before updating.**
+- **No tab or line break inside the two upload settings.** A control
+  character in `LXO_MCP_UPLOAD_DIR` or `LXO_MCP_UPLOAD_URLS` ends the
+  start in one line, and the configuration interface refuses it before
+  the file is written. In an address it was dropped without a word, so
+  the setting allowed another host than it showed. Blanks and line
+  breaks at the ends of a value are ignored as before.
 - **httpx2 2.17.0 in the lockfile** for the image and the pinned
   extension, which comes with mcp. The server sends no request through
   it, so nothing it answers or logs changes. httpcore2 moves to 2.17.0
