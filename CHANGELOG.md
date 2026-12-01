@@ -13,6 +13,20 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Added
+
+- **Several upload directories, `LXO_MCP_UPLOAD_DIRS`.** A comma
+  separated list of the directories `upload_file` and
+  `attach_file_to_voucher` may read from, each a full path, a file
+  passing when it lies in any of them. An entry with a comma in its name
+  goes in double quotes, `"~/Belege, 2026"`, with a double quote inside
+  it doubled. `LXO_MCP_UPLOAD_DIR` is still read as one directory and
+  adds to the list, and a directory named twice counts once. In a `.env`
+  file a list that starts and ends with the same quote mark goes inside
+  the other one, `LXO_MCP_UPLOAD_DIRS='"~/Belege, 2026"'`, since the
+  file reader takes off one pair of quotes around a whole value. A
+  refusal now names `LXO_MCP_UPLOAD_DIRS`, and still no directory.
+
 ### Changed
 
 - **An upload takes a full path only.** `upload_file` and

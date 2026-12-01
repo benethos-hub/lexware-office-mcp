@@ -253,7 +253,7 @@ SHOWN: tuple[Shown, ...] = (
     Shown(
         "LXO_MCP_UPLOAD_DIR",
         "Uploads nur aus",
-        lambda s: str(s.upload_path) if s.upload_path else "überall",
+        lambda s: ", ".join(str(path) for path in s.upload_paths) or "überall",
     ),
     Shown(
         "LXO_MCP_UPLOAD_URLS",

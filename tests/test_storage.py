@@ -338,7 +338,7 @@ def test_a_file_in_none_of_the_directories_is_refused_without_naming_them(
         directory.mkdir()
     (elsewhere / "receipt.pdf").write_bytes(PDF)
 
-    with pytest.raises(ValidationError, match="is outside the directory") as excinfo:
+    with pytest.raises(ValidationError, match="is outside the directories") as excinfo:
         storage.read_upload(str(elsewhere / "receipt.pdf"), (first, second))
 
     assert str(tmp_path) not in str(excinfo.value)
@@ -350,7 +350,7 @@ def test_a_way_out_of_one_directory_into_none_is_refused(tmp_path: Path) -> None
     second.mkdir()
     (tmp_path / "receipt.pdf").write_bytes(PDF)
 
-    with pytest.raises(ValidationError, match="is outside the directory"):
+    with pytest.raises(ValidationError, match="is outside the directories"):
         storage.read_upload(str(first / ".." / "receipt.pdf"), (first, second))
 
 
@@ -370,7 +370,7 @@ def test_a_directory_that_cannot_be_resolved_matches_nothing(
     monkeypatch.setattr(Path, "resolve", resolved)
 
     assert storage.read_upload(str(good / "receipt.pdf"), (broken, good)).content == PDF
-    with pytest.raises(ValidationError, match="is outside the directory"):
+    with pytest.raises(ValidationError, match="is outside the directories"):
         storage.read_upload(str(good / "receipt.pdf"), (broken,))
 
 

@@ -86,7 +86,7 @@ def is_url(source: str) -> bool:
 def _refuse_file_url(source: str) -> None:
     """Refuse a ``file:`` URL, which is neither a URL to fetch nor a path.
 
-    It would be a path in disguise, read past ``LXO_MCP_UPLOAD_DIR`` by
+    It would be a path in disguise, read past ``LXO_MCP_UPLOAD_DIRS`` by
     whatever opened it.
     """
     if source.strip().lower().startswith("file:"):
@@ -108,8 +108,7 @@ async def upload_from(
     _refuse_file_url(source)
     if is_url(source):
         return await fetch(source.strip(), settings.upload_urls, transport=transport)
-    allowed = (settings.upload_path,) if settings.upload_path else ()
-    return await asyncio.to_thread(storage.read_upload, source, allowed)
+    return await asyncio.to_thread(storage.read_upload, source, settings.upload_paths)
 
 
 async def fetch(

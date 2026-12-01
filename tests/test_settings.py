@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -104,7 +105,13 @@ def test_invalid_values_are_rejected(env: dict[str, str]) -> None:
 
 
 @pytest.mark.parametrize(
-    "key", ["LXO_MCP_DOWNLOAD_DIR", "LXO_MCP_UPLOAD_DIR", "LXO_MCP_TOOL_POLICY"]
+    "key",
+    [
+        "LXO_MCP_DOWNLOAD_DIR",
+        "LXO_MCP_UPLOAD_DIR",
+        "LXO_MCP_UPLOAD_DIRS",
+        "LXO_MCP_TOOL_POLICY",
+    ],
 )
 def test_a_tilde_without_a_home_names_the_setting(
     monkeypatch: pytest.MonkeyPatch, key: str
@@ -129,6 +136,7 @@ def test_a_relative_upload_directory_stops_the_start(value: str) -> None:
     ("key", "value"),
     [
         ("LXO_MCP_UPLOAD_DIR", "~/Bel{}ege"),
+        ("LXO_MCP_UPLOAD_DIRS", "~/inbox, ~/Bel{}ege"),
         ("LXO_MCP_UPLOAD_URLS", "https://files.exa{}mple.com/inbox/"),
         ("LXO_MCP_UPLOAD_URLS", "https://files.example.com/in{}box/"),
         ("LXO_MCP_UPLOAD_URLS", "https://a.example/,{}https://b.example/"),
@@ -157,16 +165,79 @@ def test_an_upload_setting_is_stripped_at_its_ends_as_every_setting_is(
         }
     )
 
-    assert settings.upload_path == tmp_path
+    assert settings.upload_paths == (tmp_path,)
     assert settings.upload_urls == ("https://files.example.com/inbox/",)
 
 
 def test_a_full_upload_directory_is_taken_and_so_is_one_under_home(
     tmp_path: Path,
 ) -> None:
-    assert load_settings({"LXO_MCP_UPLOAD_DIR": str(tmp_path)}).upload_path == tmp_path
-    under_home = load_settings({"LXO_MCP_UPLOAD_DIR": "~/Belege"}).upload_path
+    assert load_settings({"LXO_MCP_UPLOAD_DIR": str(tmp_path)}).upload_paths == (
+        tmp_path,
+    )
+    (under_home,) = load_settings({"LXO_MCP_UPLOAD_DIR": "~/Belege"}).upload_paths
     assert under_home == Path("~/Belege").expanduser()
+
+
+def upload_paths(**env: str) -> tuple[Path, ...]:
+    return load_settings({f"LXO_MCP_{k}": v for k, v in env.items()}).upload_paths
+
+
+def test_a_list_of_upload_directories_is_read_in_order(tmp_path: Path) -> None:
+    a, b = tmp_path / "a", tmp_path / "b"
+
+    assert upload_paths(UPLOAD_DIRS=f"{b},{a}") == (b, a)
+    # Blanks around an entry are no part of it, and an empty one is nothing.
+    assert upload_paths(UPLOAD_DIRS=f"  {a} ,  {b}  ,, ") == (a, b)
+
+
+def test_an_entry_with_a_comma_is_quoted(tmp_path: Path) -> None:
+    named = tmp_path / "Belege, 2026"
+    other = tmp_path / "other"
+
+    assert upload_paths(UPLOAD_DIRS=f'"{named}"') == (named,)
+    assert upload_paths(UPLOAD_DIRS=f'{other}, "{named}"') == (other, named)
+
+
+def test_a_double_quote_inside_a_quoted_entry_is_doubled(tmp_path: Path) -> None:
+    """Only text is read here, so the name need not be one a disk allows."""
+    named = tmp_path / 'the "good" ones, kept'
+
+    written = f'"{tmp_path}{os.sep}the ""good"" ones, kept"'
+
+    assert upload_paths(UPLOAD_DIRS=written) == (named,)
+
+
+def test_the_older_name_is_one_directory_never_split(tmp_path: Path) -> None:
+    named = tmp_path / "Belege, 2026"
+
+    assert upload_paths(UPLOAD_DIR=str(named)) == (named,)
+
+
+def test_both_names_add_up_the_list_first(tmp_path: Path) -> None:
+    a, b, old = tmp_path / "a", tmp_path / "b", tmp_path / "old"
+
+    assert upload_paths(UPLOAD_DIRS=f"{a},{b}", UPLOAD_DIR=str(old)) == (a, b, old)
+
+
+def test_a_directory_named_twice_counts_once(tmp_path: Path) -> None:
+    a, b = tmp_path / "a", tmp_path / "b"
+
+    assert upload_paths(UPLOAD_DIRS=f"{a},{b},{a}") == (a, b)
+    assert upload_paths(UPLOAD_DIRS=f"{a},{b}", UPLOAD_DIR=str(b)) == (a, b)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="case and separators matter elsewhere")
+def test_on_windows_two_spellings_of_one_directory_count_once(tmp_path: Path) -> None:
+    a = tmp_path / "Belege"
+    other = str(a).upper() + "\\"
+
+    assert upload_paths(UPLOAD_DIRS=f"{a},{other}") == (a,)
+
+
+def test_a_relative_entry_in_the_list_stops_the_start(tmp_path: Path) -> None:
+    with pytest.raises(ConfigError, match="LXO_MCP_UPLOAD_DIRS must be a full path"):
+        upload_paths(UPLOAD_DIRS=f"{tmp_path},inbox")
 
 
 def test_a_port_past_the_last_one_is_refused_as_a_setting() -> None:
