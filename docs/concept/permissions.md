@@ -204,10 +204,28 @@ exercise, and it was worth measuring rather than assuming: the same
 notification sent *without* announcing the capability had never been shown to
 do anything, see [section 13](errors-and-output.md#13-output-format).
 
+**It asks again, and the chat does not learn of it, measured 2026-12-01.**
+Claude Desktop of that day hands a local server's tools on to the chat and
+writes a line for each handover, `[localMcpBridge] announcing <server>: N
+tool(s)`. One tool was switched off in the configuration interface while a
+chat was open, with the extension of 0.11.0. The server's line `The tool
+list changed, 1 clients told` came within the two seconds of the watcher,
+Desktop's `tools/list` followed three milliseconds later and was answered,
+and no handover line followed that. The model in the chat went on listing 22
+tools while `server_status` named 21 as offered. A second MCP server on the
+same machine showed the same order of events the same day, and by the
+owner's test a new chat did not get the new list either. What brings it is
+quitting Desktop from the tray and starting it again. So the notification
+does what the protocol asks of it, the client asks again, and the list a
+model works with is still the one from Desktop's start. Whether Desktop
+changed since 2026-08-22 or the handover to the chat came in between was
+not established. The README says what a person sees: a restart.
+
 **Nothing depends on it even so.** A client that ignores the notification, or
 never receives one, still cannot call a tool that has been switched off: the
-file is read again on every call. The notification saves a restart, it does
-not enforce anything.
+file is read again on every call, and a call of one is answered with a
+sentence naming the tool as not enabled. The notification saves a restart
+where a client passes the new list on, it does not enforce anything.
 
 **Both directions take effect without a restart**, which is why the filter
 sits in `PolicyServer.list_tools` rather than in `register_tool`. Every tool

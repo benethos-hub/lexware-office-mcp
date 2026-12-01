@@ -356,9 +356,9 @@ says how to look.
   does not ask again, measured 2026-10-16:** its own log shows the
   notification leaving the listing process two seconds after a download made
   by the other one, the attach menu opened twice in the minutes after still
-  showed no file, and no `resources/list` followed. It acts on
-  `tools/list_changed` and not on this one, so there a download appears in
-  the menu at the next start. The server's half is done either way, and
+  showed no file, and no `resources/list` followed. It asks again after
+  `tools/list_changed` and not after this one, so there a download appears
+  in the menu at the next start. The server's half is done either way, and
   `read_download` stays, for a client that does not follow a resource link,
   which Claude Desktop does not.
 - Monetary values are passed through as the API returns them, never rounded or
