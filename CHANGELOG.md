@@ -37,7 +37,8 @@ housekeeping are out of scope here — design decisions live in
   does not come back from the older line.
 - **An upload takes a full path only.** `upload_file` and
   `attach_file_to_voucher` refuse a relative `source` such as
-  `receipt.pdf`, and say to give the whole path. It was read from the
+  `receipt.pdf`, and say to give the whole path. The description of
+  `source` says a full path too. It was read from the
   directory the server was started in, which over stdio the client
   chooses. A path starting with `~` still works.
 - **`LXO_MCP_UPLOAD_DIR` has to be a full path.** A relative one, such
