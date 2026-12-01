@@ -235,6 +235,13 @@ def test_on_windows_two_spellings_of_one_directory_count_once(tmp_path: Path) ->
     assert upload_paths(UPLOAD_DIRS=f"{a},{other}") == (a,)
 
 
+def test_the_older_upload_name_is_noticed_when_the_settings_load(
+    tmp_path: Path,
+) -> None:
+    assert load_settings({"LXO_MCP_UPLOAD_DIR": str(tmp_path)}).upload_dir_legacy
+    assert not load_settings({"LXO_MCP_UPLOAD_DIRS": str(tmp_path)}).upload_dir_legacy
+
+
 def test_a_relative_entry_in_the_list_stops_the_start(tmp_path: Path) -> None:
     with pytest.raises(ConfigError, match="LXO_MCP_UPLOAD_DIRS must be a full path"):
         upload_paths(UPLOAD_DIRS=f"{tmp_path},inbox")

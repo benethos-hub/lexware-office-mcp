@@ -20,6 +20,7 @@ __all__ = [
     "late_key_unreadable",
     "listening",
     "no_policy",
+    "older_upload_dir",
     "reachable_from_outside",
     "settings_changed",
     "settings_from",
@@ -64,6 +65,17 @@ def late_key_unreadable(path: Path) -> None:
         "%s could not be read, so a key saved to it cannot be. Check that it "
         "is UTF-8 text and that this user may read it.",
         path,
+    )
+
+
+def older_upload_dir() -> None:
+    """``LXO_MCP_UPLOAD_DIR`` holds a value: the older name, still read.
+
+    Once per start, and naming both settings alone, never the directory.
+    """
+    _log.warning(
+        "LXO_MCP_UPLOAD_DIR is the older name and still read. Name the "
+        "directories in LXO_MCP_UPLOAD_DIRS."
     )
 
 

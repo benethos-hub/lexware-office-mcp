@@ -145,6 +145,8 @@ class Settings:
     download_path: Path | None = None
     # The directories an upload may be read from. None set, any path is read.
     upload_paths: tuple[Path, ...] = ()
+    # Whether LXO_MCP_UPLOAD_DIR, the older name, holds one of them.
+    upload_dir_legacy: bool = False
     # The addresses an upload may be fetched from. None set, none is fetched.
     upload_urls: tuple[str, ...] = ()
     timeout: float = DEFAULT_TIMEOUT
@@ -331,6 +333,7 @@ def load_settings(
             list_name="LXO_MCP_UPLOAD_DIRS",
             single_name="LXO_MCP_UPLOAD_DIR",
         ),
+        upload_dir_legacy=bool(get("UPLOAD_DIR")),
         upload_urls=url_prefixes(
             get("UPLOAD_URLS"), name="LXO_MCP_UPLOAD_URLS", loopback=LOOPBACK_NAMES
         ),
