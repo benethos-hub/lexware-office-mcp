@@ -300,14 +300,16 @@ one. The path has to be the full one, from the drive or the root: a relative
 one is refused, since it would be read from wherever the client started the
 server.
 
-**The model chooses the path.** Without `LXO_MCP_UPLOAD_DIR`, `upload_file`
+**The model chooses the path.** Without `LXO_MCP_UPLOAD_DIRS`, `upload_file`
 and `attach_file_to_voucher` read any file this process can read that has
 one of those extensions, and send it to Lexware. That includes any `.xml`:
 a configuration file or an export is refused as not an XRechnung only after
-it has reached the API. Set it to one directory - an inbox for receipts,
-named by its full path - and nothing outside it is read, links included. A
-network path such as `\\server\share\receipt.pdf` is read only when the
-directory is on that same share.
+it has reached the API. Set it to the directories receipts lie in - an inbox,
+a scanner's folder, each by its full path, comma separated - and nothing
+outside them is read, links included. A network path such as
+`\\server\share\receipt.pdf` is read only when one of them is on that same
+share. `LXO_MCP_UPLOAD_DIR`, the older name for one directory, is still read
+and adds to the list.
 
 **A URL only from addresses you allow.** Another server can hand the model a
 short-lived link to a file - a mailbox server for an attachment, say - and
@@ -1011,7 +1013,7 @@ search — except under `setup`, which exists partly to create one.
 | `LXO_MCP_DOWNLOAD_DIR` | Where downloaded documents land. Not the directory your settings live in, which ends the start | user cache directory |
 | `LXO_MCP_KEPT_DOWNLOADS` | How many downloads the directory keeps, newest first. Older ones are deleted, and fetched again when needed. Only in the default directory unless set, `0` keeps all, while the resource list still names the newest 100 | unset: `100` in the default directory, all in one you name |
 | `LXO_MCP_UPLOAD_DIRS` | The directories the upload tools may read from, comma separated, each a full path. A relative one ends the start. An entry with a comma goes in double quotes | anywhere |
-| `LXO_MCP_UPLOAD_DIR` | The older name for one upload directory, still read and added to the list | unset |
+| `LXO_MCP_UPLOAD_DIR` | Deprecated: the older name for one upload directory, still read and added to the list | unset |
 | `LXO_MCP_UPLOAD_URLS` | URL prefixes the upload tools may fetch a file from, comma separated, no wildcards. `http://` only for `127.0.0.1`, `::1` and `localhost`, which are fetched without the proxy `HTTP_PROXY` names | none |
 | `LXO_MCP_TIMEOUT` | HTTP timeout in seconds | `30` |
 | `LXO_MCP_RATE` | Requests per second, global across all endpoints | `1.5` |

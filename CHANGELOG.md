@@ -58,6 +58,15 @@ housekeeping are out of scope here — design decisions live in
   it, so nothing it answers or logs changes. httpcore2 moves to 2.17.0
   with it.
 
+### Deprecated
+
+- **`LXO_MCP_UPLOAD_DIR`**, the older name for one upload directory. It
+  is still read, as one directory added to `LXO_MCP_UPLOAD_DIRS`, and no
+  date is set for its removal. **A version before this one does not know
+  `LXO_MCP_UPLOAD_DIRS`** and reads any path again where only the new
+  name is set, so set it only where every installation reading the file
+  runs this version or a later one.
+
 ### Fixed
 
 - **An upload reads the file it checked.** With `LXO_MCP_UPLOAD_DIR` set,
