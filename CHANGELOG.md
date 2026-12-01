@@ -29,6 +29,12 @@ housekeeping are out of scope here — design decisions live in
 
 ### Changed
 
+- **One field for the upload directories in the configuration
+  interface.** The settings page edits `LXO_MCP_UPLOAD_DIRS` and shows
+  what the file holds under both names as one list. Saving the page
+  moves a value under `LXO_MCP_UPLOAD_DIR` into the list and deletes
+  its line, and the answer says so, so a directory removed in the field
+  does not come back from the older line.
 - **An upload takes a full path only.** `upload_file` and
   `attach_file_to_voucher` refuse a relative `source` such as
   `receipt.pdf`, and say to give the whole path. It was read from the

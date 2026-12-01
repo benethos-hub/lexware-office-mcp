@@ -21,6 +21,7 @@ from ..policy import ToolPolicy
 from ..settings import Settings, load_settings
 from ..settings.envfile import read_env_file
 from ..settings.locations import env_file_in_effect
+from ..settings.parse import directories_text, upload_directories
 from .profiles import ProfileStore, profile_file
 
 __all__ = [
@@ -33,6 +34,7 @@ __all__ = [
     "SEARCH_SOURCE",
     "Installation",
     "defaults",
+    "file_fields",
     "if_emptied",
     "downloads_dir",
     "resolved",
@@ -48,6 +50,10 @@ BEARER_KEY = "LXO_MCP_BEARER_TOKEN"
 LOG_LEVEL_KEY = "LXO_MCP_LOG_LEVEL"
 # A switch, offered as a choice too: on, off, or the default, which is on.
 SETUP_PROMPT_KEY = "LXO_MCP_SETUP_PROMPT"
+# The upload directories, one field for two names: the list, and the older
+# name for one directory, which a save moves into the list. See file_fields.
+UPLOAD_DIRS_KEY = "LXO_MCP_UPLOAD_DIRS"
+OLD_UPLOAD_DIR_KEY = "LXO_MCP_UPLOAD_DIR"
 
 # Where a setting actually comes from. Showing the file alone would be
 # misleading exactly when it matters most: a real environment variable
@@ -251,9 +257,9 @@ SHOWN: tuple[Shown, ...] = (
         lambda s: str(s.downloads_kept() or "alle"),
     ),
     Shown(
-        "LXO_MCP_UPLOAD_DIR",
+        UPLOAD_DIRS_KEY,
         "Uploads nur aus",
-        lambda s: ", ".join(str(path) for path in s.upload_paths) or "überall",
+        lambda s: directories_text(s.upload_paths) or "überall",
     ),
     Shown(
         "LXO_MCP_UPLOAD_URLS",
@@ -296,6 +302,34 @@ def defaults() -> dict[str, str]:
     return {shown.key: shown.show(settings) for shown in SHOWN}
 
 
+def file_fields(env: dict[str, str]) -> dict[str, str]:
+    """The file's settings as the settings page shows them in its fields.
+
+    One difference from the file: the upload directories it holds under
+    both names are one list, in the field of the new name, as the server
+    reads them. A list it cannot read is shown as written, the older name
+    behind it, so the page can say what is wrong rather than hide it.
+    """
+    listed = env.get(UPLOAD_DIRS_KEY, "").strip()
+    older = env.get(OLD_UPLOAD_DIR_KEY, "").strip()
+    fields = {key: value for key, value in env.items() if key != OLD_UPLOAD_DIR_KEY}
+    if not older:
+        return fields
+    try:
+        text = directories_text(
+            upload_directories(
+                listed,
+                older,
+                list_name=UPLOAD_DIRS_KEY,
+                single_name=OLD_UPLOAD_DIR_KEY,
+            )
+        )
+    except ConfigError:
+        text = ", ".join(part for part in (listed, directories_text([older])) if part)
+    fields[UPLOAD_DIRS_KEY] = text
+    return fields
+
+
 def if_emptied(inst: Installation) -> dict[str, str]:
     """What each editable setting would be with its field left empty.
 
@@ -315,8 +349,12 @@ def if_emptied(inst: Installation) -> dict[str, str]:
     fallback = defaults()
     found: dict[str, str] = {}
     for shown in SHOWN:
+        empty = {shown.key: ""}
+        if shown.key == UPLOAD_DIRS_KEY:
+            # The field stands for both names, and a save moves the older one.
+            empty[OLD_UPLOAD_DIR_KEY] = ""
         try:
-            emptied = load_settings(env={**current, shown.key: ""})
+            emptied = load_settings(env={**current, **empty})
         except ConfigError:
             found[shown.key] = fallback[shown.key]
         else:

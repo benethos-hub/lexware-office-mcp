@@ -11,8 +11,10 @@ lives here for both.
 from __future__ import annotations
 
 import csv
+import io
 import math
 import os
+from collections.abc import Iterable
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -23,6 +25,7 @@ __all__ = [
     "as_int",
     "credential",
     "csv_tuple",
+    "directories_text",
     "flag",
     "https_url",
     "plain_path",
@@ -250,6 +253,17 @@ def _list_entries(raw: str) -> list[str]:
     """
     rows = list(csv.reader([raw], skipinitialspace=True))
     return [each.strip() for each in (rows[0] if rows else []) if each.strip()]
+
+
+def directories_text(paths: Iterable[Path | str]) -> str:
+    """``paths`` as the list text :func:`upload_directories` reads back.
+
+    The inverse of :func:`_list_entries`: csv with its minimal quoting, so
+    only an entry with a comma or a double quote in it is quoted.
+    """
+    out = io.StringIO()
+    csv.writer(out, lineterminator="").writerow([str(path) for path in paths])
+    return out.getvalue()
 
 
 def upload_directories(

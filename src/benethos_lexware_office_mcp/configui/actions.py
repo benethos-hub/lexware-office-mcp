@@ -29,13 +29,22 @@ from .. import logbook
 from ..errors import ConfigError
 from ..policy import known_tools, writing
 from ..settings import LOG_LEVELS, load_settings
-from ..settings.envfile import update_env_file
+from ..settings.envfile import literal, update_env_file
 from ..settings.locations import TOOL_POLICY_NAME
 from ..settings.parse import credential
 from . import pages, probe, transfer
 from .pages import Message, Page
 from .profiles import Profile, ProfileError
-from .state import API_KEY, BEARER_KEY, EDITABLE_KEYS, LOG_LEVEL_KEY, Installation
+from .state import (
+    API_KEY,
+    BEARER_KEY,
+    EDITABLE_KEYS,
+    LOG_LEVEL_KEY,
+    OLD_UPLOAD_DIR_KEY,
+    UPLOAD_DIRS_KEY,
+    Installation,
+    file_fields,
+)
 
 __all__ = [
     "Action",
@@ -171,18 +180,31 @@ def save_bearer(inst: Installation, form: Form) -> Reply:
 
 def save_settings(inst: Installation, form: Form) -> Reply:
     current = inst.file_env()
+    fields = file_fields(current)
     # The form sends every field, blank ones included. A blank one clears a
     # value the file holds, and for a key the file does not carry there is
     # nothing to clear - writing `KEY=` for it would only clutter the file.
-    # Nor is a field that says what the file says a change.
+    # Nor is a field that says what the field showed a change.
     submitted = {
         key: value
         for key in EDITABLE_KEYS
         if key in form
         and ((value := field(form, key)) or key in current)
-        and value != current.get(key, "").strip()
+        and value != fields.get(key, "").strip()
     }
-    if not submitted:
+    # An upload directory under the older name is moved into the list by
+    # any save of this page, changed or not. Left in the file, a directory
+    # deleted in the field would come back at the next load.
+    moving = bool(current.get(OLD_UPLOAD_DIR_KEY, "").strip())
+    if moving and UPLOAD_DIRS_KEY not in submitted:
+        moved = (
+            field(form, UPLOAD_DIRS_KEY)
+            if UPLOAD_DIRS_KEY in form
+            else fields.get(UPLOAD_DIRS_KEY, "")
+        )
+        if moved or UPLOAD_DIRS_KEY in current:
+            submitted[UPLOAD_DIRS_KEY] = moved
+    if not submitted and not moving:
         return _done(_SETTINGS, "Nichts geändert, also nichts geschrieben.")
     typed = {key: field(form, key) for key in EDITABLE_KEYS if key in form}
     # The one setting the server does not refuse: an unknown log level
@@ -198,21 +220,31 @@ def save_settings(inst: Installation, form: Form) -> Reply:
     # Validated by the same code the server uses, so a value accepted here
     # cannot be one that stops the server from starting later.
     proposed = {**current, **submitted}
+    removed = (OLD_UPLOAD_DIR_KEY,) if moving else ()
+    for key in removed:
+        proposed.pop(key, None)
     try:
         load_settings(env=proposed)
     except ConfigError as exc:
         return _refused_by_server(pages.settings(inst, typed=typed), exc)
-    failed = _write_env(inst, submitted, pages.settings(inst, typed=typed))
+    written = {
+        key: literal(value) if key == UPLOAD_DIRS_KEY else value
+        for key, value in submitted.items()
+    }
+    failed = _write_env(
+        inst, written, pages.settings(inst, typed=typed), remove=removed
+    )
     if failed is not None:
         return failed
-    logbook.configui.settings_saved(inst.env_path.name, list(submitted))
+    logbook.configui.settings_saved(inst.env_path.name, [*submitted, *removed])
     count = len(submitted)
-    return _written(
-        inst,
-        _SETTINGS,
+    text = (
         f"{count} {'Einstellung' if count == 1 else 'Einstellungen'} "
-        f"nach {inst.env_path} geschrieben.",
+        f"nach {inst.env_path} geschrieben."
     )
+    if moving:
+        text += f" {OLD_UPLOAD_DIR_KEY} wurde in {UPLOAD_DIRS_KEY} übernommen."
+    return _written(inst, _SETTINGS, text)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -454,10 +486,16 @@ def _refused_by_server(page: Page, exc: ConfigError) -> Reply:
     return _back(page, f"Nicht gespeichert, der Server würde das ablehnen: {exc}")
 
 
-def _write_env(inst: Installation, updates: dict[str, str], page: Page) -> Reply | None:
+def _write_env(
+    inst: Installation,
+    updates: dict[str, str],
+    page: Page,
+    *,
+    remove: tuple[str, ...] = (),
+) -> Reply | None:
     """Write ``updates`` into the ``.env``: ``None``, or ``page`` saying why not."""
     try:
-        update_env_file(inst.env_path, updates)
+        update_env_file(inst.env_path, updates, remove=remove)
     except (OSError, ValueError) as exc:
         return _failed_write(page, inst.env_path, exc)
     return None
