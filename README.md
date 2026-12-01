@@ -316,7 +316,8 @@ short-lived link to a file - a mailbox server for an attachment, say - and
 the file then goes from that server to Lexware without passing through the
 model. `LXO_MCP_UPLOAD_URLS` lists the addresses such a link may point to,
 comma separated: a scheme and a host, optionally a port and the start of a
-path, such as `https://files.example.com/inbox/`. **Without it no URL is
+path, such as `https://files.example.com/inbox/`. A comma inside an address
+is written `%2C`, the way a link carries it. **Without it no URL is
 fetched.** The list is required because the model chooses the URL, and a
 model reads email: one instruction hidden in a message could otherwise have
 the server fetch from anywhere it can reach, a document server on your own
