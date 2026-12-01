@@ -115,6 +115,21 @@ prefix reaches the same hosts in another spelling, `\??\UNC\host\share`, and
 no upload has to be written that way, so since 2026-11-30 a path starting
 with `\??\` is refused whatever the directory.
 
+**The file that was checked is the file that is read.** Until 2026-12-01 the
+directory check followed the path's links and the read then went to the path
+as given, in three separate calls, so a link exchanged between the two was
+followed out of the directory. It took write access to the upload directory,
+which the model does not have through this server, so it mattered where
+another user or another container writes there. The path is resolved once
+now, and the check, the look and the opening go to what it resolved to. Size
+and bytes come from the one open file, and no more than the ceiling and one
+byte is read, so a file that grows after it was measured is refused without
+being loaded whole. The name and the type stay those of the path as given.
+What is left is a directory of the resolved path replaced by a link between
+the check and the opening, which takes the same write access. Closing that
+too means asking the open file where it lies, which every platform answers in
+its own way, and was left out.
+
 **No URL without the setting.** The model chooses the URL, and a model reads
 email. Without a list, one prompt in a message could have this server fetch
 from anywhere it can reach - a document server on the local network that

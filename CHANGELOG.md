@@ -20,6 +20,16 @@ housekeeping are out of scope here — design decisions live in
   it, so nothing it answers or logs changes. httpcore2 moves to 2.17.0
   with it.
 
+### Fixed
+
+- **An upload reads the file it checked.** With `LXO_MCP_UPLOAD_DIR` set,
+  a path was checked with its links followed and then read as given, so a
+  link exchanged between the two was followed out of the directory. That
+  took write access to the directory. The path is resolved once now and
+  that file is opened, and its size and bytes come from the one open
+  file, so a file that grows while it is read is refused at 5 MiB instead
+  of being loaded whole.
+
 ## [0.11.0] - 2026-11-30
 
 A minor release, because an installation can trip over it: a download
