@@ -30,8 +30,9 @@ Built, tested offline and exercised against a live test account:
   and `--env-file` names the settings the same way
 - **a client told when that list changes**: `tools.listChanged` announced and
   `notifications/tools/list_changed` sent when the set of enabled tools
-  differs, which Claude Desktop acts on without a restart — measured
-  2026-08-22, see [section 9.2](concept/permissions.md#92-the-policy). The
+  differs, which Claude Desktop acted on without a restart — measured
+  2026-08-22 — and on 2026-12-01 only as far as asking again, while a chat
+  kept its list, see [section 9.2](concept/permissions.md#92-the-policy). The
   same for the downloads since 2026-10-16: `resources.listChanged` announced
   and `notifications/resources/list_changed` sent after each one, see
   [section 13](concept/errors-and-output.md#13-output-format)

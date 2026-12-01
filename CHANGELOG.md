@@ -15,10 +15,38 @@ housekeeping are out of scope here — design decisions live in
 
 ### Changed
 
+- **An upload takes a full path only.** `upload_file` and
+  `attach_file_to_voucher` refuse a relative `source` such as
+  `receipt.pdf`, and say to give the whole path. It was read from the
+  directory the server was started in, which over stdio the client
+  chooses. A path starting with `~` still works.
+- **`LXO_MCP_UPLOAD_DIR` has to be a full path.** A relative one, such
+  as `inbox`, ends the start in one line, and the configuration
+  interface refuses it before the file is written. It was resolved at
+  every call against the directory the server was started in, so the
+  directory uploads were held to depended on the client. A value
+  starting with `~` still works. **If yours is relative, write it out
+  in full before updating.**
+- **No tab or line break inside the two upload settings.** A control
+  character in `LXO_MCP_UPLOAD_DIR` or `LXO_MCP_UPLOAD_URLS` ends the
+  start in one line, and the configuration interface refuses it before
+  the file is written. In an address it was dropped without a word, so
+  the setting allowed another host than it showed. Blanks and line
+  breaks at the ends of a value are ignored as before.
 - **httpx2 2.17.0 in the lockfile** for the image and the pinned
   extension, which comes with mcp. The server sends no request through
   it, so nothing it answers or logs changes. httpcore2 moves to 2.17.0
   with it.
+
+### Fixed
+
+- **An upload reads the file it checked.** With `LXO_MCP_UPLOAD_DIR` set,
+  a path was checked with its links followed and then read as given, so a
+  link exchanged between the two was followed out of the directory. That
+  took write access to the directory. The path is resolved once now and
+  that file is opened, and its size and bytes come from the one open
+  file, so a file that grows while it is read is refused at 5 MiB instead
+  of being loaded whole.
 
 ## [0.11.0] - 2026-11-30
 

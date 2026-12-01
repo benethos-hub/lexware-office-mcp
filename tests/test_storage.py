@@ -289,3 +289,101 @@ def test_a_network_path_on_the_upload_share_is_read_like_any_other(
 def test_a_local_path_is_not_taken_for_a_network_path(tmp_path: Path) -> None:
     with pytest.raises(ValidationError, match="No file at"):
         storage.read_upload(str(tmp_path / "missing.pdf"), tmp_path)
+
+
+# -- the file read for an upload ---------------------------------------------
+
+
+def test_the_file_that_was_checked_is_the_file_that_is_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Checked resolved and read as given, a link swapped in between was
+    followed. The path as given stands for such a link here: it resolves to
+    the receipt, and what lies at it by now is something else."""
+    receipt = tmp_path / "receipt.pdf"
+    receipt.write_bytes(PDF)
+    given = tmp_path / "link.pdf"
+    given.write_bytes(b"%PDF-1.4 swapped in after the check")
+    real_resolve = Path.resolve
+
+    def resolved(self: Path, strict: bool = False) -> Path:
+        return receipt if self == given else real_resolve(self, strict)
+
+    monkeypatch.setattr(Path, "resolve", resolved)
+
+    upload = storage.read_upload(str(given), tmp_path)
+
+    assert upload.content == PDF
+    # What the caller called the file, which is what a refusal names too.
+    assert upload.name == "link.pdf"
+
+
+def test_a_file_that_grew_after_it_was_measured_is_not_loaded_whole(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    big = tmp_path / "big.pdf"
+    big.write_bytes(b"x" * (storage.MAX_UPLOAD + 4096))
+    real_fstat = storage.os.fstat
+    read: list[int] = []
+
+    class Measured:
+        """The file as it was a moment ago: a regular one of ten bytes."""
+
+        def __init__(self, descriptor: int) -> None:
+            self.st_mode = real_fstat(descriptor).st_mode
+            self.st_size = 10
+
+    real_open = Path.open
+
+    def counting(self: Path, *args: Any, **kwargs: Any) -> Any:
+        handle = real_open(self, *args, **kwargs)
+        real_read = handle.read
+
+        def bounded(size: int = -1) -> bytes:
+            content: bytes = real_read(size)
+            read.append(len(content))
+            return content
+
+        monkeypatch.setattr(handle, "read", bounded, raising=False)
+        return handle
+
+    monkeypatch.setattr(storage.os, "fstat", Measured)
+    monkeypatch.setattr(Path, "open", counting)
+
+    with pytest.raises(ValidationError, match="big.pdf is larger than 5 MiB"):
+        storage.read_upload(str(big), None)
+
+    assert read == [storage.MAX_UPLOAD + 1]
+
+
+def test_a_directory_is_no_file_to_upload(tmp_path: Path) -> None:
+    with pytest.raises(ValidationError, match="No file at"):
+        storage.read_upload(str(tmp_path), None)
+
+
+@pytest.mark.parametrize("with_directory", [True, False])
+@pytest.mark.parametrize(
+    "source", ["receipt.pdf", "inbox/receipt.pdf", "./receipt.pdf"]
+)
+def test_a_relative_path_is_refused_though_a_file_is_there(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, source: str, with_directory: bool
+) -> None:
+    """It would be read from wherever the process was started, which over
+    stdio the client chooses."""
+    (tmp_path / "inbox").mkdir()
+    (tmp_path / "receipt.pdf").write_bytes(PDF)
+    (tmp_path / "inbox" / "receipt.pdf").write_bytes(PDF)
+    monkeypatch.chdir(tmp_path)
+
+    with pytest.raises(ValidationError, match="is not a full path"):
+        storage.read_upload(source, tmp_path if with_directory else None)
+
+
+def test_a_path_from_the_home_directory_is_a_full_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "receipt.pdf").write_bytes(PDF)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+
+    assert storage.read_upload("~/receipt.pdf", None).content == PDF

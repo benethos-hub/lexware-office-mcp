@@ -335,10 +335,14 @@ async def test_a_file_that_cannot_be_read_for_upload_says_why(
     handler = recorder(status=202, json_body=UPLOADED)
     server, provider = server_with(handler, download_path=tmp_path)
 
-    def locked(_self: Path) -> bytes:
-        raise PermissionError(13, "Permission denied", str(receipt))
+    real_open = Path.open
 
-    monkeypatch.setattr(Path, "read_bytes", locked)
+    def locked(self: Path, *args: Any, **kwargs: Any) -> Any:
+        if self.name == receipt.name:
+            raise PermissionError(13, "Permission denied", str(receipt))
+        return real_open(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", locked)
 
     with pytest.raises(ToolError, match="Could not read the file to upload"):
         await server.call_tool("upload_file", {"source": str(receipt)})

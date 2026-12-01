@@ -13,8 +13,8 @@ Part of the [concept](../CONCEPT.md): sections 7 and 7.2.
 | `LXO_MCP_TOOL_POLICY` | The per-tool policy file, see [section 9.2](permissions.md#92-the-policy). Without it the file is searched the same way the `.env` is, so a `config/tools.json` in a checkout overrides an installed one. | `tools.json`, resolved |
 | `LXO_MCP_DOWNLOAD_DIR` | Where downloaded documents are written. Not the directory the settings live in, the configuration directory or that of the `.env` or the policy file in effect, which ends the start in one line. | user cache dir |
 | `LXO_MCP_KEPT_DOWNLOADS` | How many downloads the directory keeps, newest by modification time, and how many `resources/list` names. Older ones are deleted at start and after each download, see [section 13](errors-and-output.md#13-output-format). Unset, the default cache directory keeps 100 and a directory named by `LXO_MCP_DOWNLOAD_DIR` keeps everything, since that may be somebody's own folder. `0` keeps everything anywhere, and the list stays at 100. | unset |
-| `LXO_MCP_UPLOAD_DIR` | The one directory `upload_file` and `attach_file_to_voucher` may read from, subdirectories included, links resolved before the check. Unset, they read any file the process can read with an accepted extension, except one on a network share (section 7.2), which is what a local stdio server has always done - the model names the path, so this is the setting that decides what can leave the machine. An `.xml` counts as a document there: any XML file the process can read is sent, and only the API refuses one that is not an XRechnung. | unset, anywhere |
-| `LXO_MCP_UPLOAD_URLS` | The URL prefixes the same two tools may fetch a file from, comma separated: a scheme and a host, optionally a port and the start of a path. A prefix, not a pattern, so no wildcard. Unset, no URL is fetched. `https://` for any host, `http://` for `127.0.0.1`, `::1` and `localhost` alone - any other is a `ConfigError` at startup, and in the configuration interface before the file is written. See section 7.2. | unset, none |
+| `LXO_MCP_UPLOAD_DIR` | The one directory `upload_file` and `attach_file_to_voucher` may read from, subdirectories included, links resolved before the check. A full path, from the drive or the root or starting with `~`: a relative one ends the start in one line since 2026-12-01, because it was resolved at every call against the directory the process was started in, which over stdio the client chooses, so the fence stood somewhere else in every client. A tab, a line break or another control character in it ends the start too. Unset, they read any file the process can read with an accepted extension, except one on a network share (section 7.2), which is what a local stdio server has always done - the model names the path, so this is the setting that decides what can leave the machine. An `.xml` counts as a document there: any XML file the process can read is sent, and only the API refuses one that is not an XRechnung. | unset, anywhere |
+| `LXO_MCP_UPLOAD_URLS` | The URL prefixes the same two tools may fetch a file from, comma separated: a scheme and a host, optionally a port and the start of a path. A prefix, not a pattern, so no wildcard. Unset, no URL is fetched. `https://` for any host, `http://` for `127.0.0.1`, `::1` and `localhost` alone - any other is a `ConfigError` at startup, and in the configuration interface before the file is written. So is a tab, a line break or another control character anywhere in the list, since 2026-12-01: the URL parser drops a tab and a line break without a word, so a prefix with one in its host allowed the host without it, which is not what the setting showed. See section 7.2. | unset, none |
 | `LXO_MCP_PDF_PAGES` | Pages of a PDF `read_download` renders when the call does not say. Deliberately not named after a page size: `LXO_MCP_PAGE_SIZE` counts rows of a search result, this counts sheets of a document, and one answering for the other would be a quiet mistake. No upstream ceiling exists to derive a maximum from, and a caller overrides it per call anyway - up to 100, the most one call renders even when it passes null for every page. | `10`, at most `100` |
 | `LXO_MCP_TIMEOUT` | HTTP timeout in seconds. | `30` |
 | `LXO_MCP_RATE` | Token bucket refill, requests per second, global. | `1.5` |
@@ -114,6 +114,34 @@ the file system is asked, the same way on every platform. The NT object
 prefix reaches the same hosts in another spelling, `\??\UNC\host\share`, and
 no upload has to be written that way, so since 2026-11-30 a path starting
 with `\??\` is refused whatever the directory.
+
+**The file that was checked is the file that is read.** Until 2026-12-01 the
+directory check followed the path's links and the read then went to the path
+as given, in three separate calls, so a link exchanged between the two was
+followed out of the directory. It took write access to the upload directory,
+which the model does not have through this server, so it mattered where
+another user or another container writes there. The path is resolved once
+now, and the check, the look and the opening go to what it resolved to. Size
+and bytes come from the one open file, and no more than the ceiling and one
+byte is read, so a file that grows after it was measured is refused without
+being loaded whole. The name and the type stay those of the path as given.
+What is left is a directory of the resolved path replaced by a link between
+the check and the opening, which takes the same write access. Closing that
+too means asking the open file where it lies, which every platform answers in
+its own way, and was left out.
+
+**A relative path is refused.** Until 2026-12-01 it was read from the
+directory the process was started in. Over stdio the client chooses that
+directory, so `receipt.pdf` named one file in one client and another in the
+next, and with an upload directory set it passed only where the process
+happened to start inside it. The owner's decision of 2026-12-01 is one rule:
+`source` is a full path, from the drive or the root, with `~` expanded
+first. A path on a Windows drive without its root, `C:receipt.pdf`, or from
+the root without a drive is relative in the same way and refused with it. A
+path reaches the tool by copy and paste or from the chat, where it is the
+full one anyway. Reading a relative path below the upload directory was the
+other way, and was not taken: it would have been a second rule, and one that
+applies only where the directory is set.
 
 **No URL without the setting.** The model chooses the URL, and a model reads
 email. Without a list, one prompt in a message could have this server fetch

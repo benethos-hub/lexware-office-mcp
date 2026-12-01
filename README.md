@@ -115,9 +115,10 @@ behind. This API cannot delete a bookkeeping voucher at all, so a wrong one
 is corrected in the web app rather than withdrawn here, and a finalized
 invoice is a real document with a number that has been used. If you are not
 sure which tools you need, read-only is the honest starting point - the
-permissions page adds one later in a click, and a client that honours
-`notifications/tools/list_changed`, as Claude Desktop does, picks it up
-without a restart.
+permissions page adds one later in a click. The server applies it at once
+and tells the client. Claude Desktop asks for the list again, yet a chat
+there keeps the tools it had until Desktop is quit from the tray and started
+again.
 
 - **Nothing is enabled until you say so.** A fresh installation has no
   policy file, and a server without one offers no tool but `server_status`,
@@ -295,16 +296,18 @@ broken link to ride along with a working download.
 machine the server runs on, or a URL to fetch the file from. Either way they
 accept PDF, JPEG, PNG and XML, at most 5 MiB per file, which is what the API
 takes. An XML file is treated as an XRechnung and is rejected if it is not
-one.
+one. The path has to be the full one, from the drive or the root: a relative
+one is refused, since it would be read from wherever the client started the
+server.
 
 **The model chooses the path.** Without `LXO_MCP_UPLOAD_DIR`, `upload_file`
 and `attach_file_to_voucher` read any file this process can read that has
 one of those extensions, and send it to Lexware. That includes any `.xml`:
 a configuration file or an export is refused as not an XRechnung only after
-it has reached the API. Set it to one directory - an inbox for receipts -
-and nothing outside it is read, links included. A network path such as
-`\\server\share\receipt.pdf` is read only when the directory is on that
-same share.
+it has reached the API. Set it to one directory - an inbox for receipts,
+named by its full path - and nothing outside it is read, links included. A
+network path such as `\\server\share\receipt.pdf` is read only when the
+directory is on that same share.
 
 **A URL only from addresses you allow.** Another server can hand the model a
 short-lived link to a file - a mailbox server for an attachment, say - and
@@ -507,8 +510,9 @@ Worth knowing:
   runs, it holds the extension's files.
 - **A changed key, or any other setting in the `.env`,** applies once Claude
   Desktop is quit from the tray and started again. The first key does not need
-  that, and until that restart neither does a change to it. Ticking tools does
-  not need it either.
+  that, and until that restart neither does a change to it. Ticking tools
+  takes effect in the server at once, and a chat sees the new list after
+  the same restart.
 - **Tried on Windows**, with Claude Desktop from the Microsoft Store and
   nothing else installed. macOS is expected to work the same way and has not
   been tried.
@@ -923,12 +927,14 @@ the server up. `server_status` is the one tool the file does not decide: it
 is listed whatever the file says, and naming it there changes nothing.
 
 The file is read as the tool list is built and again on every call, so an
-edit takes effect at once in both directions — no restart. The server also
-**tells the client** when the set of enabled tools changes, so it fetches the
-list again by itself: Claude Desktop picks a change up while it is running.
-Nothing depends on it either way, since a tool that has been switched off
-cannot be called whatever list the client is still showing. If yours does not
-notice, restart it — Claude Desktop by quitting it from the tray.
+edit takes effect at once in both directions — no restart of the server. The
+server also **tells the client** when the set of enabled tools changes, so
+that it can fetch the list again by itself. Claude Desktop does fetch it and
+does not pass it on: a chat, a new one included, keeps the tools it had
+until Desktop is quit from the tray and started again. Nothing depends on it
+either way. A tool that has been switched off cannot be called whatever list
+the client is still showing, and the call is answered with a sentence saying
+that the tool is not enabled.
 
 Each tool also declares what it is — reading or writing, which group it
 belongs to, and whether what it writes can be removed again. That
@@ -1004,7 +1010,7 @@ search — except under `setup`, which exists partly to create one.
 | `LXO_MCP_APP_BASE_URL` | Web app base for deeplinks, `https://` only | `https://app.lexware.de` |
 | `LXO_MCP_DOWNLOAD_DIR` | Where downloaded documents land. Not the directory your settings live in, which ends the start | user cache directory |
 | `LXO_MCP_KEPT_DOWNLOADS` | How many downloads the directory keeps, newest first. Older ones are deleted, and fetched again when needed. Only in the default directory unless set, `0` keeps all, while the resource list still names the newest 100 | unset: `100` in the default directory, all in one you name |
-| `LXO_MCP_UPLOAD_DIR` | The only directory the upload tools may read from | anywhere |
+| `LXO_MCP_UPLOAD_DIR` | The only directory the upload tools may read from, as a full path. A relative one ends the start | anywhere |
 | `LXO_MCP_UPLOAD_URLS` | URL prefixes the upload tools may fetch a file from, comma separated, no wildcards. `http://` only for `127.0.0.1`, `::1` and `localhost`, which are fetched without the proxy `HTTP_PROXY` names | none |
 | `LXO_MCP_TIMEOUT` | HTTP timeout in seconds | `30` |
 | `LXO_MCP_RATE` | Requests per second, global across all endpoints | `1.5` |

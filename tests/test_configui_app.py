@@ -500,6 +500,19 @@ def test_an_upload_address_over_http_elsewhere_is_refused_and_one_here_saved(
     )
 
 
+def test_a_relative_upload_directory_is_refused_before_the_file_is_written(
+    browser: Browser, installation: Installation
+) -> None:
+    """The rule the server starts by, in the server's own words."""
+    status, body, _ = browser.post(
+        "/settings", {"LXO_MCP_UPLOAD_DIR": "inbox"}, follow=False
+    )
+
+    assert status == 400
+    assert "LXO_MCP_UPLOAD_DIR must be a full path" in note(body)
+    assert "UPLOAD_DIR" not in installation.env_path.read_text(encoding="utf-8")
+
+
 def test_a_refused_form_keeps_the_tick_and_the_level_it_was_sent_with(
     browser: Browser,
 ) -> None:

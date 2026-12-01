@@ -15,7 +15,9 @@ one check :func:`accepted` makes.
 from __future__ import annotations
 
 import contextlib
+import os
 import re
+import stat
 from collections.abc import Iterator
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import NamedTuple
@@ -546,6 +548,21 @@ def _read_upload(raw_path: str, allowed: Path | None) -> Upload:
     way round, a path outside it was answered "no file" or "outside the
     directory" depending on whether it existed - which tells the model what
     is on the disk where it may not upload from.
+
+    **The file that was checked is the file that is read.** The path is
+    resolved once, and the check, the look and the opening all go to what
+    it resolved to. Checked resolved and read as given, a link swapped in
+    between was followed out of the directory. The size and the bytes come
+    from the one open file, and no more than the ceiling and one byte is
+    read, so a file that grew after it was measured is refused without
+    being loaded whole. The name and the type stay those of the path as
+    given, which is what the caller called the file.
+
+    **A relative path is refused.** It would be read from the directory
+    the process was started in, which over stdio the client chooses, so
+    the same words named one file here and another there. A path on a
+    Windows drive without its root, or from the root without a drive, is
+    relative in the same way.
     """
     _refuse_another_share(raw_path, allowed)
     missing = ValidationError(
@@ -556,9 +573,21 @@ def _read_upload(raw_path: str, allowed: Path | None) -> Upload:
     except RuntimeError:
         # `~` with no home directory to expand it to.
         raise missing from None
+    if not path.is_absolute():
+        raise ValidationError(
+            f"{raw_path} is not a full path. Give the whole path of the file, "
+            "from the drive or the root."
+        )
+    try:
+        found: Path | None = path.resolve()
+    except (OSError, RuntimeError):
+        # A loop of links, or a part the file system will not look at.
+        found = None
     if allowed is not None:
         try:
-            path.resolve().relative_to(allowed.expanduser().resolve())
+            if found is None:
+                raise ValueError
+            found.relative_to(allowed.expanduser().resolve())
         except (OSError, ValueError, RuntimeError):
             # Without the directory: it describes this machine, and the
             # person who can change it knows where it is.
@@ -567,13 +596,25 @@ def _read_upload(raw_path: str, allowed: Path | None) -> Upload:
                 "from. Move the file there, or ask the account owner about "
                 "LXO_MCP_UPLOAD_DIR."
             ) from None
-    if not path.is_file():
+    # Asked first for the plain answer: a directory cannot be opened on
+    # Windows, and what refuses it there reads like a locked file.
+    if found is None or not found.is_file():
         raise missing
 
-    size = path.stat().st_size
-    if size > MAX_UPLOAD:
-        raise too_large(path.name, size)
-    content_type = UPLOAD_TYPES.get(path.suffix.lower())
-    if content_type is None:
-        raise not_accepted(path.suffix or "no extension")
-    return accepted(path.read_bytes(), path.name, content_type, label=path.name)
+    try:
+        handle = found.open("rb")
+    except FileNotFoundError:
+        raise missing from None
+    with handle:
+        status = os.fstat(handle.fileno())
+        if not stat.S_ISREG(status.st_mode):
+            raise missing
+        if status.st_size > MAX_UPLOAD:
+            raise too_large(path.name, status.st_size)
+        content_type = UPLOAD_TYPES.get(path.suffix.lower())
+        if content_type is None:
+            raise not_accepted(path.suffix or "no extension")
+        content = handle.read(MAX_UPLOAD + 1)
+    if len(content) > MAX_UPLOAD:
+        raise too_large(path.name)
+    return accepted(content, path.name, content_type, label=path.name)

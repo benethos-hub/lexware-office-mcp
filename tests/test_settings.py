@@ -116,6 +116,59 @@ def test_a_tilde_without_a_home_names_the_setting(
         load_settings({key: "~/lexware"})
 
 
+@pytest.mark.parametrize("value", ["inbox", "./inbox", "../inbox", "Belege/2026"])
+def test_a_relative_upload_directory_stops_the_start(value: str) -> None:
+    """It was resolved against wherever the process was started, at every
+    call, so the fence stood somewhere else in every client."""
+    with pytest.raises(ConfigError, match="LXO_MCP_UPLOAD_DIR must be a full path"):
+        load_settings({"LXO_MCP_UPLOAD_DIR": value})
+
+
+@pytest.mark.parametrize("character", ["\t", "\n", "\r", "\x00", "\x1b", "\x7f"])
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("LXO_MCP_UPLOAD_DIR", "~/Bel{}ege"),
+        ("LXO_MCP_UPLOAD_URLS", "https://files.exa{}mple.com/inbox/"),
+        ("LXO_MCP_UPLOAD_URLS", "https://files.example.com/in{}box/"),
+        ("LXO_MCP_UPLOAD_URLS", "https://a.example/,{}https://b.example/"),
+    ],
+)
+def test_a_control_character_in_an_upload_setting_stops_the_start(
+    key: str, value: str, character: str
+) -> None:
+    """urlsplit drops a tab or a line break without a word, so a prefix with
+    one in its host allowed the host without it."""
+    with pytest.raises(ConfigError) as excinfo:
+        load_settings({key: value.format(character)})
+
+    assert str(excinfo.value).startswith(f"{key} contains a tab, a line break")
+    assert character not in str(excinfo.value)
+
+
+def test_an_upload_setting_is_stripped_at_its_ends_as_every_setting_is(
+    tmp_path: Path,
+) -> None:
+    """A line break after the value is no part of it."""
+    settings = load_settings(
+        {
+            "LXO_MCP_UPLOAD_DIR": f" {tmp_path}\n",
+            "LXO_MCP_UPLOAD_URLS": "\thttps://files.example.com/inbox/\r\n",
+        }
+    )
+
+    assert settings.upload_path == tmp_path
+    assert settings.upload_urls == ("https://files.example.com/inbox/",)
+
+
+def test_a_full_upload_directory_is_taken_and_so_is_one_under_home(
+    tmp_path: Path,
+) -> None:
+    assert load_settings({"LXO_MCP_UPLOAD_DIR": str(tmp_path)}).upload_path == tmp_path
+    under_home = load_settings({"LXO_MCP_UPLOAD_DIR": "~/Belege"}).upload_path
+    assert under_home == Path("~/Belege").expanduser()
+
+
 def test_a_port_past_the_last_one_is_refused_as_a_setting() -> None:
     """The socket would raise OverflowError, which nothing turns into a line."""
     with pytest.raises(ConfigError, match="LXO_MCP_HTTP_PORT must be at most 65535"):
