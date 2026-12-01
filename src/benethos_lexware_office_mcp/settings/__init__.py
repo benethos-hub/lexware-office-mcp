@@ -25,6 +25,7 @@ from .parse import (
     flag,
     https_url,
     plain_path,
+    upload_directory,
     url_prefixes,
     user_path,
 )
@@ -322,7 +323,7 @@ def load_settings(
             get("APP_BASE_URL"), DEFAULT_APP_BASE_URL, name="LXO_MCP_APP_BASE_URL"
         ),
         download_path=user_path(get("DOWNLOAD_DIR"), name="LXO_MCP_DOWNLOAD_DIR"),
-        upload_path=user_path(get("UPLOAD_DIR"), name="LXO_MCP_UPLOAD_DIR"),
+        upload_path=upload_directory(get("UPLOAD_DIR"), name="LXO_MCP_UPLOAD_DIR"),
         upload_urls=url_prefixes(
             get("UPLOAD_URLS"), name="LXO_MCP_UPLOAD_URLS", loopback=LOOPBACK_NAMES
         ),

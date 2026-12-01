@@ -24,6 +24,7 @@ __all__ = [
     "flag",
     "https_url",
     "plain_path",
+    "upload_directory",
     "url_prefixes",
     "user_path",
 ]
@@ -191,6 +192,26 @@ def user_path(raw: str | None, *, name: str) -> Path | None:
             f"{name} starts with ~, but there is no home directory to expand "
             "it to. Name the directory in full."
         ) from None
+
+
+def upload_directory(raw: str | None, *, name: str) -> Path | None:
+    """The directory uploads are read from, which has to be a full path.
+
+    A relative one was resolved at every call against the directory the
+    process was started in, which over stdio the client chooses. The fence
+    then stood somewhere else in every client, and nowhere anybody chose.
+    ``~`` is expanded first, so a directory under home is a full path. On
+    Windows a path from the root without a drive is relative in the same
+    way, since the drive is the one the process happens to be on.
+    """
+    path = user_path(raw, name=name)
+    if path is not None and not path.is_absolute():
+        raise ConfigError(
+            f"{name} must be a full path, from the drive or the root, got "
+            f"{raw!r}. A relative one names another directory wherever the "
+            "server is started."
+        )
+    return path
 
 
 def as_int(

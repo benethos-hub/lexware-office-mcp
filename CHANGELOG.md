@@ -20,6 +20,13 @@ housekeeping are out of scope here — design decisions live in
   `receipt.pdf`, and say to give the whole path. It was read from the
   directory the server was started in, which over stdio the client
   chooses. A path starting with `~` still works.
+- **`LXO_MCP_UPLOAD_DIR` has to be a full path.** A relative one, such
+  as `inbox`, ends the start in one line, and the configuration
+  interface refuses it before the file is written. It was resolved at
+  every call against the directory the server was started in, so the
+  directory uploads were held to depended on the client. A value
+  starting with `~` still works. **If yours is relative, write it out
+  in full before updating.**
 - **httpx2 2.17.0 in the lockfile** for the image and the pinned
   extension, which comes with mcp. The server sends no request through
   it, so nothing it answers or logs changes. httpcore2 moves to 2.17.0

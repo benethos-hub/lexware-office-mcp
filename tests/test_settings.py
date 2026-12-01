@@ -116,6 +116,22 @@ def test_a_tilde_without_a_home_names_the_setting(
         load_settings({key: "~/lexware"})
 
 
+@pytest.mark.parametrize("value", ["inbox", "./inbox", "../inbox", "Belege/2026"])
+def test_a_relative_upload_directory_stops_the_start(value: str) -> None:
+    """It was resolved against wherever the process was started, at every
+    call, so the fence stood somewhere else in every client."""
+    with pytest.raises(ConfigError, match="LXO_MCP_UPLOAD_DIR must be a full path"):
+        load_settings({"LXO_MCP_UPLOAD_DIR": value})
+
+
+def test_a_full_upload_directory_is_taken_and_so_is_one_under_home(
+    tmp_path: Path,
+) -> None:
+    assert load_settings({"LXO_MCP_UPLOAD_DIR": str(tmp_path)}).upload_path == tmp_path
+    under_home = load_settings({"LXO_MCP_UPLOAD_DIR": "~/Belege"}).upload_path
+    assert under_home == Path("~/Belege").expanduser()
+
+
 def test_a_port_past_the_last_one_is_refused_as_a_setting() -> None:
     """The socket would raise OverflowError, which nothing turns into a line."""
     with pytest.raises(ConfigError, match="LXO_MCP_HTTP_PORT must be at most 65535"):
