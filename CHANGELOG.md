@@ -57,7 +57,8 @@ housekeeping are out of scope here — design decisions live in
 - **httpx2 2.17.0 in the lockfile** for the image and the pinned
   extension, which comes with mcp. The server sends no request through
   it, so nothing it answers or logs changes. httpcore2 moves to 2.17.0
-  with it.
+  with it, and opentelemetry-api to 1.45.3, which changes its version
+  number alone.
 
 ### Deprecated
 
