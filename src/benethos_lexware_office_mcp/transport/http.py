@@ -29,14 +29,13 @@ from __future__ import annotations
 
 import dataclasses
 import hmac
-import secrets
 import threading
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from .. import logbook
 from ..errors import ConfigError, register_secret
-from ..settings import Settings
+from ..settings import Settings, new_bearer_token
 from ..settings.envfile import update_env_file
 from .watch import Snapshot, watch_for_change
 
@@ -203,7 +202,7 @@ def bearer_ready(settings: Settings, env_path: Path) -> Settings:
     client to be of any use.
     """
     if not settings.bearer_token and settings.generate_bearer_token:
-        token = secrets.token_urlsafe(32)
+        token = new_bearer_token()
         update_env_file(env_path, {"LXO_MCP_BEARER_TOKEN": token})
         register_secret(token)
         logbook.lifecycle.token_generated(env_path.name)

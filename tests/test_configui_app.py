@@ -1383,7 +1383,7 @@ def test_generating_writes_a_long_random_token(
     _, body, _ = browser.post("/bearer", {"action": "generate"})
     first = read_env_file(installation.env_path)["LXO_MCP_BEARER_TOKEN"]
 
-    assert len(first) >= 32
+    assert len(first) == 64
     assert "erzeugt" in note(body)
 
     browser.post("/bearer", {"action": "generate"})

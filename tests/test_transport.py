@@ -306,7 +306,7 @@ def test_a_token_asked_for_is_made_and_written_where_the_settings_live(
         ready = transport.bearer_ready(settings, env)
 
     token = ready.bearer_token
-    assert token is not None and len(token) >= 40
+    assert token is not None and len(token) == 64
     written = env.read_text(encoding="utf-8")
     assert f"LXO_MCP_BEARER_TOKEN={token}" in written
     assert written.startswith("# kept\nLXO_MCP_API_KEY=k\n")

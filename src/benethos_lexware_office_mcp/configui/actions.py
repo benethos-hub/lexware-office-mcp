@@ -20,7 +20,6 @@ action be read, and changed, without the guards in the way.
 from __future__ import annotations
 
 import dataclasses
-import secrets
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -28,7 +27,7 @@ from typing import Any
 from .. import logbook
 from ..errors import ConfigError
 from ..policy import known_tools, writing
-from ..settings import LOG_LEVELS, load_settings
+from ..settings import LOG_LEVELS, load_settings, new_bearer_token
 from ..settings.envfile import literal, update_env_file
 from ..settings.locations import TOOL_POLICY_NAME
 from ..settings.parse import credential
@@ -148,7 +147,7 @@ def save_bearer(inst: Installation, form: Form) -> Reply:
     """
     typed = {BEARER_KEY: field(form, "bearer")}
     if field(form, "action") == "generate":
-        token = secrets.token_urlsafe(32)
+        token = new_bearer_token()
         done = "Neues Token erzeugt und gespeichert."
     else:
         token = typed[BEARER_KEY]

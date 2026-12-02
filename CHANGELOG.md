@@ -15,6 +15,11 @@ housekeeping are out of scope here — design decisions live in
 
 ### Changed
 
+- **A generated bearer token has 64 characters**, instead of 43. That is
+  the token the configuration interface makes on *Neu erzeugen* and the
+  one the server writes at its first start over HTTP. A token set by
+  hand keeps working whatever its length, and one generated before
+  stays valid.
 - **cryptography 51.0.0 in the lockfile** for the image and the pinned
   extension, which comes with mcp and seals the request state of a
   call. Its wheels carry OpenSSL 4.1.1. A state sealed under 50.0.2
