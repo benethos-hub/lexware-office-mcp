@@ -75,7 +75,7 @@ through the official
 contacts, articles and vouchers in plain language, and let the client fetch
 them for you.
 
-> **Status: 0.12.0.**
+> **Status: 0.12.1.**
 > The server handles contacts, vouchers and documents: find them, read them,
 > create them, change them, see what is still unpaid, download a PDF and
 > upload a receipt and book it. `get_profile` answers which account is
@@ -700,8 +700,8 @@ claude mcp add benethos-lexware-office-mcp --scope user -- uvx benethos-lexware-
 Two things worth knowing about either entry:
 
 - **Pin a version** for stability:
-  `"args": ["benethos-lexware-office-mcp==0.12.0"]`, or
-  `uvx benethos-lexware-office-mcp==0.12.0` at the end of the command.
+  `"args": ["benethos-lexware-office-mcp==0.12.1"]`, or
+  `uvx benethos-lexware-office-mcp==0.12.1` at the end of the command.
   Without a pin, `uvx` takes the newest release it can resolve, and a client
   restart is enough to change what it runs.
 - **`uvx` has to be on the `PATH` the client uses**, which is not always the
@@ -832,8 +832,10 @@ are, which is what `--tools sync` does on the command line.
 **Settings** (`Einstellungen`) — the thirteen settings that are not secret, in
 four cards: the connection, the output, the files, and whether the client is
 offered the prompt that opens these pages. An empty field means the built-in
-default, which the placeholder shows. A setting a real environment variable
-holds is shown rather than offered, since saving over it would change nothing.
+default, which the placeholder shows. The upload directories and addresses
+are rows, one entry each, and an emptied row is an entry removed. A setting a
+real environment variable holds is shown rather than offered, since saving
+over it would change nothing.
 
 Three things worth knowing. Every start makes a **start code**, and the
 address it prints carries it: `http://127.0.0.1:8771/?code=…`. Without a
@@ -1088,7 +1090,7 @@ this repository is needed to run one:
 docker pull ghcr.io/benethos-hub/benethos-lexware-office-mcp:latest
 ```
 
-Pin a version for anything you depend on - `:0.12.0` for an exact release,
+Pin a version for anything you depend on - `:0.12.1` for an exact release,
 `:0.12` to follow its patch releases. `:latest` moves with every release, and
 `:edge` is built on demand from whatever `main` holds and is not a release at
 all.

@@ -194,8 +194,8 @@ knows rather than free text. On the overview an untested connection is not
 red: only a button ever tests it, so it is no fault, and the next step is
 the first row that is.
 
-The upload directories are one field, `LXO_MCP_UPLOAD_DIRS`, since
-2026-12-01. It shows what the file holds under that name and under the
+The upload directories are one setting on the page, `LXO_MCP_UPLOAD_DIRS`,
+since 2026-12-01. It shows what the file holds under that name and under the
 older `LXO_MCP_UPLOAD_DIR` as one list, the way the server reads both, and
 its placeholder is read with both emptied. **Any save of the page moves an
 older value into the list and deletes its line**, also when no field was
