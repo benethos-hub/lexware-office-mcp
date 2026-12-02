@@ -832,8 +832,10 @@ are, which is what `--tools sync` does on the command line.
 **Settings** (`Einstellungen`) — the thirteen settings that are not secret, in
 four cards: the connection, the output, the files, and whether the client is
 offered the prompt that opens these pages. An empty field means the built-in
-default, which the placeholder shows. A setting a real environment variable
-holds is shown rather than offered, since saving over it would change nothing.
+default, which the placeholder shows. The upload directories and addresses
+are rows, one entry each, and an emptied row is an entry removed. A setting a
+real environment variable holds is shown rather than offered, since saving
+over it would change nothing.
 
 Three things worth knowing. Every start makes a **start code**, and the
 address it prints carries it: `http://127.0.0.1:8771/?code=…`. Without a
