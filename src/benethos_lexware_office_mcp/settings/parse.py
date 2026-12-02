@@ -26,6 +26,7 @@ __all__ = [
     "credential",
     "csv_tuple",
     "directories_text",
+    "directory_entries",
     "flag",
     "https_url",
     "plain_path",
@@ -253,6 +254,11 @@ def _list_entries(raw: str) -> list[str]:
     """
     rows = list(csv.reader([raw], skipinitialspace=True))
     return [each.strip() for each in (rows[0] if rows else []) if each.strip()]
+
+
+def directory_entries(raw: str) -> list[str]:
+    """The entries of a list of directories as written, unchecked."""
+    return _list_entries(raw)
 
 
 def directories_text(paths: Iterable[Path | str]) -> str:

@@ -21,7 +21,12 @@ from ..policy import ToolPolicy
 from ..settings import Settings, load_settings
 from ..settings.envfile import read_env_file
 from ..settings.locations import env_file_in_effect
-from ..settings.parse import directories_text, upload_directories
+from ..settings.parse import (
+    csv_tuple,
+    directories_text,
+    directory_entries,
+    upload_directories,
+)
 from .profiles import ProfileStore, profile_file
 
 __all__ = [
@@ -36,6 +41,8 @@ __all__ = [
     "defaults",
     "file_fields",
     "if_emptied",
+    "list_items",
+    "list_text",
     "downloads_dir",
     "resolved",
 ]
@@ -54,6 +61,9 @@ SETUP_PROMPT_KEY = "LXO_MCP_SETUP_PROMPT"
 # name for one directory, which a save moves into the list. See file_fields.
 UPLOAD_DIRS_KEY = "LXO_MCP_UPLOAD_DIRS"
 OLD_UPLOAD_DIR_KEY = "LXO_MCP_UPLOAD_DIR"
+UPLOAD_URLS_KEY = "LXO_MCP_UPLOAD_URLS"
+# The settings the page shows as a list, one row per entry. See list_items.
+LIST_KEYS = (UPLOAD_DIRS_KEY, UPLOAD_URLS_KEY)
 
 # Where a setting actually comes from. Showing the file alone would be
 # misleading exactly when it matters most: a real environment variable
@@ -300,6 +310,31 @@ def defaults() -> dict[str, str]:
     """What each editable setting is when nothing sets it, read the same way."""
     settings = Settings()
     return {shown.key: shown.show(settings) for shown in SHOWN}
+
+
+def list_items(key: str, text: str) -> list[str]:
+    """A list setting's text as the rows the page shows, one entry each.
+
+    The directories are read as the server reads them, so an entry with a
+    comma in its name is one row. An address has no such form: a comma in
+    one is written ``%2C``, so the text is split at every comma.
+    """
+    if key == UPLOAD_DIRS_KEY:
+        return directory_entries(text)
+    return list(csv_tuple(text))
+
+
+def list_text(key: str, rows: list[str]) -> str:
+    """The rows a form sent for a list setting, as the text the file holds.
+
+    The inverse of :func:`list_items`. A blank row is no entry, so a row
+    emptied in the form is a row removed. A directory with a comma in its
+    name is quoted here, so the person types none of that.
+    """
+    entries = [row.strip() for row in rows if row.strip()]
+    if key == UPLOAD_DIRS_KEY:
+        return directories_text(entries)
+    return ",".join(entries)
 
 
 def file_fields(env: dict[str, str]) -> dict[str, str]:

@@ -1,7 +1,8 @@
 // The configuration interface's one script. Every page works without it:
 // it asks before a destructive form is sent, gives Enter in a field to the
 // button meant for it, reads a chosen policy file into the import field,
-// and keeps the tally of the permissions page. No
+// keeps the tally of the permissions page, and adds and removes the rows
+// of a list field on the settings page. No
 // inline handler and no inline data - the content security policy allows
 // scripts from this origin only, so what the tally needs is on the boxes.
 "use strict";
@@ -99,4 +100,38 @@ document.addEventListener("change", function (event) {
     if (event.target && event.target.name === "tool") refresh();
   });
   refresh();
+})();
+
+// A list field of the settings page: "+ Eintrag" adds an empty row after
+// the last, "×" removes its row, the last row only emptied. Without the
+// script the buttons stay hidden, and a row emptied is an entry removed.
+(function () {
+  var lists = document.querySelectorAll(".field.list");
+  if (!lists.length) return;
+  Array.prototype.forEach.call(lists, function (list) {
+    Array.prototype.forEach.call(list.querySelectorAll("button[hidden]"), function (b) {
+      b.hidden = false;
+    });
+  });
+  document.addEventListener("click", function (event) {
+    var target = event.target;
+    var button = target && target.closest ? target.closest(".field.list button") : null;
+    if (!button) return;
+    event.preventDefault();
+    var list = button.closest(".field.list");
+    var rows = list.querySelectorAll(".list-row");
+    if (button.hasAttribute("data-add")) {
+      var last = rows[rows.length - 1];
+      var row = last.cloneNode(true);
+      var input = row.querySelector("input");
+      input.value = "";
+      input.removeAttribute("placeholder");
+      last.parentNode.insertBefore(row, last.nextSibling);
+      input.focus();
+    } else if (button.hasAttribute("data-remove")) {
+      var own = button.closest(".list-row");
+      if (rows.length > 1) own.parentNode.removeChild(own);
+      else own.querySelector("input").value = "";
+    }
+  });
 })();

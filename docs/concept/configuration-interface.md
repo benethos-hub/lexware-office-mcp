@@ -207,6 +207,17 @@ value. A directory a real environment variable holds under the older name
 cannot be moved from here, and the page already marks a value the
 environment holds.
 
+**The two upload lists are rows, since 2026-12-02**, on the owner's word:
+the upload directories and the addresses an upload may be fetched from
+show one row per entry and an empty row for another. A row emptied is an
+entry removed, which works without the script. The script shows a button
+that adds a row and one beside each row that removes it. The rows go back
+into the setting's text on a save: a directory with a comma in its name is
+quoted there, so nobody types the quotes, and an address with a comma is
+written `%2C` as before. A list saved unchanged is not written again,
+whatever blanks the file holds between its entries. `LXO_MCP_ALLOWED_HOSTS`
+is a list too, but the page does not offer it.
+
 **Forms.** Every form that goes through answers with a redirect and one
 message, shown once at the top of the next page. The message is held in the
 process beside the session cookie that already exists for CSRF, never in the

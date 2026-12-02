@@ -14,6 +14,8 @@
              hint="Eine Umgebungsvariable setzt das und schlägt jede Datei, hier eingetragen änderte sich nichts.") }}
   {% elif f.choices %}
   {{ ui.choice(f.key, f.label, f.choices, value=f.value, code=f.key, source=f.badge) }}
+  {% elif f["items"] is not none %}
+  {{ ui.listfield(f.key, f.label, f["items"], code=f.key, source=f.badge, placeholder=f.placeholder) }}
   {% else %}
   {{ ui.field(f.key, f.label, value=f.value, code=f.key, source=f.badge, placeholder=f.placeholder) }}
   {% endif %}

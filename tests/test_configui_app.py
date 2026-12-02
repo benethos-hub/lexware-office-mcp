@@ -554,9 +554,15 @@ def test_the_older_directory_is_shown_in_the_one_field(
     _, body, _ = browser.get("/settings")
 
     assert 'name="LXO_MCP_UPLOAD_DIR"' not in body
-    found = re.search(r'name="LXO_MCP_UPLOAD_DIRS" type="text" value="([^"]*)"', body)
-    assert found is not None
-    assert html.unescape(found.group(1)) == f'"{named}"'
+    assert rows(body, "LXO_MCP_UPLOAD_DIRS") == [str(named), ""]
+
+
+def rows(body: str, name: str) -> list[str]:
+    """The values of a list field's rows, as a browser would send them."""
+    return [
+        html.unescape(value)
+        for value in re.findall(rf'name="{name}" type="text" value="([^"]*)"', body)
+    ]
 
 
 def test_a_directory_removed_from_the_field_does_not_come_back(
@@ -577,22 +583,59 @@ def test_two_directories_saved_are_read_back_as_two(
 ) -> None:
     a, b = tmp_path / "a", tmp_path / "b"
 
-    browser.post("/settings", {"LXO_MCP_UPLOAD_DIRS": f"{a}, {b}"})
+    browser.post("/settings", {"LXO_MCP_UPLOAD_DIRS": [str(a), "", str(b), " "]})
 
     assert load_settings(read_env_file(installation.env_path)).upload_paths == (a, b)
+    _, body, _ = browser.get("/settings")
+    assert rows(body, "LXO_MCP_UPLOAD_DIRS") == [str(a), str(b), ""]
 
 
 def test_a_directory_with_a_comma_survives_the_file(
     browser: Browser, installation: Installation, tmp_path: Path
 ) -> None:
-    """Alone in the list it is quoted at both ends, which the file reader
-    would take off: so the line is written inside single quotes."""
+    """Typed in its row as it is named. Alone in the list it is quoted at
+    both ends, which the file reader would take off: so the line is
+    written inside single quotes."""
     named = tmp_path / "Belege, 2026"
 
-    browser.post("/settings", {"LXO_MCP_UPLOAD_DIRS": f'"{named}"'})
+    browser.post("/settings", {"LXO_MCP_UPLOAD_DIRS": [str(named), ""]})
 
     assert f"LXO_MCP_UPLOAD_DIRS='\"{named}\"'" in file_lines(installation)
     assert load_settings(read_env_file(installation.env_path)).upload_paths == (named,)
+    _, body, _ = browser.get("/settings")
+    assert rows(body, "LXO_MCP_UPLOAD_DIRS") == [str(named), ""]
+
+
+def test_a_list_saved_unchanged_is_not_written_again(
+    browser: Browser, installation: Installation
+) -> None:
+    """Written by hand with blanks after the commas, and sent back as rows."""
+    with installation.env_path.open("a", encoding="utf-8") as file:
+        file.write(
+            "LXO_MCP_UPLOAD_URLS=https://a.example/in/,  https://b.example/in/\n"
+        )
+    installation.reload()
+    before = installation.env_path.read_text(encoding="utf-8")
+
+    _, body, _ = browser.get("/settings")
+    sent = rows(body, "LXO_MCP_UPLOAD_URLS")
+    _, answer, _ = browser.post("/settings", {"LXO_MCP_UPLOAD_URLS": sent})
+
+    assert sent == ["https://a.example/in/", "https://b.example/in/", ""]
+    assert "Nichts geändert" in note(answer)
+    assert installation.env_path.read_text(encoding="utf-8") == before
+
+
+def test_an_address_removed_from_its_row_is_gone(
+    browser: Browser, installation: Installation
+) -> None:
+    browser.post(
+        "/settings",
+        {"LXO_MCP_UPLOAD_URLS": ["https://a.example/in/", "https://b.example/in/"]},
+    )
+    browser.post("/settings", {"LXO_MCP_UPLOAD_URLS": ["", "https://b.example/in/"]})
+
+    assert "LXO_MCP_UPLOAD_URLS=https://b.example/in/" in file_lines(installation)
 
 
 def test_moving_is_a_line_naming_both_settings_and_no_directory(

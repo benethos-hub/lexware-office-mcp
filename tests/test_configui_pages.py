@@ -484,25 +484,34 @@ def test_the_placeholder_says_what_empty_means_beside_the_other_settings(
 def test_the_upload_addresses_are_offered_beside_the_upload_directory(
     inst: Installation,
 ) -> None:
-    """None by default, which is no URL fetched at all."""
-    field = 'name="LXO_MCP_UPLOAD_URLS" type="text" value="{}" placeholder="keine"'
+    """None by default, which is no URL fetched at all. One row per address,
+    and one empty row for another, its placeholder only when there is none."""
+    row = 'name="LXO_MCP_UPLOAD_URLS" type="text" value="{}"'
     body = text(pages.settings(inst))
 
     assert "Uploads von Adressen" in body
-    assert field.format("") in body
+    assert body.count('name="LXO_MCP_UPLOAD_URLS"') == 1
+    assert (
+        row.format("") + ' aria-labelledby="l-LXO_MCP_UPLOAD_URLS" placeholder="keine"'
+    ) in body
     assert body.index('name="LXO_MCP_UPLOAD_DIRS"') < body.index(
         'name="LXO_MCP_UPLOAD_URLS"'
     )
     assert 'name="LXO_MCP_UPLOAD_DIR"' not in body
 
     inst.env_path.write_text(
-        "LXO_MCP_UPLOAD_URLS=https://files.example.com/inbox/\n", encoding="utf-8"
+        "LXO_MCP_UPLOAD_URLS=https://a.example/in/,https://b.example/in/\n",
+        encoding="utf-8",
     )
     inst.reload()
+    body = text(pages.settings(inst))
 
-    assert field.format("https://files.example.com/inbox/") in text(
-        pages.settings(inst)
-    )
+    assert body.count('name="LXO_MCP_UPLOAD_URLS"') == 3
+    assert row.format("https://a.example/in/") in body
+    assert row.format("https://b.example/in/") in body
+    assert 'placeholder="keine"' not in body
+    # The buttons stay hidden until the script shows them.
+    assert "data-add hidden" in body
 
 
 def test_a_value_an_environment_variable_holds_is_no_field(

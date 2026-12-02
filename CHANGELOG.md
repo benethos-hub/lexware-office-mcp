@@ -20,6 +20,11 @@ housekeeping are out of scope here — design decisions live in
   one the server writes at its first start over HTTP. A token set by
   hand keeps working whatever its length, and one generated before
   stays valid.
+- **The upload directories and addresses are lists in the
+  configuration interface.** One row per entry and an empty row for
+  another, a button to add a row and one to remove it. A directory with
+  a comma in its name is typed as it is, and the page writes the quotes.
+  Emptying a row removes its entry, which works without JavaScript.
 - **cryptography 51.0.0 in the lockfile** for the image and the pinned
   extension, which comes with mcp and seals the request state of a
   call. Its wheels carry OpenSSL 4.1.1. A state sealed under 50.0.2

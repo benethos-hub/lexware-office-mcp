@@ -36,6 +36,7 @@ from .state import (
     CLI_SOURCE,
     ENV_SOURCE,
     LABELS,
+    LIST_KEYS,
     LOG_LEVEL_KEY,
     POLICY_KEY,
     SETUP_PROMPT_KEY,
@@ -43,6 +44,7 @@ from .state import (
     Installation,
     file_fields,
     if_emptied,
+    list_items,
     resolved,
 )
 
@@ -576,6 +578,8 @@ def settings(inst: Installation, *, typed: dict[str, str] | None = None) -> Page
             "value": value,
             "placeholder": default[key],
             "choices": choices,
+            # One row per entry, for a setting that is a list.
+            "items": list_items(key, value) if key in LIST_KEYS else None,
         }
 
     return Page(
