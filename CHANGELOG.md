@@ -19,6 +19,10 @@ housekeeping are out of scope here — design decisions live in
   extension, which comes with mcp and seals the request state of a
   call. Its wheels carry OpenSSL 4.1.1. A state sealed under 50.0.2
   opens under 51.0.0, and nothing the server answers changes.
+- **uv 0.13.12 builds the image**, instead of 0.13.10. It installs the
+  same lockfile the same way: built from one lockfile with either, the
+  packages in the image are byte for byte the same, file modes
+  included. An installation from the index is not affected.
 
 ## [0.12.0] - 2026-12-01
 
