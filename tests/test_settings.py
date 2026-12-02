@@ -18,6 +18,7 @@ from benethos_lexware_office_mcp.settings import (
     MAX_PAGE_SIZE,
     Settings,
     load_settings,
+    new_bearer_token,
 )
 from benethos_lexware_office_mcp.settings import locations as L
 
@@ -734,3 +735,18 @@ def test_the_check_leaves_the_configuration_of_this_machine_alone(
     settings = load_settings({"LXO_MCP_DOWNLOAD_DIR": str(tmp_path)})
 
     assert settings.download_path == tmp_path
+
+
+def test_a_generated_bearer_token_is_64_url_safe_characters() -> None:
+    tokens = {new_bearer_token() for _ in range(20)}
+
+    assert len(tokens) == 20
+    for token in tokens:
+        assert len(token) == 64
+        assert set(token) <= set(
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+        )
+        settings = load_settings(
+            {"LXO_MCP_TRANSPORT": "streamable-http", "LXO_MCP_BEARER_TOKEN": token}
+        )
+        assert settings.bearer_token == token

@@ -20,7 +20,6 @@ action be read, and changed, without the guards in the way.
 from __future__ import annotations
 
 import dataclasses
-import secrets
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -28,7 +27,7 @@ from typing import Any
 from .. import logbook
 from ..errors import ConfigError
 from ..policy import known_tools, writing
-from ..settings import LOG_LEVELS, load_settings
+from ..settings import LOG_LEVELS, load_settings, new_bearer_token
 from ..settings.envfile import literal, update_env_file
 from ..settings.locations import TOOL_POLICY_NAME
 from ..settings.parse import credential
@@ -39,11 +38,14 @@ from .state import (
     API_KEY,
     BEARER_KEY,
     EDITABLE_KEYS,
+    LIST_KEYS,
     LOG_LEVEL_KEY,
     OLD_UPLOAD_DIR_KEY,
     UPLOAD_DIRS_KEY,
     Installation,
     file_fields,
+    list_items,
+    list_text,
 )
 
 __all__ = [
@@ -148,7 +150,7 @@ def save_bearer(inst: Installation, form: Form) -> Reply:
     """
     typed = {BEARER_KEY: field(form, "bearer")}
     if field(form, "action") == "generate":
-        token = secrets.token_urlsafe(32)
+        token = new_bearer_token()
         done = "Neues Token erzeugt und gespeichert."
     else:
         token = typed[BEARER_KEY]
@@ -181,6 +183,20 @@ def save_bearer(inst: Installation, form: Form) -> Reply:
 def save_settings(inst: Installation, form: Form) -> Reply:
     current = inst.file_env()
     fields = file_fields(current)
+
+    def sent(key: str) -> str:
+        """What the form says for ``key``, a list's rows as its text."""
+        if key in LIST_KEYS:
+            return list_text(key, form.get(key, []))
+        return field(form, key)
+
+    def shown(key: str) -> str:
+        """What the page showed for ``key``, a list read the way it is sent."""
+        value = fields.get(key, "").strip()
+        if key in LIST_KEYS:
+            return list_text(key, list_items(key, value))
+        return value
+
     # The form sends every field, blank ones included. A blank one clears a
     # value the file holds, and for a key the file does not carry there is
     # nothing to clear - writing `KEY=` for it would only clutter the file.
@@ -189,8 +205,8 @@ def save_settings(inst: Installation, form: Form) -> Reply:
         key: value
         for key in EDITABLE_KEYS
         if key in form
-        and ((value := field(form, key)) or key in current)
-        and value != fields.get(key, "").strip()
+        and ((value := sent(key)) or key in current)
+        and value != shown(key)
     }
     # An upload directory under the older name is moved into the list by
     # any save of this page, changed or not. Left in the file, a directory
@@ -198,7 +214,7 @@ def save_settings(inst: Installation, form: Form) -> Reply:
     moving = bool(current.get(OLD_UPLOAD_DIR_KEY, "").strip())
     if moving and UPLOAD_DIRS_KEY not in submitted:
         moved = (
-            field(form, UPLOAD_DIRS_KEY)
+            sent(UPLOAD_DIRS_KEY)
             if UPLOAD_DIRS_KEY in form
             else fields.get(UPLOAD_DIRS_KEY, "")
         )
@@ -206,7 +222,7 @@ def save_settings(inst: Installation, form: Form) -> Reply:
             submitted[UPLOAD_DIRS_KEY] = moved
     if not submitted and not moving:
         return _done(_SETTINGS, "Nichts geändert, also nichts geschrieben.")
-    typed = {key: field(form, key) for key in EDITABLE_KEYS if key in form}
+    typed = {key: sent(key) for key in EDITABLE_KEYS if key in form}
     # The one setting the server does not refuse: an unknown log level
     # falls back to the default rather than stopping a start. Written from
     # here it would be stored, shown as that default, and never take effect.

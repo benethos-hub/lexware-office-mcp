@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import contextlib
 import os
+import secrets
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -43,8 +44,20 @@ __all__ = [
     "TRANSPORTS",
     "Settings",
     "load_settings",
+    "new_bearer_token",
     "plain_path",
 ]
+
+
+def new_bearer_token() -> str:
+    """A bearer token as this server generates one: 64 URL-safe characters.
+
+    48 random bytes, 384 bits. The first start over HTTP and the
+    configuration interface both make one here, so they are alike. A token
+    a person set keeps working whatever its length.
+    """
+    return secrets.token_urlsafe(48)
+
 
 LOG_LEVELS: tuple[str, ...] = (
     "DEBUG",

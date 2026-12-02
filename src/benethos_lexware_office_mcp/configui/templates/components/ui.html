@@ -56,6 +56,23 @@
 </div>
 {% endmacro %}
 
+{# A list, one row per entry and one empty row for another. A row emptied
+   is an entry removed, which works without the script. The script shows
+   the buttons: "+ Eintrag" adds a row, "×" removes one. #}
+{% macro listfield(name, label, items, placeholder="", code=None, source=None) %}
+<div class="field list">
+  <span class="label" id="l-{{ name }}">{{ label_text(label, code, source) }}</span>
+  {% for item in items + [""] %}
+  <div class="list-row">
+    <input name="{{ name }}" type="text" value="{{ item }}" aria-labelledby="l-{{ name }}"{% if not items and placeholder %} placeholder="{{ placeholder }}"{% endif %}>
+    <button type="button" class="small" data-remove aria-label="Eintrag entfernen" hidden>×</button>
+  </div>
+  {% endfor %}
+  <button type="button" class="small" data-add hidden>+ Eintrag</button>
+  <span class="hint">Ein Eintrag je Zeile. Eine geleerte Zeile entfällt beim Speichern.</span>
+</div>
+{% endmacro %}
+
 {# A choice of fixed values. ``options``: (value, text) pairs. #}
 {% macro choice(name, label, options, value="", code=None, source=None) %}
 <div class="field">
