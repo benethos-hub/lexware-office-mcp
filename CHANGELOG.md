@@ -13,6 +13,15 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-02
+
+A patch release: the tool list and every answer are those of 0.12.0,
+and no setting is new or gone. A bearer token the server generates is
+longer, and the configuration interface shows the two upload lists as
+rows, one entry each, so a comma typed in a row now belongs to that
+entry. The image and the pinned extension carry cryptography 51.0.0,
+and uv 0.13.12 builds the image.
+
 ### Changed
 
 - **A generated bearer token has 64 characters**, instead of 43. That is
@@ -2305,7 +2314,8 @@ subscriptions — see the roadmap in [SPECS.md](SPECS.md) section 16, along with
 the questions still open against the live API. The HTTP transport is planned
 for 0.2.0 and will ship with its own authentication in front of the API key.
 
-[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.1...HEAD
+[0.12.1]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.10.9...v0.11.0
 [0.10.9]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.10.8...v0.10.9
