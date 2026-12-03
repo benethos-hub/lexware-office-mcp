@@ -13,6 +13,13 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Changed
+
+- **httpx2 and httpcore2 2.17.1 in the lockfile** for the image and the
+  pinned extension, which come with mcp. The one fix concerns an import
+  under `PYTHON_LAZY_IMPORTS=all` on Python 3.15, which this server does
+  not set, and nothing the server answers changes.
+
 ## [0.12.1] - 2026-12-02
 
 A patch release: the tool list and every answer are those of 0.12.0,
