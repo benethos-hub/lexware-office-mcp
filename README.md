@@ -16,21 +16,23 @@
 <!-- The MCP Registry looks for this line in the README on PyPI to accept the package as the one in server.json. -->
 <!-- mcp-name: io.github.benethos-hub/benethos-lexware-office-mcp -->
 
-> **Important: waiting for Lexware's authorization**
+> **Important: Lexware has answered, and the future of this project is open**
 >
 > - Lexware's [Public API license and terms of use](https://agb.lexware.de/lexware-office/public-api-lizenz--und-nutzungsbedingungen),
 >   as of December 2026, ask for prior written authorization before an
 >   integration built on the API, such as an MCP server, is offered to
 >   others, also when it is free or open source. Wrapping the API for your
 >   own use is permitted.
-> - The author asked Lexware for that authorization for this project on
->   2 December 2026 and is waiting for the answer.
-> - Until it comes, no new features are released. The versions already
->   published stay as they are, and a release carries fixes and
->   dependency updates only.
+> - The author asked Lexware for that authorization on 2 December 2026.
+>   Lexware's support answered on 4 December 2026: Lexware offers an
+>   [MCP server of its own](https://developers.lexware.io/mcp/), and the
+>   REST API may not be turned into MCP by others. The author has asked
+>   Lexware to confirm this as its decision.
+> - Until that is settled, nothing new is released. If Lexware confirms,
+>   the distribution of this project ends, and this section will name the
+>   date first.
 > - Every installation runs with your own API key against your own
->   account, and no service of the author sits in between. This section
->   will say what Lexware answered.
+>   account, and no service of the author sits in between.
 
 > **Disclaimer**
 >
