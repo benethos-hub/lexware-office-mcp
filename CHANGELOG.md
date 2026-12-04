@@ -15,14 +15,20 @@ housekeeping are out of scope here — design decisions live in
 
 ## [0.12.3] - 2026-12-04
 
-A patch release: the tool list, every answer and every setting are
-those of 0.12.2. The README, which is also the page on PyPI, opens with
-what Lexware answered about its API terms and what follows for this
-project. The image and the pinned extension carry httpx2 and httpcore2
-2.17.2.
+A documentation release: the README, which is also the page on PyPI,
+opens with what Lexware answered about its API terms and what follows
+for this project. The tool list, every answer and every setting are
+those of 0.12.2.
 
 ### Changed
 
+- **The notice at the top of the README reports Lexware's answer.**
+  Lexware's support answered on 4 December 2026 that Lexware offers an
+  MCP server of its own and that the REST API may not be turned into
+  MCP by others. The author has asked Lexware to confirm this as its
+  decision, and nothing new is released until that is settled. If
+  Lexware confirms, the distribution of this project ends, and the
+  notice will name the date first.
 - **httpx2 and httpcore2 2.17.2 in the lockfile** for the image and the
   pinned extension, which come with mcp. The one fix concerns how many
   HTTP/2 requests share one connection, and this server's calls go over
