@@ -19,6 +19,11 @@ housekeeping are out of scope here — design decisions live in
   pinned extension, which come with mcp. The one fix concerns an import
   under `PYTHON_LAZY_IMPORTS=all` on Python 3.15, which this server does
   not set, and nothing the server answers changes.
+- **cryptography 51.0.1 and idna 3.21 in the lockfile** for the image
+  and the pinned extension. cryptography's fixes concern Fernet, which
+  neither mcp nor this server uses, and a state sealed under 51.0.0
+  still opens. idna, which the HTTP clients use for host names, handles
+  overlong input better.
 
 ## [0.12.1] - 2026-12-02
 
