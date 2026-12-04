@@ -13,6 +13,13 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Changed
+
+- **httpx2 and httpcore2 2.17.2 in the lockfile** for the image and the
+  pinned extension, which come with mcp. The one fix concerns how many
+  HTTP/2 requests share one connection, and this server's calls go over
+  HTTP/1.1, so nothing it answers changes.
+
 ## [0.12.2] - 2026-12-04
 
 A patch release: the tool list, every answer and every setting are
