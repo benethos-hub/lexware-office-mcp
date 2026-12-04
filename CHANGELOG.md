@@ -13,6 +13,12 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-12-04
+
+A patch release: the tool list, every answer and every setting are
+those of 0.12.1. The image and the pinned extension carry newer
+versions of four packages that come with mcp.
+
 ### Changed
 
 - **httpx2 and httpcore2 2.17.1 in the lockfile** for the image and the
@@ -2326,7 +2332,8 @@ subscriptions — see the roadmap in [SPECS.md](SPECS.md) section 16, along with
 the questions still open against the live API. The HTTP transport is planned
 for 0.2.0 and will ship with its own authentication in front of the API key.
 
-[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.1...HEAD
+[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.2...HEAD
+[0.12.2]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.10.9...v0.11.0

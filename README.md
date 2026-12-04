@@ -16,6 +16,22 @@
 <!-- The MCP Registry looks for this line in the README on PyPI to accept the package as the one in server.json. -->
 <!-- mcp-name: io.github.benethos-hub/benethos-lexware-office-mcp -->
 
+> **Important: waiting for Lexware's authorization**
+>
+> - Lexware's [Public API license and terms of use](https://agb.lexware.de/lexware-office/public-api-lizenz--und-nutzungsbedingungen),
+>   as of December 2026, ask for prior written authorization before an
+>   integration built on the API, such as an MCP server, is offered to
+>   others, also when it is free or open source. Wrapping the API for your
+>   own use is permitted.
+> - The author asked Lexware for that authorization for this project on
+>   2 December 2026 and is waiting for the answer.
+> - Until it comes, no new features are released. The versions already
+>   published stay as they are, and a release carries fixes and
+>   dependency updates only.
+> - Every installation runs with your own API key against your own
+>   account, and no service of the author sits in between. This section
+>   will say what Lexware answered.
+
 > **Disclaimer**
 >
 > - This project is **not affiliated with, endorsed by, or sponsored by
@@ -75,7 +91,7 @@ through the official
 contacts, articles and vouchers in plain language, and let the client fetch
 them for you.
 
-> **Status: 0.12.1.**
+> **Status: 0.12.2.**
 > The server handles contacts, vouchers and documents: find them, read them,
 > create them, change them, see what is still unpaid, download a PDF and
 > upload a receipt and book it. `get_profile` answers which account is
@@ -700,8 +716,8 @@ claude mcp add benethos-lexware-office-mcp --scope user -- uvx benethos-lexware-
 Two things worth knowing about either entry:
 
 - **Pin a version** for stability:
-  `"args": ["benethos-lexware-office-mcp==0.12.1"]`, or
-  `uvx benethos-lexware-office-mcp==0.12.1` at the end of the command.
+  `"args": ["benethos-lexware-office-mcp==0.12.2"]`, or
+  `uvx benethos-lexware-office-mcp==0.12.2` at the end of the command.
   Without a pin, `uvx` takes the newest release it can resolve, and a client
   restart is enough to change what it runs.
 - **`uvx` has to be on the `PATH` the client uses**, which is not always the
@@ -1090,7 +1106,7 @@ this repository is needed to run one:
 docker pull ghcr.io/benethos-hub/benethos-lexware-office-mcp:latest
 ```
 
-Pin a version for anything you depend on - `:0.12.1` for an exact release,
+Pin a version for anything you depend on - `:0.12.2` for an exact release,
 `:0.12` to follow its patch releases. `:latest` moves with every release, and
 `:edge` is built on demand from whatever `main` holds and is not a release at
 all.
