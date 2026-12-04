@@ -13,6 +13,14 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+## [0.12.3] - 2026-12-04
+
+A patch release: the tool list, every answer and every setting are
+those of 0.12.2. The README, which is also the page on PyPI, opens with
+what Lexware answered about its API terms and what follows for this
+project. The image and the pinned extension carry httpx2 and httpcore2
+2.17.2.
+
 ### Changed
 
 - **httpx2 and httpcore2 2.17.2 in the lockfile** for the image and the
@@ -2339,7 +2347,8 @@ subscriptions — see the roadmap in [SPECS.md](SPECS.md) section 16, along with
 the questions still open against the live API. The HTTP transport is planned
 for 0.2.0 and will ship with its own authentication in front of the API key.
 
-[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.2...HEAD
+[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.3...HEAD
+[0.12.3]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.2...v0.12.3
 [0.12.2]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.11.0...v0.12.0
