@@ -13,6 +13,23 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Changed
+
+- **httpx2 and httpcore2 2.18.1 in the lockfile** for the image and the
+  pinned extension, which come with mcp. Their one change on a request
+  of this server is httpcore2's, which maps a TLS stream failing in the
+  middle of a read or a write to the error httpx raises for it, and
+  leaves the default SSL context on Python 3.13 to 3.15 as strict as
+  the standard library's own, a change 2.18.0 had briefly made on every
+  Python. This server follows no redirect to another origin and uses no
+  `iter_lines`, the two other moves of 2.18.0.
+- **uvicorn 0.56.0 and opentelemetry-api 1.46.1 in the lockfile** for
+  the image and the pinned extension, which come with mcp. uvicorn
+  serves the HTTP transports and 0.56.0 fixes what a shutdown closes
+  and keeps a response from being truncated, none of it on a request
+  this server answers. Its new option for a connection's maximum age is
+  off by default and the server passes uvicorn a config of its own.
+
 ## [0.12.3] - 2026-12-04
 
 A documentation release: the README, which is also the page on PyPI,
