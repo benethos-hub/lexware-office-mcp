@@ -38,6 +38,11 @@ housekeeping are out of scope here — design decisions live in
   server's message to set `HOME`, where it used to look for them below
   `/`. The image's own user has a home and starts as before. An
   installation from the index resolves this version already.
+- **The image's base rebuilt**, `python:3.15-slim` on a new digest with
+  Python 3.15.3 instead of 3.15.2. OpenSSL moves to 3.5.10 with
+  security fixes, among them an out-of-bounds read in TLS 1.3 key share
+  processing, and glibc and zstd come with fixes as well. The packages
+  of the server inside are those of the lockfile.
 
 ## [0.12.3] - 2026-12-04
 
