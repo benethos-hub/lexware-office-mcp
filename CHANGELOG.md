@@ -29,6 +29,15 @@ housekeeping are out of scope here — design decisions live in
   and keeps a response from being truncated, none of it on a request
   this server answers. Its new option for a connection's maximum age is
   off by default and the server passes uvicorn a config of its own.
+- **platformdirs 4.14.10 in the lockfile** for the image and the pinned
+  extension, instead of 4.14.9. The configuration and cache directories
+  this server uses resolve to the same paths as before, on Windows and
+  in the image. On Linux, an account whose entry in the password
+  database names no home directory, started without an absolute
+  `HOME` and without its files named, now ends the start with the
+  server's message to set `HOME`, where it used to look for them below
+  `/`. The image's own user has a home and starts as before. An
+  installation from the index resolves this version already.
 
 ## [0.12.3] - 2026-12-04
 
