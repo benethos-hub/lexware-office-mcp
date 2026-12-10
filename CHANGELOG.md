@@ -37,6 +37,9 @@ and a security fix to what is published already is the one exception.
 
 ### Changed
 
+- **The notice at the top of the README** says that, until Lexware's
+  answer is settled, security fixes to what is published already are
+  still released, and nothing else new.
 - **httpx2 and httpcore2 2.18.1 in the lockfile** for the image and the
   pinned extension, which come with mcp. Their one change on a request
   of this server is httpcore2's, which maps a TLS stream failing in the

@@ -27,8 +27,9 @@
 >   Lexware's support answered on 4 December 2026: Lexware offers an MCP
 >   server of its own, and the REST API may not be turned into MCP by
 >   others. The author has asked Lexware to confirm this as its decision.
-> - Until that is settled, nothing new is released. If Lexware confirms,
->   the distribution of this project ends, and this section will name the
+> - Until that is settled, nothing new is released, apart from security
+>   fixes to what is published already. If Lexware confirms, the
+>   distribution of this project ends, and this section will name the
 >   date first.
 > - Every installation runs with your own API key against your own
 >   account, and no service of the author sits in between.

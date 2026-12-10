@@ -156,7 +156,7 @@ many seconds ago, never a date. The core, always, answered from memory:
 name: benethos-lexware-office-mcp
 version: 0.12.4
 transport: stdio
-python: 3.15.2
+python: 3.15.3
 mcp: 2.3.0
 uptime_seconds: 418
 ```
