@@ -13,6 +13,28 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+## [0.12.4] - 2026-12-10
+
+A security release for the container image. Its base carries OpenSSL
+3.5.10, which closes several vulnerabilities, and fixes in zstd and
+glibc, so whoever runs the image should pull this version, or `:0.12`
+or `:latest` again. An installation through `uvx` or the Claude Desktop
+extension uses the Python and OpenSSL of its own environment and gains
+nothing from that part. The tool list, every answer and every setting
+are those of 0.12.3. While Lexware's answer on its API terms is open,
+as the notice at the top of the README says, nothing new is released,
+and a security fix to what is published already is the one exception.
+
+### Security
+
+- **The image's base rebuilt**, `python:3.15-slim` on a new digest with
+  Python 3.15.3 instead of 3.15.2. OpenSSL moves to 3.5.10 with fixes
+  for several vulnerabilities, among them an out-of-bounds read in TLS
+  1.3 key share processing, and zstd and glibc come with fixes as well.
+  The image speaks TLS with this OpenSSL to the Lexware API, and to any
+  address an upload is fetched from. The packages of the server inside
+  are those of the lockfile.
+
 ### Changed
 
 - **httpx2 and httpcore2 2.18.1 in the lockfile** for the image and the
@@ -38,11 +60,6 @@ housekeeping are out of scope here — design decisions live in
   server's message to set `HOME`, where it used to look for them below
   `/`. The image's own user has a home and starts as before. An
   installation from the index resolves this version already.
-- **The image's base rebuilt**, `python:3.15-slim` on a new digest with
-  Python 3.15.3 instead of 3.15.2. OpenSSL moves to 3.5.10 with
-  security fixes, among them an out-of-bounds read in TLS 1.3 key share
-  processing, and glibc and zstd come with fixes as well. The packages
-  of the server inside are those of the lockfile.
 
 ## [0.12.3] - 2026-12-04
 
@@ -2384,7 +2401,8 @@ subscriptions — see the roadmap in [SPECS.md](SPECS.md) section 16, along with
 the questions still open against the live API. The HTTP transport is planned
 for 0.2.0 and will ship with its own authentication in front of the API key.
 
-[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.3...HEAD
+[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.4...HEAD
+[0.12.4]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.3...v0.12.4
 [0.12.3]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.2...v0.12.3
 [0.12.2]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.0...v0.12.1

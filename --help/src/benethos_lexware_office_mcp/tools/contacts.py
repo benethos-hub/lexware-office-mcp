@@ -1,0 +1,308 @@
+"""Contacts: customers and vendors, read and written."""
+
+from __future__ import annotations
+
+from typing import Annotated, Any
+
+from mcp.server.mcpserver import MCPServer
+from pydantic import Field
+
+from ..api.client import ClientProvider
+from ..policy import classify
+from ..records import formatting
+from ..records.payloads import contact_body
+from ..records.types import Address, ContactKind, Role, RoleFilter
+from ..settings import Settings
+from ._base import PageNumber, PageSize, VersionField, register_tool, require_version
+
+__all__ = ["register"]
+
+ContactId = Annotated[
+    str,
+    Field(
+        description=(
+            "The contact's Lexware id, as returned by search_contacts or "
+            "referenced by a voucher."
+        )
+    ),
+]
+
+Roles = Annotated[
+    list[Role],
+    Field(
+        description=(
+            "What this contact is to the account: a customer, a vendor, or "
+            "both. At least one is required. On an update this replaces the "
+            "roles the contact has, so pass both to keep both."
+        ),
+        min_length=1,
+    ),
+]
+
+Email = Annotated[
+    str | None,
+    Field(
+        description=(
+            "One email address. On an update it replaces the ones the "
+            "contact has rather than adding another."
+        )
+    ),
+]
+
+Phone = Annotated[
+    str | None,
+    Field(
+        description=(
+            "One phone number. As with the email address, this replaces "
+            "rather than adds."
+        )
+    ),
+]
+
+Note = Annotated[
+    str | None,
+    Field(description="Free-text note on the contact, at most 1000 characters."),
+]
+
+BillingAddress = Annotated[
+    Address | None,
+    Field(description="The billing address. A contact has at most one."),
+]
+
+ShippingAddress = Annotated[
+    Address | None,
+    Field(description="The shipping address. A contact has at most one."),
+]
+
+VatId = Annotated[
+    str | None,
+    Field(
+        description="VAT registration id, for example 'DE123456789'. Companies only."
+    ),
+]
+
+TaxNumber = Annotated[
+    str | None, Field(description="National tax number. Companies only.")
+]
+
+
+def register(server: MCPServer, settings: Settings, provider: ClientProvider) -> None:
+    """Register the contact tools. The policy file decides the rest."""
+
+    @classify("read", "contacts")
+    async def search_contacts(
+        name: Annotated[
+            str | None,
+            Field(
+                description=(
+                    "Part of the contact's name, matched case-insensitively "
+                    "against company names and person names. At least 3 "
+                    "characters, the API rejects anything shorter."
+                ),
+                min_length=3,
+                max_length=128,
+            ),
+        ] = None,
+        email: Annotated[
+            str | None,
+            Field(
+                description=(
+                    "Part of any email address on the contact, matched "
+                    "case-insensitively. At least 3 characters."
+                ),
+                min_length=3,
+                max_length=128,
+            ),
+        ] = None,
+        number: Annotated[
+            int | None,
+            Field(
+                description=(
+                    "The customer or vendor number a human uses for this "
+                    "contact, for example 10001. This is not the contact id."
+                ),
+                ge=0,
+            ),
+        ] = None,
+        role: Annotated[
+            RoleFilter,
+            Field(
+                description=(
+                    "Restrict to contacts that are customers, or that are "
+                    "vendors. 'any' does not restrict."
+                ),
+            ),
+        ] = "any",
+        page: PageNumber = 0,
+        size: PageSize = settings.page_size,
+    ) -> dict[str, Any]:
+        """Find contacts by name, email address, number or role.
+
+        One API call per page. This is how a name becomes an id: every tool
+        taking a `contact_id` expects one from here, never a guessed value.
+        Use `get_contact` afterwards for the full record with its addresses.
+
+        Rows carry the id, name, customer and vendor numbers and one way to
+        get in touch. A row marked `archived` is no longer in active use.
+
+        Filters combine with AND. Giving none lists the account in name order.
+        """
+        payload = await provider.get().contacts(
+            name=name,
+            email=email,
+            number=number,
+            customer=True if role == "customer" else None,
+            vendor=True if role == "vendor" else None,
+            page=page,
+            size=size,
+        )
+        return formatting.contacts_page(payload)
+
+    @classify("read", "contacts")
+    async def get_contact(contact_id: ContactId) -> dict[str, Any]:
+        """Read one contact in full, by id.
+
+        Returns the complete record: roles and their numbers, billing and
+        shipping addresses, all email addresses and phone numbers, the note
+        and the `version`. Costs one API call.
+
+        Use `search_contacts` when you have a name rather than an id. Read
+        this before updating a contact, because `update_contact` needs the
+        `version` it reports.
+        """
+        return formatting.contact(await provider.get().contact(contact_id))
+
+    @classify("write", "contacts", "create", permanence="app")
+    async def create_contact(
+        kind: Annotated[
+            ContactKind,
+            Field(
+                description=(
+                    "Whether this contact is a company or a private person. "
+                    "A contact is one or the other and cannot be changed from "
+                    "one into the other afterwards."
+                )
+            ),
+        ],
+        name: Annotated[
+            str,
+            Field(
+                description=(
+                    "The company name, or for a person the last name. Give "
+                    "the first name separately."
+                ),
+                min_length=1,
+            ),
+        ],
+        roles: Roles,
+        first_name: Annotated[
+            str | None, Field(description="First name. Persons only.")
+        ] = None,
+        salutation: Annotated[
+            str | None,
+            Field(description="Salutation such as 'Frau' or 'Herr'. Persons only."),
+        ] = None,
+        email: Email = None,
+        phone: Phone = None,
+        billing_address: BillingAddress = None,
+        shipping_address: ShippingAddress = None,
+        vat_registration_id: VatId = None,
+        tax_number: TaxNumber = None,
+        note: Note = None,
+    ) -> dict[str, Any]:
+        """Create a new customer or vendor in the account.
+
+        Writes real accounting data, and **the API cannot take it back**:
+        there is no call that deletes a contact, though the web app does.
+        Confirm the organization with `get_profile` first, and search the
+        name with `search_contacts`: Lexware allows a second contact with the
+        same name, and later documents then attach to either at random. One
+        API call.
+
+        Returns the id and version, not the record. Lexware assigns the
+        customer and vendor numbers, so read the contact back to see them.
+        """
+        body = contact_body(
+            kind=kind,
+            name=name,
+            first_name=first_name,
+            salutation=salutation,
+            roles=roles,
+            email=email,
+            phone=phone,
+            billing_address=billing_address,
+            shipping_address=shipping_address,
+            vat_registration_id=vat_registration_id,
+            tax_number=tax_number,
+            note=note,
+        )
+        return formatting.compact_object(await provider.get().create_contact(body))
+
+    @classify("write", "contacts", "update")
+    async def update_contact(
+        contact_id: ContactId,
+        version: VersionField,
+        name: Annotated[
+            str | None,
+            Field(
+                description="New company name, or for a person the last name.",
+                min_length=1,
+            ),
+        ] = None,
+        first_name: Annotated[
+            str | None, Field(description="New first name. Persons only.")
+        ] = None,
+        salutation: Annotated[
+            str | None, Field(description="New salutation. Persons only.")
+        ] = None,
+        roles: Annotated[
+            list[Role] | None,
+            Field(
+                description=(
+                    "Replaces the contact's roles. Leave unset to keep them. "
+                    "Passing only one role removes the other."
+                ),
+                min_length=1,
+            ),
+        ] = None,
+        email: Email = None,
+        phone: Phone = None,
+        billing_address: BillingAddress = None,
+        shipping_address: ShippingAddress = None,
+        vat_registration_id: VatId = None,
+        tax_number: TaxNumber = None,
+        note: Note = None,
+    ) -> dict[str, Any]:
+        """Change an existing contact. Only the fields you give are changed.
+
+        Writes real accounting data. Read the contact with `get_contact`
+        first: it shows what is there and carries the `version` this needs.
+        Two API calls.
+
+        Answers with the id and the new `version`, which the next update
+        needs.
+        """
+        client = provider.get()
+        current = await client.contact(contact_id)
+        require_version(current, version, noun="contact", reader="get_contact")
+
+        body = contact_body(
+            base=current,
+            name=name,
+            first_name=first_name,
+            salutation=salutation,
+            roles=roles,
+            email=email,
+            phone=phone,
+            billing_address=billing_address,
+            shipping_address=shipping_address,
+            vat_registration_id=vat_registration_id,
+            tax_number=tax_number,
+            note=note,
+        )
+        return formatting.compact_object(await client.update_contact(contact_id, body))
+
+    register_tool(server, search_contacts)
+    register_tool(server, get_contact)
+    register_tool(server, create_contact)
+    register_tool(server, update_contact)

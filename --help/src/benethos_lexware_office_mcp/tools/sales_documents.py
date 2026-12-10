@@ -1,0 +1,256 @@
+"""The seven sales document types, and the templates that repeat them.
+
+An invoice, a quotation, a credit note, an order confirmation, a delivery
+note, a dunning and a down payment invoice are one shape with different
+fields, and they live behind one path each rather than behind a type filter.
+The type is therefore part of the address, not part of the query, which is
+why every tool in this group takes it as an argument. The mapping from the
+name a caller uses to the path segment the API wants is ``RESOURCES`` in
+``records.types``, beside the type itself.
+
+The bookkeeping voucher these documents are often confused with is
+:mod:`.vouchers`, and the rendered PDF is :mod:`.files`.
+"""
+
+from __future__ import annotations
+
+from typing import Annotated, Any
+
+from mcp.server.mcpserver import MCPServer
+from pydantic import Field
+
+from ..api.client import ClientProvider
+from ..policy import classify
+from ..records import formatting
+from ..records.payloads import require_type_fields, sales_document_body
+from ..records.types import (
+    RESOURCES,
+    CreatableType,
+    RecurringSort,
+    SalesLineItem,
+    TaxType,
+)
+from ..settings import Settings
+from ._base import (
+    DocumentIdField,
+    DocumentTypeField,
+    FinalizeConfirm,
+    PageNumber,
+    PageSize,
+    register_tool,
+    require_finalize_confirmed,
+)
+
+__all__ = ["register"]
+
+
+def register(server: MCPServer, settings: Settings, provider: ClientProvider) -> None:
+    """Register the sales document tools. The policy file decides the rest."""
+
+    @classify("read", "sales_documents")
+    async def get_sales_document(
+        document_type: DocumentTypeField,
+        document_id: DocumentIdField,
+    ) -> dict[str, Any]:
+        """Read one sales document in full: an invoice, quotation or their kin.
+
+        One API call. Returns the recipient, the line items with their unit
+        prices, the totals, the tax breakdown and the `version`.
+
+        `document_type` has to match the id. A mismatch answers "not found",
+        exactly as a wrong id does.
+
+        A draft reads in full with `voucherStatus` `draft`: nothing has been
+        rendered yet, and `download_document` refuses it.
+
+        For a bookkeeping voucher use `get_voucher`.
+        """
+        payload = await provider.get().sales_document(
+            RESOURCES[document_type], document_id
+        )
+        return formatting.sales_document(payload)
+
+    @classify("read", "sales_documents")
+    async def get_recurring_templates(
+        template_id: Annotated[
+            str | None,
+            Field(
+                description=(
+                    "Read one template by id. Left unset, a page of them "
+                    "comes back instead."
+                )
+            ),
+        ] = None,
+        sort: Annotated[
+            RecurringSort | None,
+            Field(
+                description=(
+                    "Which date to order by, newest first unless ',ASC' is "
+                    "added. The API sorts on these four and nothing else."
+                )
+            ),
+        ] = None,
+        page: PageNumber = 0,
+        size: PageSize = settings.page_size,
+    ) -> dict[str, Any]:
+        """Read the templates that issue invoices on a schedule.
+
+        One API call. With `template_id` it answers with that one template,
+        without it with a page of them.
+
+        The list leaves out what a template will invoice, its lines and tax.
+        Read one by id to see them.
+
+        `recurringTemplateSettings` carries the schedule. `executionStatus`
+        says whether it still runs, and `finalize` false means each run leaves
+        a draft rather than issuing an invoice.
+
+        There is nothing to filter by, and reading is all the API allows.
+        """
+        client = provider.get()
+        if template_id is not None:
+            return formatting.recurring_template(
+                await client.recurring_template(template_id)
+            )
+        return formatting.recurring_templates_page(
+            await client.recurring_templates(page=page, size=size, sort=sort)
+        )
+
+    @classify("write", "sales_documents", "create", permanence="books")
+    async def create_sales_document(
+        document_type: Annotated[
+            CreatableType,
+            Field(
+                description=(
+                    "What to create. A down payment invoice cannot be created "
+                    "through the API at all."
+                )
+            ),
+        ],
+        contact_id: Annotated[
+            str,
+            Field(
+                description=(
+                    "Who the document is for, by id from search_contacts. A "
+                    "one-time address is not supported: create the contact."
+                )
+            ),
+        ],
+        voucher_date: Annotated[
+            str, Field(description="The date on the document, as YYYY-MM-DD.")
+        ],
+        items: Annotated[
+            list[SalesLineItem],
+            Field(description="The lines of the document.", min_length=1),
+        ],
+        tax_type: Annotated[
+            TaxType,
+            Field(
+                description=(
+                    "Whether the line prices are before or after tax. "
+                    "'vatfree' is for a document that carries none."
+                )
+            ),
+        ] = "net",
+        currency: Annotated[
+            str, Field(description="ISO currency code.", min_length=3, max_length=3)
+        ] = "EUR",
+        shipping_date: Annotated[
+            str | None,
+            Field(
+                description=(
+                    "When it was delivered or performed, as YYYY-MM-DD. "
+                    "Required for an invoice, order confirmation and delivery "
+                    "note."
+                )
+            ),
+        ] = None,
+        expiration_date: Annotated[
+            str | None,
+            Field(
+                description=(
+                    "How long a quotation stands, as YYYY-MM-DD. Required for one."
+                )
+            ),
+        ] = None,
+        preceding_sales_voucher_id: Annotated[
+            str | None,
+            Field(
+                description=(
+                    "The finalized document this one follows, for example the "
+                    "quotation an invoice comes from. Required for a dunning."
+                )
+            ),
+        ] = None,
+        title: Annotated[
+            str | None,
+            Field(description="Heading. The account's default is used if unset."),
+        ] = None,
+        introduction: Annotated[
+            str | None, Field(description="Text above the lines.")
+        ] = None,
+        remark: Annotated[
+            str | None, Field(description="Text below the lines.")
+        ] = None,
+        finalize: Annotated[
+            bool,
+            Field(
+                description=(
+                    "Issue it instead of drafting it. Only when the user "
+                    "asked for that. Needs confirm."
+                )
+            ),
+        ] = False,
+        confirm: FinalizeConfirm = False,
+    ) -> dict[str, Any]:
+        """Create an invoice, quotation, credit note or one of their relatives.
+
+        Writes to the account. One API call, never retried, so a failure that
+        might have gone through has to be checked with `search_vouchers`.
+
+        A draft can still be edited or deleted in the web app. `finalize`
+        issues it instead and the API cannot take that back. Set it **only
+        when the user asked to issue the document**, never on your own
+        initiative.
+
+        For a purchase or a receipt, which is a bookkeeping record, use
+        `create_voucher`. Answers with the new id and `version`, not the
+        document.
+        """
+        require_finalize_confirmed(
+            finalize,
+            confirm,
+            does="issues the document",
+            asked="issue the document",
+            otherwise="creates a draft that can still be changed",
+        )
+        require_type_fields(
+            document_type,
+            shipping_date=shipping_date,
+            expiration_date=expiration_date,
+            preceding_sales_voucher_id=preceding_sales_voucher_id,
+        )
+
+        body = sales_document_body(
+            contact_id=contact_id,
+            voucher_date=voucher_date,
+            items=items,
+            tax_type=tax_type,
+            currency=currency,
+            shipping_date=shipping_date,
+            expiration_date=expiration_date,
+            title=title,
+            introduction=introduction,
+            remark=remark,
+        )
+        written = await provider.get().create_sales_document(
+            RESOURCES[document_type],
+            body,
+            finalize=finalize,
+            preceding_sales_voucher_id=preceding_sales_voucher_id,
+        )
+        return formatting.compact_object(written)
+
+    register_tool(server, get_sales_document)
+    register_tool(server, create_sales_document)
+    register_tool(server, get_recurring_templates)

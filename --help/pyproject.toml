@@ -1,0 +1,143 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "benethos-lexware-office-mcp"
+version = "0.12.4"
+description = "Unofficial MCP server for the Lexware Office accounting API — runs over stdio or HTTP."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Benedikt Oswald" }]
+keywords = [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "lexware",
+    "lexware-office",
+    "lexoffice",
+    "accounting",
+    "invoicing",
+    "bookkeeping",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Office/Business :: Financial :: Accounting",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    # Every one stays inside a patch window, at the version tested last. The
+    # auto-update extension and uvx install the newest versions allowed, so a
+    # patch reaches them by itself. A minor waits until it was checked, the
+    # window raised and released. A window too wide or too narrow is changed
+    # with the next release, which carries its own.
+    #
+    # uvicorn and starlette are imported too, uvicorn by the HTTP transport and
+    # starlette for types alone. Both come with mcp, whose own bounds decide
+    # them, and a window here could contradict those.
+    #
+    # Plain `mcp`, not `mcp[cli]`. The extra only adds the `mcp` command and
+    # pulls typer, rich and pygments with it. This package defines its own
+    # entry point and never imports them, so the extra lives in `dev`.
+    # 2.2.0 fixes GHSA-84m7-p3x7-pcfv: a stateful Streamable HTTP server never
+    # reclaimed its sessions, and this server offers that transport.
+    "mcp~=2.3.0",
+    "httpx~=0.29.0",
+    # Imported directly by the server, the tools and the records, so named
+    # here and not only reached through mcp. It pins pydantic-core exactly,
+    # which tools/_base.py imports too.
+    "pydantic~=2.14.3",
+    # Resolves the per-user config and cache directories, so nothing is read
+    # from or written to the working directory of the spawning client.
+    "platformdirs~=4.14.5",
+    # Renders PDF pages to images, because a PDF itself cannot be displayed by
+    # every client. PDFium under BSD-3-Clause and Apache-2.0. PyMuPDF is the
+    # better known binding and is AGPL-3.0 or a commercial licence, which this
+    # MIT project cannot take. See src/.../rendering.py. 5.15.0 builds a
+    # PDFium with fixes for several CVEs, and the PDFs rendered here come
+    # from outside.
+    "pypdfium2~=5.15.0",
+    # The templates of the configuration interface, `setup`, and nothing in
+    # the server. Imported in configui/templates.py alone. 3.1.6 is the
+    # first without the sandbox escapes of 2024 and 2025.
+    "jinja2~=3.1.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/benethos-hub/lexware-office-mcp"
+Documentation = "https://github.com/benethos-hub/lexware-office-mcp#readme"
+Repository = "https://github.com/benethos-hub/lexware-office-mcp"
+Issues = "https://github.com/benethos-hub/lexware-office-mcp/issues"
+Changelog = "https://github.com/benethos-hub/lexware-office-mcp/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.15.19",
+    "mypy>=2.1.0",
+    # Gives back the `mcp` command, whose `mcp dev` runs a server against the
+    # MCP Inspector. A development tool, so it belongs here.
+    "mcp[cli]~=2.3.0",
+]
+
+[project.scripts]
+# One name only, identical to the distribution name, so every identifier
+# matches and `uvx benethos-lexware-office-mcp` works.
+benethos-lexware-office-mcp = "benethos_lexware_office_mcp.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/benethos_lexware_office_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+source = ["benethos_lexware_office_mcp"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes
+    "I",    # isort (import sorting)
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "W",    # pycodestyle warnings
+]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+
+# pypdfium2 ships no type information. Narrowed to that one module so the
+# rest of the tree keeps its guarantees, and confined to `rendering.py`,
+# which is the only place allowed to touch it.
+[[tool.mypy.overrides]]
+module = "pypdfium2"
+ignore_missing_imports = true
