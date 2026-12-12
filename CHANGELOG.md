@@ -13,6 +13,16 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Changed
+
+- **idna 3.22 in the lockfile** for the image and the pinned extension,
+  which comes with anyio and the HTTP clients and encodes host names.
+  A name with a right-to-left label is now held to the Bidi rule in
+  every one of its labels, so such a name with a label of digits alone
+  is refused as the standard asks. Lexware's host and every ASCII host
+  encode as before. An installation from the index resolves this
+  version already.
+
 ## [0.12.4] - 2026-12-10
 
 A security release for the container image. Its base carries OpenSSL
