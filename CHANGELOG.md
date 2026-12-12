@@ -22,6 +22,11 @@ housekeeping are out of scope here — design decisions live in
   is refused as the standard asks. Lexware's host and every ASCII host
   encode as before. An installation from the index resolves this
   version already.
+- **uv 0.13.14 builds the image**, instead of 0.13.13. Built from one
+  lockfile with either, the packages in the image are the same files.
+  `python:3.15-slim` moves to the digest its tag names now, a rebuild
+  for riscv64 alone, so the amd64 and arm64 images keep their base. An
+  installation from the index is not affected.
 
 ## [0.12.4] - 2026-12-10
 
