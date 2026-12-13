@@ -13,6 +13,15 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Changed
+
+- **sse-starlette 3.7.2 in the lockfile** for the image and the pinned
+  extension, which comes with mcp and writes the event streams of the
+  HTTP transports. It refuses an event id with a NUL character in it.
+  This server keeps no event store, so its streams carry no event ids,
+  and nothing it sends changes. An installation from the index
+  resolves this version already.
+
 ## [0.12.5] - 2026-12-12
 
 A maintenance release: the dependencies brought up to date, with no
