@@ -13,6 +13,18 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Changed
+
+- **sse-starlette 3.7.2 in the lockfile** for the image and the pinned
+  extension, which comes with mcp and writes the event streams of the
+  HTTP transports. It refuses an event id with a NUL character in it.
+  This server keeps no event store, so its streams carry no event ids,
+  and nothing it sends changes. An installation from the index
+  resolves this version already.
+- **uv 0.13.15 builds the image**, instead of 0.13.14. Built from one
+  lockfile with either, the packages in the image are the same files.
+  An installation from the index is not affected.
+
 ## [0.12.5] - 2026-12-12
 
 A maintenance release: the dependencies brought up to date, with no
@@ -29,7 +41,6 @@ dependency updates, as the notice at the top of the README says.
 - **The notice at the top of the README** says that, until Lexware's
   answer is settled, dependency updates are released as well as
   security fixes, and no new feature.
-
 - **idna 3.22 in the lockfile** for the image and the pinned extension,
   which comes with anyio and the HTTP clients and encodes host names.
   A name with a right-to-left label is now held to the Bidi rule in
