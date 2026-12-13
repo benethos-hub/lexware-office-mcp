@@ -41,7 +41,6 @@ dependency updates, as the notice at the top of the README says.
 - **The notice at the top of the README** says that, until Lexware's
   answer is settled, dependency updates are released as well as
   security fixes, and no new feature.
-
 - **idna 3.22 in the lockfile** for the image and the pinned extension,
   which comes with anyio and the HTTP clients and encodes host names.
   A name with a right-to-left label is now held to the Bidi rule in
