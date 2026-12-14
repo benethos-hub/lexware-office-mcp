@@ -15,12 +15,16 @@ housekeeping are out of scope here — design decisions live in
 
 ### Changed
 
-- **sse-starlette 3.7.2 in the lockfile** for the image and the pinned
-  extension, which comes with mcp and writes the event streams of the
-  HTTP transports. It refuses an event id with a NUL character in it.
-  This server keeps no event store, so its streams carry no event ids,
-  and nothing it sends changes. An installation from the index
-  resolves this version already.
+- **sse-starlette 3.8.0 in the lockfile** for the image and the pinned
+  extension, instead of 3.7.1. It comes with mcp and writes the event
+  streams of the HTTP transports. It closes what feeds a stream once
+  the stream ends, also when the client goes away or the server stops,
+  and it refuses an event id with a NUL character, which this server
+  never sends since it keeps no event store. Over HTTP a stop takes as
+  long as before, about a second in the image with a stream held open,
+  and a client holding one sees it end cleanly, over `streamable-http`
+  and `sse` alike. Over stdio nothing changes. An installation from
+  the index resolves this version already.
 - **uv 0.13.15 builds the image**, instead of 0.13.14. Built from one
   lockfile with either, the packages in the image are the same files.
   An installation from the index is not affected.
