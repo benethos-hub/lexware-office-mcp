@@ -21,6 +21,18 @@ Part of the [concept](../CONCEPT.md): section 6.
   is the only shape that has come up. Until 2026-10-08 only the first, so a
   browser behind a proxy ending TLS was refused.
 
+  **`sse` is deprecated since 2026-12-14.** MCP has deprecated the HTTP+SSE
+  transport since protocol version 2025-03-26, and the specification of
+  2026-07-28 classifies it as Deprecated under its feature lifecycle, to be
+  removed in a later version. The server still serves it, behind the same
+  guards, and `logbook/lifecycle.py` writes one warning at start that names
+  `--transport streamable-http`, which listens at the same `--path`.
+  Removing it would end what an installation that sets it relies on, so it
+  waits for a release of its own, with no date set yet. What goes with it:
+  the `sse` value of `LXO_MCP_TRANSPORT` and the `single_response` wrapper
+  of `transport/http.py`. sse-starlette stays, because mcp brings it for the
+  streams of streamable HTTP as well.
+
   Neither guard makes the port safe on a network. They make it survivable on a
   machine shared with other processes, which is what a container published on a
   loopback port is. **`--host` and `--port` serve whichever of the two

@@ -2,8 +2,9 @@
 
 ``benethos-lexware-office-mcp`` starts the server over **stdio**, which is what
 Claude Desktop and comparable local clients use, or with ``--transport
-streamable-http`` or ``sse`` over HTTP behind a bearer token that is required
-rather than offered (docs/concept/transport.md section 6). The same entry point
+streamable-http`` over HTTP behind a bearer token that is required rather than
+offered (docs/concept/transport.md section 6). ``sse`` still serves the older
+HTTP transport, which MCP has deprecated. The same entry point
 writes the policy file with ``--tools``, prints the settings sample, and serves
 the configuration interface with ``setup``.
 
@@ -234,7 +235,8 @@ def _parse_args(argv: list[str] | None, defaults: Settings) -> argparse.Namespac
         "--transport",
         choices=TRANSPORTS,
         default=defaults.transport,
-        help="how a client reaches this server (default: %(default)s)",
+        help="how a client reaches this server, sse is deprecated "
+        "(default: %(default)s)",
     )
     # --host and --port serve whichever of the two things this process is:
     # the HTTP transport, or the configuration interface. A process is never
@@ -511,6 +513,8 @@ def _run(
     logbook.lifecycle.settings_from(env_file_in_effect(named=named_env))
     if settings.upload_dir_legacy:
         logbook.lifecycle.older_upload_dir()
+    if settings.transport == "sse":
+        logbook.lifecycle.sse_deprecated()
     _report_what_is_enabled(server.policy, settings.offers_setup_prompt())
     # Here and after each download, and nowhere else: `--tools`, `setup` and
     # anything else that builds a server to look at it deletes nothing.

@@ -23,7 +23,7 @@ Part of the [concept](../CONCEPT.md): sections 7 and 7.2.
 | `LXO_MCP_PAGE_SIZE` | Rows per page, sent upstream as `size`. | `25` |
 | `LXO_MCP_LOG_LEVEL` | Level of this server's own lines on stderr. Both HTTP clients, this server's and the SDK's, and the SDK itself stay at `WARNING` whatever it says, because their `INFO` lines carry request URLs and error text. | `INFO` |
 | `LXO_MCP_SETUP_PROMPT` | Offer the prompt that opens the configuration interface over stdio, see [section 7.1](configuration-interface.md#71-the-configuration-interface). Set, it is on only for a yes, as every switch reads an odd value. `0` withholds it, and the instructions and the refusal of a call without a key stop naming it. | on |
-| `LXO_MCP_TRANSPORT` | `stdio`, `streamable-http` or `sse`, see [section 6](transport.md#6-transport-and-runtime). `--transport` wins. | `stdio` |
+| `LXO_MCP_TRANSPORT` | `stdio`, `streamable-http` or `sse`, the last deprecated, see [section 6](transport.md#6-transport-and-runtime). `--transport` wins. | `stdio` |
 | `LXO_MCP_BEARER_TOKEN` | The shared secret every HTTP request must carry. An HTTP transport refuses to start without one, see [section 6](transport.md#6-transport-and-runtime). Visible ASCII only, as the key. Registered as a secret, so it is redacted like the key. | — |
 | `LXO_MCP_GENERATE_BEARER_TOKEN` | Make a token at startup when none is set, and write it into the settings file. For a deployment with nobody to type one - the image sets it. | off |
 | `LXO_MCP_HTTP_HOST` | Address to bind for an HTTP transport. Anything but loopback is said on stderr. | `127.0.0.1` |

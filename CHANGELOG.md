@@ -29,6 +29,16 @@ housekeeping are out of scope here — design decisions live in
   lockfile with either, the packages in the image are the same files.
   An installation from the index is not affected.
 
+### Deprecated
+
+- **The `sse` transport.** MCP has deprecated the HTTP+SSE transport
+  since protocol version 2025-03-26, and the specification of
+  2026-07-28 lists it as Deprecated, to be removed in a later version.
+  `--transport sse` and `LXO_MCP_TRANSPORT=sse` still serve it as
+  before, and a warning at start now says that it is deprecated and
+  names `--transport streamable-http`, which clients reach at the same
+  path. No date is set for its removal here.
+
 ## [0.12.5] - 2026-12-12
 
 A maintenance release: the dependencies brought up to date, with no
