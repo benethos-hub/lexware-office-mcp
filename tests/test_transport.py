@@ -731,3 +731,44 @@ def test_an_interrupt_ends_in_a_line_and_130_not_a_traceback(
     assert captured.out == ""
     assert captured.err.splitlines()[-1].endswith("server: Stopped by an interrupt")
     assert "Traceback" not in captured.err
+
+
+# -- the deprecated SSE transport -------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("transport_name", "warned"),
+    [("sse", True), ("streamable-http", False), ("stdio", False)],
+)
+def test_starting_over_sse_warns_that_it_is_deprecated(
+    transport_name: str,
+    warned: bool,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """It still serves, and the line names what to move to."""
+    monkeypatch.setattr(cli, "run_stdio", lambda *_, **__: None)
+    monkeypatch.setattr(cli, "run_http", lambda *_, **__: None)
+    env = tmp_path / ".env"
+    env.write_text(
+        f"LXO_MCP_BEARER_TOKEN={TOKEN}\nLXO_MCP_DOWNLOAD_DIR={tmp_path / 'dl'}\n",
+        encoding="utf-8",
+    )
+    policy = tmp_path / "tools.json"
+    policy.write_text("{}", encoding="utf-8")
+
+    main(
+        [
+            "--transport",
+            transport_name,
+            "--env-file",
+            str(env),
+            "--tools-file",
+            str(policy),
+        ]
+    )
+
+    err = capsys.readouterr().err
+    assert ("The SSE transport is deprecated in MCP" in err) is warned
+    assert ("--transport streamable-http" in err) is warned

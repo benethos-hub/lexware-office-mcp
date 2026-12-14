@@ -27,6 +27,7 @@ __all__ = [
     "setup_already_open",
     "setup_not_started",
     "setup_started",
+    "sse_deprecated",
     "started",
     "token_generated",
     "tools_enabled",
@@ -76,6 +77,18 @@ def older_upload_dir() -> None:
     _log.warning(
         "LXO_MCP_UPLOAD_DIR is the older name and still read. Name the "
         "directories in LXO_MCP_UPLOAD_DIRS."
+    )
+
+
+def sse_deprecated() -> None:
+    """The process serves the SSE transport, which MCP has deprecated.
+
+    Once per start. It still works, and the line names what to move to.
+    """
+    _log.warning(
+        "The SSE transport is deprecated in MCP and may be removed in a later "
+        "release. Use --transport streamable-http, which clients reach at "
+        "the same path."
     )
 
 

@@ -1043,7 +1043,7 @@ search — except under `setup`, which exists partly to create one.
 | `LXO_MCP_PDF_PAGES` | Pages of a PDF `read_download` renders by default, at most 100 | `10` |
 | `LXO_MCP_LOG_LEVEL` | Level of this server's own lines on stderr. The libraries underneath stay at `WARNING` | `INFO` |
 | `LXO_MCP_SETUP_PROMPT` | Offer the prompt **Set up Lexware Office** over stdio. `0` withholds it, for a client that hands its prompts to the model | on |
-| `LXO_MCP_TRANSPORT` | `stdio`, `streamable-http` or `sse` | `stdio` |
+| `LXO_MCP_TRANSPORT` | `stdio`, `streamable-http` or `sse` (deprecated) | `stdio` |
 | `LXO_MCP_BEARER_TOKEN` | Shared secret every HTTP request must carry. Required for an HTTP transport. Visible ASCII only | — |
 | `LXO_MCP_HTTP_HOST` | Address to bind for an HTTP transport | `127.0.0.1` |
 | `LXO_MCP_HTTP_PORT` | Port to bind | `8770` |
@@ -1063,12 +1063,17 @@ for at least 25 whatever it says, because that endpoint refuses less.
 use: the client starts the server as its own child process, and nothing else
 can talk to it.
 
-**streamable-HTTP** and **SSE** serve the same tools on a port, for a
-container or a machine of their own:
+**streamable-HTTP** serves the same tools on a port, for a container or a
+machine of their own:
 
 ```bash
 uvx benethos-lexware-office-mcp --transport streamable-http --port 8770
 ```
+
+**SSE** (`--transport sse`) is the older HTTP transport, which MCP has
+deprecated since protocol version 2025-03-26. It still works, with the same
+guards, and a warning at start says so. Use streamable-HTTP instead, at the
+same path. A later release may remove it.
 
 Two things stand in front of that port, and neither is optional. A **bearer
 token** every request must carry as `Authorization: Bearer <token>` — without
