@@ -25,6 +25,12 @@ housekeeping are out of scope here — design decisions live in
   and a client holding one sees it end cleanly, over `streamable-http`
   and `sse` alike. Over stdio nothing changes. An installation from
   the index resolves this version already.
+- **uvicorn 0.57.0 in the lockfile** for the image and the pinned
+  extension, instead of 0.56.0. It comes with mcp and serves both HTTP
+  transports. Its one change is an optional pause before a shutdown,
+  which this server leaves off, so a stop over HTTP takes as long as
+  before. Over stdio nothing changes. An installation from the index
+  resolves this version already.
 - **uv 0.13.15 builds the image**, instead of 0.13.14. Built from one
   lockfile with either, the packages in the image are the same files.
   An installation from the index is not affected.
