@@ -139,7 +139,11 @@ and is answered by `_handle_call_tool`, which converts a return value into a
 result and an exception into an `is_error` result. `tests/test_stdio.py`
 exercises the success path of that conversion, a status call answered as
 text, and nothing in the suite exercises the error path, so a change to it
-is green all the way through.
+is green all the way through. `tests/test_http_revision.py` reaches the
+whole HTTP app on a loopback port with a client of protocol version
+2026-07-28, which has no handshake: a listing, a call, the cache hints, the
+order of the list, a listen stream, and the refusals of the bearer guard
+and the host check.
 
 **When the SDK version moves, drive the server the way a client does.** Spawn
 `python -m benethos_lexware_office_mcp` with a scratch policy file and a

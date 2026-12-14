@@ -195,7 +195,8 @@ Three decisions in that watcher are worth stating:
   carries it is counted as told. The same holds for a streamable HTTP
   client with no GET stream open, which has no channel at all. Found in the
   review of 2026-10-16. `tests/test_list_changed.py` opens a listen stream
-  through the SDK's runner and waits for the notification on it.
+  through the SDK's runner and waits for the notification on it, and
+  `tests/test_http_revision.py` does the same over streamable HTTP.
 
 **Claude Desktop acts on it, verified 2026-08-22.** With the capability
 announced, a permission changed in the configuration interface reached the
