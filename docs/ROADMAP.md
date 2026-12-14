@@ -10,7 +10,7 @@ Built, tested offline and exercised against a live test account:
   list, so that this does not become a second one to keep in step
 - twenty-six tools, twenty-five of them in seven groups, over **stdio**
   and, since 0.2.0, over **streamable-HTTP** or **SSE** behind a required
-  bearer token. Reading:
+  bearer token, SSE deprecated since 2026-12-14. Reading:
   `get_profile`, `search_contacts`, `get_contact`, `search_articles`,
   `get_article`, `search_vouchers`, `get_voucher`, `get_payments`,
   `get_sales_document`, `get_recurring_templates`, `get_master_data`,
