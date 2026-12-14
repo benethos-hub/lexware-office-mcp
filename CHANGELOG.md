@@ -13,6 +13,17 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+## [0.12.6] - 2026-12-14
+
+A maintenance release: the dependencies brought up to date, and the
+`sse` transport marked deprecated, with no change to what the server
+does. The tool list, every answer and every setting are those of
+0.12.5, and `sse` serves as before, with a warning at start. No known
+vulnerability is fixed here, and the image keeps the base of 0.12.5
+with OpenSSL 3.5.10. While Lexware's answer on its API terms is open,
+nothing new is released but security fixes and dependency updates, as
+the notice at the top of the README says.
+
 ### Changed
 
 - **sse-starlette 3.8.0 in the lockfile** for the image and the pinned
@@ -2465,7 +2476,8 @@ subscriptions — see the roadmap in [SPECS.md](SPECS.md) section 16, along with
 the questions still open against the live API. The HTTP transport is planned
 for 0.2.0 and will ship with its own authentication in front of the API key.
 
-[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.5...HEAD
+[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.6...HEAD
+[0.12.6]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.5...v0.12.6
 [0.12.5]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.4...v0.12.5
 [0.12.4]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.3...v0.12.4
 [0.12.3]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.2...v0.12.3
