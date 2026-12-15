@@ -21,6 +21,16 @@ housekeeping are out of scope here — design decisions live in
   resolve to the same paths as before, on Windows and on Linux, the
   image included. Its changes concern functions the server does not
   call.
+- **sse-starlette 4.0.1 in the lockfile** for the image and the pinned
+  extension, instead of 3.8.0. It comes with mcp and writes the event
+  streams of the HTTP transports. Its new major version changes how a
+  handler for a closed connection runs, which neither mcp nor this
+  server passes, and a stream cancelled on a disconnect sends nothing
+  more. Over HTTP a stop takes as long as before, about a second in
+  the image with a stream held open, and a client holding one sees it
+  end cleanly, over `streamable-http` and `sse` alike. Over stdio
+  nothing changes. An installation from the index resolves this
+  version already.
 
 ## [0.12.6] - 2026-12-14
 
