@@ -1,0 +1,124 @@
+# API response shapes
+
+Taken 2026-12-15 20:08 UTC by live/api_shape.py against a live account.
+
+Field names and JSON types. Values appear only for the closed vocabularies the script names,
+never for anything a person entered. See the module docstring for the rule.
+
+9 endpoints read, 11 not available
+  not available: GET /v1/contacts/{id} (company) - no company contact
+  not available: GET /v1/contacts/{id} (person) - no person contact
+  not available: GET /v1/articles/{id} - no article in the account
+  not available: GET /v1/vouchers/{id} - no booked bookkeeping voucher
+  not available: GET /v1/payments/{id} - no booked bookkeeping voucher
+  not available: GET /v1/invoices/{id} - no invoice in the account
+  not available: GET /v1/quotations/{id} - no quotation in the account
+  not available: GET /v1/credit-notes/{id} - no creditnote in the account
+  not available: GET /v1/order-confirmations/{id} - no orderconfirmation in the account
+  not available: GET /v1/delivery-notes/{id} - no deliverynote in the account
+  not available: GET /v1/down-payment-invoices/{id} - no downpaymentinvoice in the account
+
+## GET /v1/articles
+content[]: array
+first: bool
+last: bool
+number: int
+numberOfElements: int
+size: int
+sort[]: array
+sort[].ascending: bool
+sort[].direction: str
+sort[].ignoreCase: bool
+sort[].nullHandling: str
+sort[].property: str
+totalElements: int
+totalPages: int
+
+## GET /v1/contacts
+content[]: array
+first: bool
+last: bool
+number: int
+numberOfElements: int
+size: int
+sort[]: array
+sort[].ascending: bool
+sort[].direction: str
+sort[].ignoreCase: bool
+sort[].nullHandling: str
+sort[].property: str
+totalElements: int
+totalPages: int
+
+## GET /v1/countries
+[]: array
+[].countryCode: str
+[].countryNameDE: str
+[].countryNameEN: str
+[].taxClassification: str=thirdPartyCountry
+
+## GET /v1/payment-conditions
+[]: array
+[].id: str
+[].organizationDefault: bool
+[].paymentTermDuration: int
+[].paymentTermLabelTemplate: str
+
+## GET /v1/posting-categories
+[]: array
+[].contactRequired: bool
+[].groupName: str
+[].id: str
+[].name: str
+[].splitAllowed: bool
+[].type: str=outgo
+
+## GET /v1/print-layouts
+[]: array
+[].default: bool
+[].id: str
+[].name: str
+
+## GET /v1/profile
+businessFeatures[]: array|str
+companyName: str
+connectionId: str
+created.date: str
+created.userEmail: str
+created.userId: str
+created.userName: str
+organizationId: str
+smallBusiness: bool
+taxType: str=net
+
+## GET /v1/recurring-templates
+content[]: array
+first: bool
+last: bool
+number: int
+numberOfElements: int
+size: int
+sort[]: array
+sort[].ascending: bool
+sort[].direction: str
+sort[].ignoreCase: bool
+sort[].nullHandling: str
+sort[].property: str
+totalElements: int
+totalPages: int
+
+## GET /v1/voucherlist
+content[]: array
+first: bool
+last: bool
+number: int
+numberOfElements: int
+size: int
+sort[]: array
+sort[].ascending: bool
+sort[].direction: str
+sort[].ignoreCase: bool
+sort[].nullHandling: str
+sort[].property: str
+totalElements: int
+totalPages: int
