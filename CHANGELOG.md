@@ -13,6 +13,15 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Changed
+
+- **platformdirs 4.15.1**, which resolves the per-user configuration
+  and cache directories, for every installation: its window moves to
+  `~=4.15.1`, instead of `~=4.14.5`. The directories this server uses
+  resolve to the same paths as before, on Windows and on Linux, the
+  image included. Its changes concern functions the server does not
+  call.
+
 ## [0.12.6] - 2026-12-14
 
 A maintenance release: the dependencies brought up to date, and the
