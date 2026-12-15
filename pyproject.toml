@@ -60,7 +60,7 @@ dependencies = [
     "pydantic~=2.14.3",
     # Resolves the per-user config and cache directories, so nothing is read
     # from or written to the working directory of the spawning client.
-    "platformdirs~=4.14.5",
+    "platformdirs~=4.15.1",
     # Renders PDF pages to images, because a PDF itself cannot be displayed by
     # every client. PDFium under BSD-3-Clause and Apache-2.0. PyMuPDF is the
     # better known binding and is AGPL-3.0 or a commercial licence, which this
