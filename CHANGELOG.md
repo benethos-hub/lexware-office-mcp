@@ -25,6 +25,10 @@ housekeeping are out of scope here — design decisions live in
 - **uv 0.13.16 builds the image**, instead of 0.13.15. Built from one
   lockfile with either, the packages in the image are the same files.
   An installation from the index is not affected.
+- **mypy 2.5.0, typer 0.29.4 and markdown-it-py 4.4.0** in the
+  development environment only. The image installs without the
+  development extra, and an installation from the index resolves as
+  before.
 - **platformdirs 4.15.1**, which resolves the per-user configuration
   and cache directories, for every installation: its window moves to
   `~=4.15.1`, instead of `~=4.14.5`. The directories this server uses
