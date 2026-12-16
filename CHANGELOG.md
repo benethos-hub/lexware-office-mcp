@@ -15,6 +15,14 @@ housekeeping are out of scope here — design decisions live in
 
 ### Changed
 
+- **uvicorn 0.58.0 in the lockfile** for the image and the pinned
+  extension, instead of 0.57.0. It comes with mcp and serves the HTTP
+  transports. Its one change is that `--http auto` and `--loop auto`
+  prefer `zttp` and `zuvloop` when they are installed, and neither is
+  in this environment, so a request is served as before.
+- **uv 0.13.16 builds the image**, instead of 0.13.15. Its release
+  names no change to a frozen sync, so the image carries the same
+  packages either way.
 - **platformdirs 4.15.1**, which resolves the per-user configuration
   and cache directories, for every installation: its window moves to
   `~=4.15.1`, instead of `~=4.14.5`. The directories this server uses
