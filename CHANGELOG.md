@@ -36,7 +36,7 @@ housekeeping are out of scope here — design decisions live in
   installed here, so a request is served as before. Over stdio nothing
   changes. An installation from the index resolves this version
   already.
-- **uv 0.13.16 builds the image**, instead of 0.13.15. Built from one
+- **uv 0.13.17 builds the image**, instead of 0.13.15. Built from one
   lockfile with either, the packages in the image are the same files.
   An installation from the index is not affected.
 - **mypy 2.5.0, typer 0.29.4 and markdown-it-py 4.4.0** in the
