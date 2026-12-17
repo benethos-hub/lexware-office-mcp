@@ -13,6 +13,18 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+## [0.12.7] - 2026-12-17
+
+A maintenance release: the dependencies brought up to date, with no
+change to what the server does. The tool list, every answer and every
+setting are those of 0.12.6. python-multipart, which comes with mcp,
+closes three advisories published on 2026-12-17, and this server
+reaches none of them, so this is not a security release for it. The
+image keeps the base of 0.12.6 with OpenSSL 3.5.10. While Lexware's
+answer on its API terms is open, nothing new is released but security
+fixes and dependency updates, as the notice at the top of the README
+says.
+
 ### Changed
 
 - **python-multipart 0.0.36 in the lockfile** for the image and the
@@ -2523,7 +2535,8 @@ subscriptions — see the roadmap in [SPECS.md](SPECS.md) section 16, along with
 the questions still open against the live API. The HTTP transport is planned
 for 0.2.0 and will ship with its own authentication in front of the API key.
 
-[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.6...HEAD
+[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.7...HEAD
+[0.12.7]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.6...v0.12.7
 [0.12.6]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.5...v0.12.6
 [0.12.5]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.4...v0.12.5
 [0.12.4]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.3...v0.12.4
