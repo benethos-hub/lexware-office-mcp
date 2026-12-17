@@ -15,6 +15,20 @@ housekeeping are out of scope here — design decisions live in
 
 ### Changed
 
+- **python-multipart 0.0.36 in the lockfile** for the image and the
+  pinned extension, instead of 0.0.34. It comes with mcp and parses
+  HTML forms. It closes three advisories published on 2026-12-17:
+  GHSA-qj86-fwff-p8c8, a denial of service on crafted multipart
+  bodies, GHSA-v2qr-c7qm-5hwr, a path out of the upload directory on
+  Windows, and GHSA-2mhv-3mch-9wvq, smuggled parameters in a
+  `Content-Disposition` header. This server reaches none of them: mcp
+  parses forms only in its OAuth routes, which this server does not
+  mount, and it reads no form itself. An installation from the index
+  resolves this version already.
+- **opentelemetry-api 1.46.2 in the lockfile** for the image and the
+  pinned extension, instead of 1.46.1. It comes with mcp, and bounds
+  how far it scans a baggage header. An installation from the index
+  resolves this version already.
 - **uvicorn 0.58.0 in the lockfile** for the image and the pinned
   extension, instead of 0.57.0. It comes with mcp and serves the HTTP
   transports. Its one change is that `--http auto` and `--loop auto`
@@ -22,7 +36,7 @@ housekeeping are out of scope here — design decisions live in
   installed here, so a request is served as before. Over stdio nothing
   changes. An installation from the index resolves this version
   already.
-- **uv 0.13.16 builds the image**, instead of 0.13.15. Built from one
+- **uv 0.13.17 builds the image**, instead of 0.13.15. Built from one
   lockfile with either, the packages in the image are the same files.
   An installation from the index is not affected.
 - **mypy 2.5.0, typer 0.29.4 and markdown-it-py 4.4.0** in the
