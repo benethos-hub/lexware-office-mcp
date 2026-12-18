@@ -15,6 +15,13 @@ housekeeping are out of scope here — design decisions live in
 
 ### Changed
 
+- **platformdirs 4.16.0**, which resolves the per-user configuration
+  and cache directories, for every installation: its window moves to
+  `~=4.16.0`, instead of `~=4.15.1`. It refuses a null byte in an
+  application name and fixes a Windows fallback for the public share,
+  neither of which this server uses. The directories this server uses
+  resolve to the same paths as before, on Windows and on Linux, the
+  image included.
 - **ruff 0.17.8** in the development environment only. The image
   installs without the development extra, and an installation from the
   index resolves as before.
