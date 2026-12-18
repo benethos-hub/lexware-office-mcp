@@ -13,6 +13,24 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Changed
+
+- **platformdirs 4.16.0**, which resolves the per-user configuration
+  and cache directories, for every installation: its window moves to
+  `~=4.16.0`, instead of `~=4.15.1`. It refuses a null byte in an
+  application name and fixes a Windows fallback for the public share,
+  neither of which this server uses. The directories this server uses
+  resolve to the same paths as before, on Windows and on Linux, the
+  image included.
+- **uv 0.14.0 builds the image**, instead of 0.13.17. Built from one
+  lockfile with either, the packages in the image are the same files.
+  Only uv's own records differ: a package is marked as requested only
+  when this server names it directly. An installation from the index
+  is not affected.
+- **ruff 0.17.8** in the development environment only. The image
+  installs without the development extra, and an installation from the
+  index resolves as before.
+
 ## [0.12.7] - 2026-12-17
 
 A maintenance release: the dependencies brought up to date, with no
