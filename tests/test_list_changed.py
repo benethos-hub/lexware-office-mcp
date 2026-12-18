@@ -16,6 +16,7 @@ from __future__ import annotations
 import asyncio
 import gc
 import threading
+import time
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -30,6 +31,7 @@ from mcp.shared.memory import create_client_server_memory_streams
 from mcp.types import CallToolRequestParams
 
 from benethos_lexware_office_mcp import server as server_module
+from benethos_lexware_office_mcp.files import resources
 from benethos_lexware_office_mcp.policy import ToolPolicy, known_tools, preset
 from benethos_lexware_office_mcp.server import build_server
 from benethos_lexware_office_mcp.settings import Settings
@@ -339,6 +341,35 @@ async def test_a_download_told_at_once_is_not_told_again(tmp_path: Path) -> None
     try:
         await server.call_tool("download_file", {"file_id": FILE_ID})
         await turns()
+
+        assert session.downloads == 1
+    finally:
+        await server.stop_watching()
+
+
+async def test_a_download_is_told_once_while_the_watcher_scans(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The call and the watcher both look at the directory, one of them tells.
+
+    A scan runs off the event loop, so a watcher turn could see the new file
+    while the call was still scanning, compare it with the list from before,
+    and tell as well. A slow scan holds that window open.
+    """
+    scan = resources.names
+
+    def slow(*args: Any, **kwargs: Any) -> tuple[str, ...]:
+        time.sleep(0.1)
+        return scan(*args, **kwargs)
+
+    monkeypatch.setattr(resources, "names", slow)
+    server, _ = server_with(recorder(), download_path=tmp_path)
+    session = Session()
+    await server._handle_list_tools(Ctx(session), None)
+    try:
+        await asyncio.sleep(0.3)
+        await server.call_tool("download_file", {"file_id": FILE_ID})
+        await asyncio.sleep(0.5)
 
         assert session.downloads == 1
     finally:

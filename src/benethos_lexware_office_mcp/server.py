@@ -277,6 +277,13 @@ class PolicyServer(MCPServer):
         self._watcher: asyncio.Task[None] | None = None
         self._seen: dict[str, bool] | None = None
         self._seen_downloads: tuple[str, ...] = ()
+        # The download list as last told, which the watcher's first look does
+        # not set: it only notes what is there. None until the first telling.
+        self._told_downloads: tuple[str, ...] | None = None
+        # Held from a scan of the download directory until the list it found
+        # is remembered and told. A call and the watcher both scan, off the
+        # event loop, and without it each could tell the same download.
+        self._downloads_lock = asyncio.Lock()
         # Bound once, here, rather than per transport: `run_stdio_async` and
         # its two HTTP siblings all call this same method with no arguments,
         # and its default leaves every listChanged flag false. Announcing the
@@ -379,7 +386,7 @@ class PolicyServer(MCPServer):
             # is a courtesy on top, and its failure must not replace the
             # answer with an error that carries the directory's path.
             try:
-                await self._downloads_changed()
+                await self._downloads_changed(written=True)
             except Exception as exc:
                 logbook.files.not_announced(exc)
         return result
@@ -560,7 +567,8 @@ class PolicyServer(MCPServer):
         would answer with, which is one scan of the directory and no stat
         beyond what the list itself takes.
         """
-        self._seen_downloads = await self._download_names(self._seen)
+        async with self._downloads_lock:
+            self._seen_downloads = await self._download_names(self._seen)
         while True:
             await asyncio.sleep(POLICY_POLL_SECONDS)
             # A failed turn costs that turn. Unguarded it ended the task,
@@ -579,32 +587,40 @@ class PolicyServer(MCPServer):
         if current != self._seen:
             self._seen = current
             await self._announce()
-        names = await self._download_names(current)
-        if names != self._seen_downloads:
-            await self._downloads_changed(names)
+        await self._downloads_changed(current)
 
     async def _announce(self) -> None:
         """The tool list is not what it was: tell every live connection."""
         told = await self._tell("notifications/tools/list_changed", ToolsListChanged())
         logbook.policy.list_changed(told)
 
-    async def _downloads_changed(self, names: tuple[str, ...] | None = None) -> None:
-        """The download list is not what it was: tell every live connection.
+    async def _downloads_changed(
+        self, allowed: Mapping[str, bool] | None = None, *, written: bool = False
+    ) -> None:
+        """Tell every live connection, if the download list is not what it was.
 
         From the call that wrote a download, at once, and from the watcher
         when the directory moved under another hand: Claude Desktop sends
         its calls to a second server process, seen 2026-10-16, and the one
         answering the listing learns of a download only from the disk. The
-        watcher's last sight is refreshed here, so a download told at once
-        is not told again two seconds later. ``names`` is the list the
-        watcher has just scanned, so the directory is not scanned twice.
+        list seen last is refreshed here, so a download told at once is not
+        told again two seconds later. The scan, the comparison and the
+        telling happen under one lock, so whichever of the two looks second
+        finds the list already remembered and keeps quiet. A call that
+        wrote a download, ``written``, compares with the list as last told
+        rather than as last seen: the watcher's first look may already have
+        noted the new file without telling anyone. ``allowed`` is the policy
+        the watcher has just read, as for :meth:`_download_names`.
         """
-        self._seen_downloads = (
-            names if names is not None else await self._download_names()
-        )
-        told = await self._tell(
-            "notifications/resources/list_changed", ResourcesListChanged()
-        )
+        async with self._downloads_lock:
+            names = await self._download_names(allowed)
+            last = self._told_downloads if written else self._seen_downloads
+            if names == last:
+                return
+            self._seen_downloads = self._told_downloads = names
+            told = await self._tell(
+                "notifications/resources/list_changed", ResourcesListChanged()
+            )
         logbook.files.list_changed(told)
 
     async def _tell(self, method: str, event: ServerEvent) -> int:
