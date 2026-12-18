@@ -13,6 +13,12 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Changed
+
+- **ruff 0.17.8** in the development environment only. The image
+  installs without the development extra, and an installation from the
+  index resolves as before.
+
 ## [0.12.7] - 2026-12-17
 
 A maintenance release: the dependencies brought up to date, with no
