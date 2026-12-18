@@ -31,6 +31,16 @@ housekeeping are out of scope here — design decisions live in
   installs without the development extra, and an installation from the
   index resolves as before.
 
+### Fixed
+
+- **A new download is announced once.** A tool call that saved a
+  download sends `notifications/resources/list_changed`, and the
+  watcher of the download directory does when the directory changes
+  under another hand. When a watcher turn fell into the moment the call
+  was still looking at the directory, both announced the same download,
+  so a client was told twice and could list the resources twice. Now
+  whichever looks second finds the download already announced.
+
 ## [0.12.7] - 2026-12-17
 
 A maintenance release: the dependencies brought up to date, with no

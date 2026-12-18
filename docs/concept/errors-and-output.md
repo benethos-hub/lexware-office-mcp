@@ -349,7 +349,10 @@ says how to look.
   starts the server twice and sends its calls to the second process, measured
   2026-10-16, so the first learned of a download only from the disk, and a
   file put there by hand is a change of the list too. A download told at once
-  is not told again, since the watcher's last sight is refreshed with it. A
+  is not told again, since the watcher's last sight is refreshed with it.
+  Both scan off the event loop, so the scan, the comparison and the telling
+  happen under one lock: until 2026-12-18 a watcher turn could see the new
+  file while the call was still scanning and tell it a second time. A
   list the server itself changed is the server's to announce, and the
   protocol has the notification for it: a client that listed once would
   otherwise keep the list from the start of its session. **Claude Desktop
