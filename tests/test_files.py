@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import threading
 from pathlib import Path
 
 import pytest
@@ -373,6 +374,27 @@ async def test_a_name_the_file_system_refuses_is_no_download(
         await server.call_tool("read_download", {"uri": uri})
     assert str(tmp_path) not in caplog.text
     assert tmp_path.name not in caplog.text
+
+
+async def test_a_resource_is_read_off_the_event_loop(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A slow directory held up every other client while a file was read."""
+    (tmp_path / "invoice.pdf").write_bytes(PDF)
+    server, provider = server_with(recorder(), download_path=tmp_path)
+    read = resources.read
+    threads: list[int] = []
+
+    def recording(*args: object) -> object:
+        threads.append(threading.get_ident())
+        return read(*args)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(resources, "read", recording)
+
+    contents = list(await server.read_resource("lexware://download/invoice.pdf"))
+
+    assert contents[0].content == PDF
+    assert threads and threads[0] != threading.get_ident()
 
 
 async def test_downloads_are_not_resources_while_no_download_tool_is_on(

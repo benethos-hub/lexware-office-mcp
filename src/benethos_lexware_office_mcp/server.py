@@ -493,7 +493,9 @@ class PolicyServer(MCPServer):
         if not self._resources_enabled():
             raise ResourceNotFoundError(f"Unknown resource: {uri}")
         if resources.name_of(str(uri)) is not None:
-            found = resources.read(self._downloads, str(uri))
+            # Up to a whole file, off the loop like every other look at
+            # the directory, so a slow one holds up no other client.
+            found = await asyncio.to_thread(resources.read, self._downloads, str(uri))
             if found is None:
                 raise ResourceNotFoundError(
                     f"Unknown resource: {uri}. " + resources.gone(self._kept_downloads)
