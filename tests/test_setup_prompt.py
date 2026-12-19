@@ -198,13 +198,16 @@ def _run(
     tmp_path: Path,
     *argv: str,
     setup_prompt: bool = True,
+    **settings: Any,
 ) -> list[dict[str, Any]]:
     offered: list[dict[str, Any]] = []
     monkeypatch.setattr(
         cli,
         "load_settings",
         lambda **_: Settings(
-            tool_policy_path=tmp_path / "tools.json", setup_prompt=setup_prompt
+            tool_policy_path=tmp_path / "tools.json",
+            setup_prompt=setup_prompt,
+            **settings,
         ),
     )
     monkeypatch.setattr(
@@ -225,6 +228,15 @@ def test_the_command_line_offers_it_over_stdio(
     assert offered["port"] == cli.configui.DEFAULT_PORT
     assert offered["env_file"] is None
     assert offered["tools_file"] is None
+
+
+def test_the_prompt_checks_the_port_the_setting_names(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The prompt and the setup it starts read the same setting."""
+    [offered] = _run(monkeypatch, tmp_path, setup_port=8899)
+
+    assert offered["port"] == 8899
 
 
 def test_a_named_policy_file_is_handed_on(

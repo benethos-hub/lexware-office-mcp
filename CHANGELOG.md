@@ -13,6 +13,12 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Added
+
+- **`LXO_MCP_SETUP_PORT`** sets the port of the configuration interface,
+  for `setup` and for the prompt that opens it over stdio. It defaults to
+  `8771` as before. `--port` still wins for a `setup` started by hand.
+
 ### Changed
 
 - **mcp 2.4.0**, the MCP SDK, for every installation: its window moves

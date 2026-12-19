@@ -29,7 +29,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ..settings import DEFAULT_HTTP_HOST, DEFAULT_HTTP_PORT, Settings
+from ..settings import DEFAULT_HTTP_HOST, DEFAULT_SETUP_PORT, Settings
 from .state import Installation
 
 __all__ = [
@@ -39,11 +39,10 @@ __all__ = [
     "start",
 ]
 
-# Loopback, as the transport binds by default. The port is one above the
-# transport's, as the Compose files publish the two, so a server already
-# listening on its port does not end `setup` with "in use".
+# Loopback, as the transport binds by default. The port is the one
+# LXO_MCP_SETUP_PORT leaves unset.
 DEFAULT_HOST = DEFAULT_HTTP_HOST
-DEFAULT_PORT = DEFAULT_HTTP_PORT + 1
+DEFAULT_PORT = DEFAULT_SETUP_PORT
 
 
 def start(

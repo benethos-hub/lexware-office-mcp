@@ -8,9 +8,10 @@ Part of the [concept](../CONCEPT.md): section 7.1.
 `127.0.0.1:8771` and opens a browser. **The port is one above the HTTP
 transport's**, since 2026-10-08: both used `8770`, so `setup` beside a server
 on its default port ended with "in use", and no document said why. The
-Compose files already published the two that way. It writes the same `.env`
-and `tools.json` the command line does, so the two are interchangeable and
-neither owns the files.
+Compose files already published the two that way. `LXO_MCP_SETUP_PORT`
+names another, since 2026-12-19, for a machine where that one is taken. It
+writes the same `.env` and `tools.json` the command line does, so the two are
+interchangeable and neither owns the files.
 
 **It is never part of the MCP server.** That process speaks JSON-RPC over
 stdio and stdout belongs to the protocol. This is a separate command, started

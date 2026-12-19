@@ -111,6 +111,10 @@ DEFAULT_LOG_LEVEL = "INFO"
 # saying they mean to.
 DEFAULT_HTTP_HOST = "127.0.0.1"
 DEFAULT_HTTP_PORT = 8770
+# The configuration interface, one above the transport, as the Compose files
+# publish the two, so a server already listening on its port does not end
+# `setup` with "in use".
+DEFAULT_SETUP_PORT = DEFAULT_HTTP_PORT + 1
 # The names under which a bind reaches this machine only. Checked wherever a
 # bind address or a Host header decides whether somebody else could be on
 # the other end.
@@ -175,6 +179,7 @@ class Settings:
     transport: str = DEFAULT_TRANSPORT
     http_host: str = DEFAULT_HTTP_HOST
     http_port: int = DEFAULT_HTTP_PORT
+    setup_port: int = DEFAULT_SETUP_PORT
     http_path: str = DEFAULT_HTTP_PATH
     bearer_token: str | None = None
     allowed_hosts: tuple[str, ...] = ()
@@ -377,6 +382,12 @@ def load_settings(
         http_host=get("HTTP_HOST") or DEFAULT_HTTP_HOST,
         http_port=as_int(
             get("HTTP_PORT"), DEFAULT_HTTP_PORT, name="LXO_MCP_HTTP_PORT", maximum=65535
+        ),
+        setup_port=as_int(
+            get("SETUP_PORT"),
+            DEFAULT_SETUP_PORT,
+            name="LXO_MCP_SETUP_PORT",
+            maximum=65535,
         ),
         http_path=get("HTTP_PATH") or DEFAULT_HTTP_PATH,
         bearer_token=bearer_token,
