@@ -8,8 +8,9 @@ decision and a budget decision at the same time, and the second one is
 invisible everywhere else.
 
 Measured the way the tool list is actually serialized — compact JSON, aliases
-applied, empty fields dropped — so it is the same figure the CLAUDE.md
-one-liner reports, not an approximation of it.
+applied, empty fields dropped — so it is the same figure
+scripts/sync_tool_sizes.py writes into docs/TOOL-SIZES.md, not an
+approximation of it.
 """
 
 from __future__ import annotations

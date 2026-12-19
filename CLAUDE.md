@@ -130,13 +130,17 @@ src/benethos_lexware_office_mcp/
                   # missing_receipts, unchecked_receipts, contact_overview,
                   # contact_duplicates, find_document
 docs/             # CONCEPT.md, the overview with every section, beside it
-                  # ARCHITECTURE.md, LOGGING.md, ROADMAP.md and
-                  # RELEASING.md, and concept/, one file per topic
+                  # ARCHITECTURE.md, LOGGING.md, ROADMAP.md, RELEASING.md
+                  # and TOOL-SIZES.md, the table a script writes, and
+                  # concept/, one file per topic
+scripts/
+  sync_tool_sizes.py # writes docs/TOOL-SIZES.md from the tool list
 tests/            # offline, httpx MockTransport - the whole of the gate
   helpers.py      # the client, provider, server and scripted transport every suite builds,
                   # and the served configuration interface with a browser for it
   stdio_check.py  # the server over stdio without a key, as a client speaks
                   # to it, run by hand and by freshness.yml, not a test
+  test_tool_sizes.py # docs/TOOL-SIZES.md is what the script would write
 live/             # talks to a real account, run by hand, outside testpaths
   smoke.py        # read-only live check
   api_shape.py    # records response shapes, so drift becomes a diff
@@ -223,7 +227,9 @@ order fails the suite.
    docs/concept/tools.md section 8. A new tool or a changed docstring
    changes the Claude Desktop manifest too: `uv run python
    .github/publish/mcpb/build.py --sync-manifest` writes it, and
-   `tests/test_mcpb.py` fails until it has.
+   `tests/test_mcpb.py` fails until it has. So does the table of what
+   every tool costs: `uv run python scripts/sync_tool_sizes.py` writes
+   docs/TOOL-SIZES.md, and `tests/test_tool_sizes.py` fails until it has.
 4. Give every parameter an `Annotated[type, Field(description=...)]`, use
    `Literal` for enums and `ge`/`le` for numeric bounds. A named `Literal`
    or an argument model goes in `records/types.py`, not in the tool module.
@@ -282,25 +288,21 @@ usually to move a paragraph into docs/ rather than to compress the wording.
 
 Nothing enforces this automatically, deliberately: a character count is a poor
 judge of whether a sentence earns its place, and a test would turn the
-judgement into a number to be gamed. Look at the lengths when you touch a
-docstring:
+judgement into a number to be gamed. The table in docs/TOOL-SIZES.md shows
+every length, and its test checks that the table is current, never a length.
+Look at the lengths when you touch a docstring:
 
 ```
-uv run python -c "import asyncio;from benethos_lexware_office_mcp.server import mcp;print(sorted(((len(t.description or ''),t.name) for t in asyncio.run(mcp.list_tools())),reverse=True))"
+uv run python scripts/sync_tool_sizes.py
 ```
 
-It lists what the policy file enables, so run it with a file that has
-everything on or a tool you just touched will be missing from the answer.
+It measures every tool, whatever the policy file switches on, and writes
+each one's description, the prose in its schema and its whole definition
+into the table, with a total for the list. That total is what a description
+is spent against - schemas included, and they are the larger half.
 
-The whole cost of the tool list, which is what a description is spent
-against - schemas included, and they are the larger half:
-
-```
-uv run python -c "import asyncio,json;from benethos_lexware_office_mcp.server import mcp;print(sum(len(json.dumps(t.model_dump(exclude_none=True,by_alias=True),separators=(',',':'),default=str)) for t in asyncio.run(mcp.list_tools())))"
-```
-
-Section 8, in docs/concept/tools.md, records the same rule, and carries the
-last measurement of what the whole list costs.
+Section 8, in docs/concept/tools.md, records the same rule, and what was
+measured once, with its date.
 
 ## Verifying
 
