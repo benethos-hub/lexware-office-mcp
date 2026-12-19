@@ -13,13 +13,22 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-19
+
+A minor release, for a new setting and because an installation can trip
+over it: `LXO_MCP_SETUP_PORT` sets the port of the configuration
+interface, and a download directory that holds the policy file named
+with `--tools-file` now ends the start, as one named in the settings
+already did. Every tool has a title. mcp 2.4.0 answers a record as
+compact JSON and takes a text argument as text, and the download fences
+close the gaps a review found.
+
 ### Added
 
 - **Every tool has a title**, the name a client shows a person in its tool
   list, such as "Create a contact" for `create_contact`. Only
   `server_status` had one. The tool names, their arguments and every answer
   are unchanged, and the tool list grows by 839 characters, to 44,619.
-
 - **`LXO_MCP_SETUP_PORT`** sets the port of the configuration interface,
   for `setup` and for the prompt that opens it over stdio. It defaults to
   `8771` as before. `--port` still wins for a `setup` started by hand.
@@ -68,11 +77,13 @@ housekeeping are out of scope here — design decisions live in
 - **ruff 0.17.8** in the development environment only. The image
   installs without the development extra, and an installation from the
   index resolves as before.
-- **starlette 1.11.1 and python-multipart 0.0.37**, both brought in by
+- **starlette 1.11.2 and python-multipart 0.0.37**, both brought in by
   `mcp`, in the image and the pinned bundle. starlette serves the HTTP
   transport behind the bearer guard: a path ending in an encoded line
-  break no longer matches the endpoint, and form parsing changed, which
-  this server does not use. python-multipart parses multipart forms
+  break no longer matches the endpoint. Form parsing changed, a route
+  with two parameters in one path segment no longer backtracks, and
+  static files refuse a path with a colon on Windows, none of which this
+  server uses. python-multipart parses multipart forms
   more strictly, and only the SDK's OAuth routes reach it, which this
   server does not mount. Over stdio nothing changes, and an
   installation from the index already resolves to both. typer 0.29.5
@@ -2643,7 +2654,8 @@ subscriptions — see the roadmap in [SPECS.md](SPECS.md) section 16, along with
 the questions still open against the live API. The HTTP transport is planned
 for 0.2.0 and will ship with its own authentication in front of the API key.
 
-[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.7...HEAD
+[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.7...v0.13.0
 [0.12.7]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.6...v0.12.7
 [0.12.6]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.5...v0.12.6
 [0.12.5]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.4...v0.12.5
