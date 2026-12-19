@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import inspect
+import typing
 from typing import Any
 
 import httpx
@@ -622,3 +624,26 @@ async def test_every_request_passes_the_bucket() -> None:
     await client.aclose()
 
     assert len(acquired) == 3
+
+
+def _types_in(hint: Any) -> list[Any]:
+    """``hint`` and every type it is built from."""
+    return [hint, *(each for arg in typing.get_args(hint) for each in _types_in(arg))]
+
+
+def test_no_client_method_hands_an_httpx_type_to_a_tool() -> None:
+    """The tools read what the API answered, not how it travelled.
+
+    A tool that reads a response's headers itself ties itself to the HTTP
+    client, so swapping that would reach past the api layer.
+    """
+    leaking = [
+        name
+        for name, member in vars(LexwareClient).items()
+        if inspect.isfunction(member)
+        and any(
+            getattr(each, "__module__", "").split(".")[0] == "httpx"
+            for each in _types_in(typing.get_type_hints(member).get("return"))
+        )
+    ]
+    assert leaking == []

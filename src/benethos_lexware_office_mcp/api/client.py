@@ -12,7 +12,7 @@ import asyncio
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, NamedTuple
 from urllib.parse import quote
 
 import httpx
@@ -22,7 +22,14 @@ from ..errors import ConfigError, RateLimitError, UpstreamError, ValidationError
 from ..settings import DEFAULT_PAGE_SIZE, Settings
 from .connection import Connection
 
-__all__ = ["CHECK_INTERVAL", "Checked", "ClientProvider", "Health", "LexwareClient"]
+__all__ = [
+    "CHECK_INTERVAL",
+    "Checked",
+    "ClientProvider",
+    "FileBody",
+    "Health",
+    "LexwareClient",
+]
 
 # How long one status check stands before the next may be sent, how long it
 # waits for its token, and how long for an answer, whatever LXO_MCP_TIMEOUT
@@ -94,6 +101,24 @@ def _expect_list(payload: Any, endpoint: str) -> list[Any]:
     if not isinstance(payload, list):
         raise _unexpected(endpoint)
     return payload
+
+
+class FileBody(NamedTuple):
+    """A file as the API answered it: its bytes and the two headers that
+    say what it is and what it is called."""
+
+    content: bytes
+    content_type: str | None
+    disposition: str
+
+
+def _file_body(response: httpx.Response) -> FileBody:
+    # httpx.Headers.get is case-insensitive, which is why it is read here.
+    return FileBody(
+        content=response.content,
+        content_type=response.headers.get("content-type"),
+        disposition=response.headers.get("content-disposition", ""),
+    )
 
 
 class LexwareClient(Connection):
@@ -435,7 +460,7 @@ class LexwareClient(Connection):
 
     # -- files ------------------------------------------------------------
 
-    async def file(self, file_id: str, accept: str | None = None) -> httpx.Response:
+    async def file(self, file_id: str, accept: str | None = None) -> FileBody:
         """``GET /v1/files/{id}``. One API call.
 
         Verified 2026-08-20: the body is the file, the content type is the
@@ -448,19 +473,19 @@ class LexwareClient(Connection):
         answer 200 with the PNG as ``image/png``, so ``download_file`` needs
         no image format of its own.
         """
-        return await self.download(f"/v1/files/{_segment(file_id)}", accept)
+        return _file_body(await self.download(f"/v1/files/{_segment(file_id)}", accept))
 
     async def document_file(
         self, resource: str, document_id: str, accept: str | None = None
-    ) -> httpx.Response:
+    ) -> FileBody:
         """``GET /v1/{resource}/{id}/file``. One API call.
 
         The rendered document itself. Verified 2026-08-21: the body is the
         PDF and ``Content-Disposition`` carries the document's own name. A
         bookkeeping voucher answers this path with 404, and a draft with 409.
         """
-        return await self.download(
-            f"/v1/{resource}/{_segment(document_id)}/file", accept
+        return _file_body(
+            await self.download(f"/v1/{resource}/{_segment(document_id)}/file", accept)
         )
 
     async def upload_file(
