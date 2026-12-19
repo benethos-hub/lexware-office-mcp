@@ -340,7 +340,8 @@ says how to look.
   For **resources** the same binding announces `resources.listChanged`
   since 2026-10-16, and `PolicyServer.call_tool` sends
   `notifications/resources/list_changed` to every client when a tool's
-  answer carries a download link, which is the one moment the list grows.
+  answer carries a download link and the list differs from the one last
+  told, which is the one moment the list grows.
   The answer decides rather than the tool's name, so a tool added later that
   saves a file is covered by what it returns. The watcher of
   [section 9.2](permissions.md#92-the-policy) looks at the directory as well,
