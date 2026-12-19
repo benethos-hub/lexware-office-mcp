@@ -21,6 +21,13 @@ housekeeping are out of scope here — design decisions live in
   writes in an error come back byte for byte the same. An argument the
   schema rejects is still refused as an error result, and the message
   no longer repeats the value that was sent.
+- **The text `null` in an optional text argument is sent as that
+  text**, since mcp 2.4.0 takes text as text. Before, the SDK read it
+  as JSON first: `null` counted as leaving the argument out, and a text
+  such as `{"a":1}` was refused. Now `search_contacts` with the name
+  `null` searches for it, and a write such as `update_contact` with the
+  note `null` stores the four letters where it left the note alone. To
+  leave an argument out, omit it.
 - **A record is answered as compact JSON**, as mcp 2.4.0 writes it,
   instead of indented two spaces. The text a client reads is the same
   JSON without the whitespace, a flat record such as the profile 15%

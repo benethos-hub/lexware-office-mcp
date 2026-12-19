@@ -360,6 +360,27 @@ async def test_search_contacts_returns_rows_and_page_info() -> None:
     assert payload["page"]["totalElements"] == 2
 
 
+async def test_the_text_null_is_sent_as_text() -> None:
+    """Since mcp 2.4.0 a text argument is taken as text, never read as JSON.
+
+    Under 2.3.0 the SDK read it as JSON first: `null` counted as leaving the
+    argument out, and a write left the field alone. A caller that means to
+    leave an argument out omits it.
+    """
+    handler = always(PAGE)
+    server, provider = server_with(handler)
+    await server.call_tool("search_contacts", {"name": "null"})
+    assert handler.query["name"] == ["null"]
+
+    handler = Scripted((201, CREATED))
+    server, provider = server_with(handler)
+    await server.call_tool(
+        "create_contact",
+        {"kind": "company", "name": "Neu GmbH", "roles": ["customer"], "note": "null"},
+    )
+    assert handler.body(0)["note"] == "null"
+
+
 async def test_the_role_filter_becomes_the_flag_the_api_understands() -> None:
     handler = always(PAGE)
     provider = fast_provider(handler)
