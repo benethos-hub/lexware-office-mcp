@@ -417,12 +417,17 @@ class PolicyServer(MCPServer):
     ) -> Any:
         """Render a prompt, and refuse a request for one as the client's mistake.
 
-        The SDK raises a plain ``ValueError`` for a name it does not know and
-        for an argument a prompt requires, and its dispatcher answers that
-        with code 0 and a whole traceback on stderr, as if the server had
-        broken. Both are checked here first and answered as invalid
-        parameters, without a log line. The name is not repeated: it is
-        whatever the client sent, and the list says what there is.
+        The SDK answers a name it does not know and a required argument left
+        out as invalid parameters too, but repeats the name as it was sent
+        and counts an empty string as given. Both are checked here first and
+        answered as invalid parameters, without a log line. An empty string
+        counts as left out. The name is not repeated: it is whatever the
+        client sent, and the list says what there is.
+
+        An argument the prompt does not declare is refused the same way, by
+        its name and never its value, as ``_unknown_arguments`` shows one
+        for a tool. Passed on, it failed inside the SDK, which logged a
+        traceback holding the value and answered with an internal error.
         """
         listed = {prompt.name: prompt for prompt in await super().list_prompts()}
         prompt = listed.get(name)
@@ -441,6 +446,18 @@ class PolicyServer(MCPServer):
                 INVALID_PARAMS,
                 f"{name} needs the argument {', '.join(missing)}, so nothing "
                 "was rendered.",
+            )
+        declared = {argument.name for argument in prompt.arguments or []}
+        unknown = sorted(
+            key if _ARGUMENT_NAME.fullmatch(key) else "?"
+            for key in given
+            if key not in declared
+        )
+        if unknown:
+            raise MCPError(
+                INVALID_PARAMS,
+                f"{name} takes no argument {', '.join(unknown)}, so nothing "
+                "was rendered. prompts/list says which arguments it takes.",
             )
         return await super().get_prompt(name, arguments, context)
 

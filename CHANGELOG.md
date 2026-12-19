@@ -21,6 +21,20 @@ housekeeping are out of scope here — design decisions live in
   writes in an error come back byte for byte the same. An argument the
   schema rejects is still refused as an error result, and the message
   no longer repeats the value that was sent.
+- **The text `null` in an optional text argument is sent as that
+  text**, since mcp 2.4.0 takes text as text. Before, the SDK read it
+  as JSON first: `null` counted as leaving the argument out, and a text
+  such as `{"a":1}` was refused. Now `search_contacts` with the name
+  `null` searches for it, and a write such as `update_contact` with the
+  note `null` stores the four letters where it left the note alone. To
+  leave an argument out, omit it.
+- **The `Host` check of the HTTP transport ignores case and refuses a
+  malformed port**, as mcp 2.4.0 compares it. An entry of
+  `LXO_MCP_ALLOWED_HOSTS` written with capitals, such as
+  `Proxy.Example:*`, now accepts `proxy.example:443`, which it refused
+  before, and `LOCALHOST:<port>` is accepted like `localhost:<port>`.
+  A `Host` such as `localhost:80a` or `localhost:`, accepted before, is
+  now answered 421.
 - **A record is answered as compact JSON**, as mcp 2.4.0 writes it,
   instead of indented two spaces. The text a client reads is the same
   JSON without the whitespace, a flat record such as the profile 15%
@@ -64,6 +78,12 @@ housekeeping are out of scope here — design decisions live in
   was still looking at the directory, both announced the same download,
   so a client was told twice and could list the resources twice. Now
   whichever looks second finds the download already announced.
+- **A prompt argument the prompt does not declare is refused by its
+  name.** A request for `open_items` with an argument it does not take
+  was answered with an internal error, and the log carried a traceback
+  holding the value that was sent. It is now answered as invalid
+  parameters, naming the argument and never its value, and nothing is
+  logged.
 
 ## [0.12.7] - 2026-12-17
 
