@@ -23,6 +23,7 @@ from helpers import (
     API_KEY,
     FILE_ID,
     PDF,
+    capture_lines,
     recorder,
     server_with,
 )
@@ -346,6 +347,32 @@ def test_a_windows_spelling_of_another_name_finds_nothing(
 
     assert storage.resolve(name, tmp_path) is None
     assert storage.resolve("REPORT.PDF", tmp_path) is not None
+
+
+async def test_a_name_the_file_system_refuses_is_no_download(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Too long a name raised from the check and left as an unknown error."""
+
+    long_name = "a" * 300 + ".pdf"
+    is_file = Path.is_file
+
+    def refuse(self: Path) -> bool:
+        if self.name == long_name:
+            raise OSError(36, "File name too long")
+        return is_file(self)
+
+    server, provider = server_with(recorder(), download_path=tmp_path)
+    capture_lines(caplog, "DEBUG")
+    monkeypatch.setattr(Path, "is_file", refuse)
+    uri = "lexware://download/" + long_name
+
+    with pytest.raises(ResourceNotFoundError):
+        await server.read_resource(uri)
+    with pytest.raises(ToolError, match="No download with"):
+        await server.call_tool("read_download", {"uri": uri})
+    assert str(tmp_path) not in caplog.text
+    assert tmp_path.name not in caplog.text
 
 
 async def test_downloads_are_not_resources_while_no_download_tool_is_on(

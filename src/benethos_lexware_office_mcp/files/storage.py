@@ -342,15 +342,16 @@ def resolve(name: str, directory: Path) -> Path | None:
     for attempt in dict.fromkeys((_one_component(name), _one_component(unquote(name)))):
         if not attempt or _never_served(attempt):
             continue
-        candidate = (directory / attempt).resolve()
+        # A name the file system cannot take, too long for one, raises
+        # rather than being absent. It is not a download either way.
         try:
+            candidate = (directory / attempt).resolve()
             candidate.relative_to(base)
-        except ValueError:
+            if _never_served(candidate.name) or not candidate.is_file():
+                continue
+        except (OSError, ValueError):
             continue
-        if _never_served(candidate.name):
-            continue
-        if candidate.is_file():
-            return candidate
+        return candidate
     return None
 
 

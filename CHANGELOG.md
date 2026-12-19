@@ -100,6 +100,8 @@ housekeeping are out of scope here — design decisions live in
   with a colon reached a stream of a file or a path on a drive, and a
   name ending in a dot or a space reached the file without that ending.
   Each now answers that no such download exists.
+- **A download link with a name too long for the file system** answers
+  that no such download exists. It failed with an unexpected error.
 
 ## [0.12.7] - 2026-12-17
 
