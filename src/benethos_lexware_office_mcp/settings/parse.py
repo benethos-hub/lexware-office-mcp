@@ -1,7 +1,9 @@
 """Reading one setting's raw text into the value it stands for.
 
 Every parser refuses what it cannot read with a :class:`ConfigError` naming
-the setting, rather than falling back to a default nobody asked for.
+the setting, rather than falling back to a default nobody asked for. A list
+of directories has the way back as well, ``directories_text``, for the list
+the configuration interface writes.
 
 Also the one path rule a setting and a fetched URL share, ``plain_path``:
 ``files`` may import ``settings`` and not the other way round, so the rule
@@ -31,7 +33,6 @@ __all__ = [
     "https_url",
     "plain_path",
     "upload_directories",
-    "upload_directory",
     "url_prefixes",
     "user_path",
 ]
@@ -243,7 +244,7 @@ def upload_directory(raw: str | None, *, name: str) -> Path | None:
     return path
 
 
-def _list_entries(raw: str) -> list[str]:
+def directory_entries(raw: str) -> list[str]:
     """The entries of a comma separated list of directories, read as csv.
 
     Entries between commas, an entry with a comma in its name in double
@@ -256,15 +257,10 @@ def _list_entries(raw: str) -> list[str]:
     return [each.strip() for each in (rows[0] if rows else []) if each.strip()]
 
 
-def directory_entries(raw: str) -> list[str]:
-    """The entries of a list of directories as written, unchecked."""
-    return _list_entries(raw)
-
-
 def directories_text(paths: Iterable[Path | str]) -> str:
     """``paths`` as the list text :func:`upload_directories` reads back.
 
-    The inverse of :func:`_list_entries`: csv with its minimal quoting, so
+    The inverse of :func:`directory_entries`: csv with its minimal quoting, so
     only an entry with a comma or a double quote in it is quoted.
     """
     out = io.StringIO()
@@ -277,7 +273,7 @@ def upload_directories(
 ) -> tuple[Path, ...]:
     """The directories uploads are read from: the list, then the older name.
 
-    ``listed`` is a comma separated list, see :func:`_list_entries`.
+    ``listed`` is a comma separated list, see :func:`directory_entries`.
     ``single`` is the older setting for one directory, taken whole and never
     split, so a comma in a value written for it keeps working. Every entry
     has to be a full path, see :func:`upload_directory`, and a refusal
@@ -290,7 +286,7 @@ def upload_directories(
     _one_line(listed, name=list_name)
     found = [
         path
-        for entry in _list_entries(listed or "")
+        for entry in directory_entries(listed or "")
         if (path := upload_directory(entry, name=list_name)) is not None
     ]
     older = upload_directory(single, name=single_name)
