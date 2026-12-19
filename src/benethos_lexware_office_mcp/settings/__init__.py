@@ -397,9 +397,7 @@ def load_settings(
         setup_prompt=setup_prompt,
         late_key_file=late_key_file,
     )
-    refuse_settings_directory(
-        settings, cwd, env_file, real=env is None, named=env_file is not None
-    )
+    refuse_settings_directory(settings, cwd, env_file, real=env is None)
     return settings
 
 
@@ -409,7 +407,6 @@ def refuse_settings_directory(
     env_file: Path | None,
     *,
     real: bool,
-    named: bool,
 ) -> None:
     """Refuse a download directory that is where the settings live.
 
@@ -433,7 +430,7 @@ def refuse_settings_directory(
     places: list[Path] = []
     with contextlib.suppress(ConfigError):
         places.append(locations.config_dir())
-    if real or named:
+    if real or env_file is not None:
         found = locations.env_file_in_effect(cwd, env_file)
         if found is not None:
             places.append(found.parent)
