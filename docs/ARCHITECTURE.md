@@ -56,7 +56,7 @@ beneath every layer: errors.py, settings/, logbook/ (stderr only)
 | `transport/watch.py` | The watch that ends an HTTP process when its settings file changes, for a deployment that restarts it. |
 | `transport/setup_prompt.py` | Over stdio, the prompt a person picks in the client to open the configuration interface: `setup` started as a detached process. See [section 7.1](concept/configuration-interface.md#71-the-configuration-interface). |
 | `configui/` | The local configuration interface, see [section 7.1](concept/configuration-interface.md#71-the-configuration-interface). A separate command, never part of the server process. `templates` is the one module importing Jinja2, with the templates under `templates/` and the stylesheet and the script under `static/`, `state` which files apply and where each value came from, `cost` what a tool costs the model, `probe` the one API call it makes, `stamp` when something was written, `profiles` named sets of permissions, `transfer` reading and writing a policy file, `pages` each screen as a template and its context, `actions` what each form does, as functions from a form to a page, `app` the HTTP server, its guards and the routing. |
-| `tools/_base.py` | Registration helper, tidies a docstring before it becomes a tool description. Registers every tool but `server_status`: what is offered is decided when the list is built, not here. Wraps each one in the line it writes per call, see [section 11.2](LOGGING.md). |
+| `tools/_base.py` | What the tool modules share: the parameter aliases, the checks a writing tool runs first (`require_version`, `require_finalize_confirmed`), and registration. That tidies a docstring before it becomes a tool description, derives the MCP hints from the classification, answers a record as text and structured content, and wraps each tool in the line it writes per call, see [section 11.2](LOGGING.md). Registers every tool but `server_status`: what is offered is decided when the list is built, not here. |
 | `tools/status.py` | `server_status`, the one tool the policy file does not decide, see [sections 8](concept/tools.md#8-tools) and [9.2](concept/permissions.md#92-the-policy). Registered past `_base`'s helper, so neither the policy guard nor the call line is put around it. What it knows of Lexware is `api/client.Health`. |
 | `tools/diagnostics.py` | Profile and connection check. |
 | `tools/contacts.py` | Contacts, read and written. |
@@ -91,7 +91,7 @@ that needs another layer adds it on purpose:
 | `server` | `tools`, `prompts`, `policy`, `api`, `files` and the three of the foundation |
 | `transport` | the three of the foundation, and the SDK's server type rather than this one |
 | `configui` | `api`, `policy`, `server` and the three of the foundation, imported by `cli` alone, and Jinja2 in `configui/templates.py` alone |
-| `cli` | everything but `prompts`, which only `server` imports, and imported by nothing but `python -m` |
+| `cli` | `files`, `policy`, `server`, `transport`, `configui` and the three of the foundation, and imported by nothing but `python -m` |
 | `__main__` | `cli` |
 
 Two things the table does not follow from, decided 2026-09-30. `errors` is
@@ -100,3 +100,12 @@ like everything else does. And `configui` is not a peer of `cli` but below
 it, since `setup` is a command the console script starts. A new module or
 subpackage fails the test until it has a row, which is the price of the
 table and the reason it keeps.
+
+The same test holds two more lines. No module imports itself round a
+circle, since a cycle works only while one side defers its import. And a
+dependency with a narrow job is imported by the module that is its
+interface and by no other: Jinja2, pypdfium2, platformdirs, uvicorn,
+Starlette and httpx, and the SDK's internals, which sit behind `server.py`,
+`transport/http.py` and `files/resources.py`, so a bump of `mcp` is read in
+those three places. `mcp.types` and `mcp.server.mcpserver` are the SDK's
+public face and stay free.

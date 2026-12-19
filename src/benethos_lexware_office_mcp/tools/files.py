@@ -111,11 +111,11 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         Use `download_document` for a sales document, which is rendered
         rather than stored.
         """
-        response = await provider.get().file(file_id, MIME[file_format])
+        body = await provider.get().file(file_id, MIME[file_format])
         return await delivery.deliver(
-            response.content,
-            content_type=response.headers.get("content-type", resources.DEFAULT_TYPE),
-            disposition=response.headers.get("content-disposition", ""),
+            body.content,
+            content_type=body.content_type or resources.DEFAULT_TYPE,
+            disposition=body.disposition,
             settings=settings,
             fallback=f"{file_id}.{file_format}",
         )
@@ -136,13 +136,13 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         is XML by nature and its PDF is only a preview. A ZUGFeRD document is
         a PDF with the XML inside it.
         """
-        response = await provider.get().document_file(
+        body = await provider.get().document_file(
             RESOURCES[document_type], document_id, MIME[file_format]
         )
         return await delivery.deliver(
-            response.content,
-            content_type=response.headers.get("content-type", resources.DEFAULT_TYPE),
-            disposition=response.headers.get("content-disposition", ""),
+            body.content,
+            content_type=body.content_type or resources.DEFAULT_TYPE,
+            disposition=body.disposition,
             settings=settings,
             fallback=f"{document_type}-{document_id}.{file_format}",
         )
