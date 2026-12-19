@@ -100,3 +100,12 @@ like everything else does. And `configui` is not a peer of `cli` but below
 it, since `setup` is a command the console script starts. A new module or
 subpackage fails the test until it has a row, which is the price of the
 table and the reason it keeps.
+
+The same test holds two more lines. No module imports itself round a
+circle, since a cycle works only while one side defers its import. And a
+dependency with a narrow job is imported by the module that is its
+interface and by no other: Jinja2, pypdfium2, platformdirs, uvicorn,
+Starlette and httpx, and the SDK's internals, which sit behind `server.py`,
+`transport/http.py` and `files/resources.py`, so a bump of `mcp` is read in
+those three places. `mcp.types` and `mcp.server.mcpserver` are the SDK's
+public face and stay free.

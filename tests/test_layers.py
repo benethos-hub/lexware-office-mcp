@@ -224,6 +224,7 @@ def test_no_module_imports_itself_round_a_circle() -> None:
 
 # A dependency some modules may import and no other: the modules that are
 # its interface to the rest of the package, see docs/ARCHITECTURE.md section 4.
+# A dotted name confines that module and everything below it.
 CONFINED: dict[str, frozenset[str]] = {
     # The configuration interface's templates. The server never renders a
     # page, so nothing but `setup` has a reason to load it.
@@ -244,18 +245,37 @@ CONFINED: dict[str, frozenset[str]] = {
             "files/fetch.py",
         }
     ),
+    # The SDK's internals, each behind the one module that needs it, so a
+    # bump of mcp is read in one place. mcp.types and mcp.server.mcpserver
+    # are its public face and stay free.
+    "mcp.server.connection": frozenset({"server.py"}),
+    "mcp.server.subscriptions": frozenset({"server.py"}),
+    "mcp.server.lowlevel.server": frozenset({"server.py"}),
+    "mcp.shared.exceptions": frozenset({"server.py"}),
+    "mcp.server.transport_security": frozenset({"transport/http.py"}),
+    "mcp.server.lowlevel.helper_types": frozenset({"files/resources.py"}),
 }
 
 
 def _third_party(path: Path) -> set[str]:
-    """The top-level names of what ``path`` imports from outside the package."""
+    """The full names of what ``path`` imports from outside the package.
+
+    `from mcp.server.lowlevel import server` counts as
+    ``mcp.server.lowlevel.server`` too, since the name may be a module.
+    """
     found: set[str] = set()
     for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
         if isinstance(node, ast.ImportFrom) and not node.level and node.module:
-            found.add(node.module.split(".")[0])
+            found.add(node.module)
+            found |= {f"{node.module}.{alias.name}" for alias in node.names}
         elif isinstance(node, ast.Import):
-            found |= {alias.name.split(".")[0] for alias in node.names}
+            found |= {alias.name for alias in node.names}
     return found
+
+
+def _under(name: str, dependency: str) -> bool:
+    """``mcp.server.connection.Connection`` is under ``mcp.server.connection``."""
+    return name == dependency or name.startswith(f"{dependency}.")
 
 
 @pytest.mark.parametrize(("dependency", "homes"), CONFINED.items())
@@ -265,7 +285,7 @@ def test_a_confined_dependency_is_imported_in_its_homes_alone(
     importers = [
         path.relative_to(_SOURCE).as_posix()
         for path in _modules()
-        if dependency in _third_party(path)
+        if any(_under(name, dependency) for name in _third_party(path))
     ]
     assert set(importers) == homes
 
