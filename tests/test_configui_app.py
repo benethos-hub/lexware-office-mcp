@@ -560,6 +560,19 @@ def test_moving_the_older_directory_keeps_a_home_as_written(
     assert not [line for line in lines if "LXO_MCP_UPLOAD_DIR=" in line]
 
 
+def test_an_older_directory_the_server_refuses_is_shown_as_written(
+    browser: Browser, installation: Installation
+) -> None:
+    """The page answers and shows the value, so it can say what is wrong."""
+    with installation.env_path.open("a", encoding="utf-8") as file:
+        file.write("LXO_MCP_UPLOAD_DIR=inbox\n")
+
+    status, body, _ = browser.get("/settings")
+
+    assert status == 200
+    assert rows(body, "LXO_MCP_UPLOAD_DIRS") == ["inbox", ""]
+
+
 def test_the_older_directory_is_shown_in_the_one_field(
     browser: Browser, installation: Installation, tmp_path: Path
 ) -> None:
