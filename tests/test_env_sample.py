@@ -12,10 +12,10 @@ from pathlib import Path
 
 import pytest
 
-from benethos_lexware_office_mcp import settings as settings_module
 from benethos_lexware_office_mcp.settings import _env_lookup, load_settings
 from benethos_lexware_office_mcp.settings.envfile import read_env_file
 from benethos_lexware_office_mcp.settings.locations import settings_sample
+from helpers import loader_names
 
 SAMPLE = (
     Path(__file__).resolve().parents[1]
@@ -24,11 +24,7 @@ SAMPLE = (
     / "env.sample"
 )
 
-# Every variable `load_settings` looks up, read from its source: each one is a
-# `get("NAME")` there. A list kept by hand beside it had already fallen behind
-# by two, so the sample drifted with the test still green.
-_LOADER = Path(settings_module.__file__).read_text(encoding="utf-8")
-SETTINGS = {f"LXO_MCP_{name}" for name in re.findall(r'\bget\("([A-Z_]+)"\)', _LOADER)}
+SETTINGS = loader_names()
 
 
 def test_the_sample_is_committed() -> None:

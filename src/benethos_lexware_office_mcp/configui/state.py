@@ -38,6 +38,7 @@ __all__ = [
     "FILE_SOURCE",
     "LABELS",
     "LIST_KEYS",
+    "NOT_ON_THE_PAGE",
     "SEARCH_SOURCE",
     "Installation",
     "defaults",
@@ -301,6 +302,21 @@ SHOWN: tuple[Shown, ...] = (
 
 LABELS: dict[str, str] = {shown.key: shown.label for shown in SHOWN}
 EDITABLE_KEYS: tuple[str, ...] = tuple(shown.key for shown in SHOWN)
+
+# The settings the server reads that no page offers: how the server is
+# reached, which a container or the command line decides, and the port this
+# interface is served on, which a page could not move under itself. Named
+# here so a setting added to the server is placed or left out on purpose.
+NOT_ON_THE_PAGE: tuple[str, ...] = (
+    "LXO_MCP_TRANSPORT",
+    "LXO_MCP_GENERATE_BEARER_TOKEN",
+    "LXO_MCP_HTTP_HOST",
+    "LXO_MCP_HTTP_PORT",
+    "LXO_MCP_HTTP_PATH",
+    "LXO_MCP_ALLOWED_HOSTS",
+    "LXO_MCP_EXIT_ON_CONFIG_CHANGE",
+    "LXO_MCP_SETUP_PORT",
+)
 
 
 def resolved(inst: Installation) -> dict[str, str]:

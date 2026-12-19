@@ -14,11 +14,19 @@ from pathlib import Path
 import pytest
 
 from benethos_lexware_office_mcp.configui import cost, pages, probe, templates
-from benethos_lexware_office_mcp.configui.state import EDITABLE_KEYS, Installation
+from benethos_lexware_office_mcp.configui.state import (
+    API_KEY,
+    BEARER_KEY,
+    EDITABLE_KEYS,
+    NOT_ON_THE_PAGE,
+    OLD_UPLOAD_DIR_KEY,
+    POLICY_KEY,
+    Installation,
+)
 from benethos_lexware_office_mcp.policy import ToolPolicy, known_tools
 from benethos_lexware_office_mcp.server import build_server
 from benethos_lexware_office_mcp.settings import Settings, locations
-from helpers import installation
+from helpers import installation, loader_names
 
 
 @pytest.fixture(autouse=True)
@@ -454,6 +462,21 @@ def test_every_editable_setting_is_in_exactly_one_card() -> None:
 
     assert sorted(placed) == sorted(EDITABLE_KEYS)
     assert len(placed) == len(set(placed))
+
+
+def test_every_setting_the_server_reads_is_placed_or_left_out_on_purpose() -> None:
+    """The two tables above agree with each other whatever the server reads.
+
+    A setting the loader reads under another name than the page writes is
+    written dead, and the page shows the default while the person believes
+    it set. The rename of the upload directories was caught by hand.
+    """
+    assert loader_names() == set(EDITABLE_KEYS) | {
+        API_KEY,
+        POLICY_KEY,
+        BEARER_KEY,
+        OLD_UPLOAD_DIR_KEY,
+    } | set(NOT_ON_THE_PAGE)
 
 
 def test_the_placeholder_is_the_default_and_the_value_the_file(

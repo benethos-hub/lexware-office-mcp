@@ -12,7 +12,9 @@ configuration interface at the end, served on a loopback port and driven by
 a browser of a cookie jar and forms, as its suites did with a copy each.
 
 Last, the Markdown reading the README and the docs guards share: the link
-targets of a page and the anchors GitHub makes of its headings.
+targets of a page and the anchors GitHub makes of its headings. And the
+names of the settings the loader reads, which the sample, the README and
+the settings page are each held to.
 """
 
 from __future__ import annotations
@@ -530,3 +532,19 @@ def _anchors(markdown: str) -> set[str]:
             unique = f"{anchor}-{suffix}"
         anchors.add(unique)
     return anchors
+
+
+# -- the settings the loader reads ------------------------------------------
+
+
+def loader_names() -> set[str]:
+    """Every variable ``load_settings`` looks up, read from its source.
+
+    Each one is a ``get("NAME")`` there. A list kept by hand beside it had
+    already fallen behind by two, so the sample drifted with the test still
+    green.
+    """
+    from benethos_lexware_office_mcp import settings as settings_module
+
+    loader = Path(settings_module.__file__).read_text(encoding="utf-8")
+    return {f"LXO_MCP_{name}" for name in re.findall(r'\bget\("([A-Z_]+)"\)', loader)}
