@@ -102,6 +102,10 @@ housekeeping are out of scope here — design decisions live in
   Each now answers that no such download exists.
 - **A download link with a name too long for the file system** answers
   that no such download exists. It failed with an unexpected error.
+- **Moving the older upload setting keeps a `~` as written.** When the
+  settings page joined `LXO_MCP_UPLOAD_DIR` into `LXO_MCP_UPLOAD_DIRS`, it
+  wrote each directory with the home directory spelled out, which tied a
+  copied `.env` to one account.
 
 ## [0.12.7] - 2026-12-17
 

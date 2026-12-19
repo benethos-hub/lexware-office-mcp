@@ -545,6 +545,21 @@ def test_a_save_with_nothing_changed_moves_the_older_directory(
     assert load_settings(read_env_file(installation.env_path)).upload_paths == (inbox,)
 
 
+def test_moving_the_older_directory_keeps_a_home_as_written(
+    browser: Browser, installation: Installation
+) -> None:
+    """The expanded path tied a copied file to the account that saved it."""
+    with installation.env_path.open("a", encoding="utf-8") as file:
+        file.write("LXO_MCP_UPLOAD_DIRS=~/b\nLXO_MCP_UPLOAD_DIR=~/a\n")
+    installation.reload()
+
+    browser.post("/settings", {"LXO_MCP_PAGE_SIZE": "50"})
+
+    lines = file_lines(installation)
+    assert "LXO_MCP_UPLOAD_DIRS=~/b,~/a" in lines
+    assert not [line for line in lines if "LXO_MCP_UPLOAD_DIR=" in line]
+
+
 def test_the_older_directory_is_shown_in_the_one_field(
     browser: Browser, installation: Installation, tmp_path: Path
 ) -> None:

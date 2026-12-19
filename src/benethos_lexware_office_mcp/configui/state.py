@@ -26,6 +26,7 @@ from ..settings.parse import (
     directories_text,
     directory_entries,
     upload_directories,
+    user_path,
 )
 from .profiles import ProfileStore, profile_file
 
@@ -343,8 +344,10 @@ def file_fields(env: dict[str, str]) -> dict[str, str]:
 
     One difference from the file: the upload directories it holds under
     both names are one list, in the field of the new name, as the server
-    reads them. A list it cannot read is shown as written, the older name
-    behind it, so the page can say what is wrong rather than hide it.
+    reads them. Each entry keeps its spelling, ``~`` included, so a file
+    copied to another account still means that account's home. A list it
+    cannot read is shown as written, the older name behind it, so the page
+    can say what is wrong rather than hide it.
     """
     listed = env.get(UPLOAD_DIRS_KEY, "").strip()
     older = env.get(OLD_UPLOAD_DIR_KEY, "").strip()
@@ -352,18 +355,32 @@ def file_fields(env: dict[str, str]) -> dict[str, str]:
     if not older:
         return fields
     try:
-        text = directories_text(
-            upload_directories(
-                listed,
-                older,
-                list_name=UPLOAD_DIRS_KEY,
-                single_name=OLD_UPLOAD_DIR_KEY,
-            )
+        upload_directories(
+            listed,
+            older,
+            list_name=UPLOAD_DIRS_KEY,
+            single_name=OLD_UPLOAD_DIR_KEY,
         )
     except ConfigError:
         text = ", ".join(part for part in (listed, directories_text([older])) if part)
+    else:
+        text = directories_text(_as_written(listed, older))
     fields[UPLOAD_DIRS_KEY] = text
     return fields
+
+
+def _as_written(listed: str, older: str) -> list[str]:
+    """The entries of both names as written, a directory named twice once.
+
+    Two entries are the same directory by the rule the server reads them
+    with, and the first spelling is kept.
+    """
+    unique: dict[str, str] = {}
+    for entry in [*directory_entries(listed), older]:
+        path = user_path(entry, name=UPLOAD_DIRS_KEY)
+        if path is not None:
+            unique.setdefault(os.path.normcase(os.path.normpath(path)), entry)
+    return list(unique.values())
 
 
 def if_emptied(inst: Installation) -> dict[str, str]:
