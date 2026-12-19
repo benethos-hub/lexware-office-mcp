@@ -1495,6 +1495,23 @@ def test_an_empty_token_is_refused(
     assert "Nicht gespeichert" in note(body)
 
 
+@pytest.mark.parametrize("typed", ["two words", "two\u200bwords"])
+def test_a_token_the_server_would_refuse_is_not_written(
+    browser: Browser, installation: Installation, typed: str
+) -> None:
+    """Not empty, so the server's own rule refuses it, in its own words."""
+    browser.post("/bearer", {"bearer": "the-one-in-force", "action": "save"})
+
+    _, body, _ = browser.post("/bearer", {"bearer": typed, "action": "save"})
+
+    still = read_env_file(installation.env_path)["LXO_MCP_BEARER_TOKEN"]
+    assert still == "the-one-in-force"
+    assert "contains a character a key never has" in note(body)
+    outside_fields = re.sub(r'value="[^"]*"', "", body)
+    assert typed not in outside_fields
+    assert html.escape(typed) not in outside_fields
+
+
 def test_the_page_shows_the_token_it_would_hand_to_a_client(
     browser: Browser,
 ) -> None:
