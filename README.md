@@ -1053,9 +1053,9 @@ search — except under `setup`, which exists partly to create one.
 | `LXO_MCP_GENERATE_BEARER_TOKEN` | Make a token at startup if none is set and write it to the settings file | off |
 | `LXO_MCP_EXIT_ON_CONFIG_CHANGE` | End the process when the settings file changes, for something that restarts it | off |
 
-Every setting above is in use. `LXO_MCP_PAGE_SIZE` is capped at 250, which is
-the lowest page size any endpoint accepts, and a larger value is refused at
-startup rather than turning into an API error later. `search_articles` asks
+Every setting above is in use. `LXO_MCP_PAGE_SIZE` is capped at 250, the
+lowest ceiling of any list endpoint, and a larger value is refused at startup
+rather than turning into an API error later. `search_articles` asks
 for at least 25 whatever it says, because that endpoint refuses less.
 
 ## Transport
