@@ -21,6 +21,9 @@ housekeeping are out of scope here — design decisions live in
 
 ### Changed
 
+- **The `find_document` prompt counts its API calls right**: three after
+  the search, which costs one per page. It said four at most, plus one per
+  page, which counted the first page of the search twice.
 - **mcp 2.4.0**, the MCP SDK, for every installation: its window moves
   to `~=2.4.0`, instead of `~=2.3.0`. Driven over stdio before and
   after, the tool list, the prompts and every sentence this server
