@@ -84,6 +84,12 @@ housekeeping are out of scope here — design decisions live in
   holding the value that was sent. It is now answered as invalid
   parameters, naming the argument and never its value, and nothing is
   logged.
+- **A download directory that holds the policy file named with
+  `--tools-file` ends the start**, as one named in the settings already
+  did. The option is applied after the settings are read, so the check
+  never saw that file: the download tools could hand it out, and the
+  clean-up of old downloads could delete it. The Claude Desktop extension
+  names its policy file this way.
 
 ## [0.12.7] - 2026-12-17
 

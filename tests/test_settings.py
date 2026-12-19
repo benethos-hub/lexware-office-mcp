@@ -721,6 +721,46 @@ def test_a_download_directory_that_holds_the_policy_file_ends_the_start(
         )
 
 
+@pytest.mark.usefixtures("no_configuration_from_this_machine")
+@pytest.mark.parametrize("beside", [True, False])
+def test_a_policy_file_named_on_the_command_line_is_checked_as_well(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    beside: bool,
+) -> None:
+    """--tools-file is applied after the settings are read, and checked then.
+
+    The Claude Desktop extension names its policy file this way, every start.
+    """
+    from benethos_lexware_office_mcp.cli import main
+
+    monkeypatch.setattr(C.os, "environ", {})
+    monkeypatch.setattr(L, "config_dir", lambda: tmp_path / "absent")
+    downloads = tmp_path / "downloads"
+    downloads.mkdir()
+    env_file = tmp_path / "settings" / ".env"
+    env_file.parent.mkdir()
+    env_file.write_text(
+        f"LXO_MCP_DOWNLOAD_DIR={downloads.as_posix()}\n", encoding="utf-8"
+    )
+    policy = (downloads if beside else tmp_path) / "policy.json"
+    argv = ["--env-file", str(env_file), "--tools-file", str(policy)]
+
+    if not beside:
+        main([*argv, "--tools", "read-only"])
+        assert policy.is_file()
+        return
+    with pytest.raises(SystemExit) as ended:
+        main([*argv, "--tools", "read-only"])
+    assert ended.value.code == 2
+    said = capsys.readouterr().err
+    assert "LXO_MCP_DOWNLOAD_DIR names the directory the settings live in" in said
+    assert str(tmp_path) not in said
+    assert tmp_path.as_posix() not in said
+    assert not policy.exists()
+
+
 def test_the_check_leaves_the_configuration_of_this_machine_alone(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
