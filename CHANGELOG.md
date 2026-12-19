@@ -39,6 +39,11 @@ housekeeping are out of scope here — design decisions live in
   server does not mount. Over stdio nothing changes, and an
   installation from the index already resolves to both. typer 0.29.5
   moves in the development environment only.
+- **The image is built on the newest `python:3.15-slim`**, still
+  Python 3.15.3, rebuilt with Debian's `passwd` 4.17.5, which fixes
+  CVE-2026-135901 and CVE-2026-150246 in the account tools. The server
+  runs as an unprivileged user and calls none of them. The packages in
+  the image are the same files.
 
 ### Fixed
 
