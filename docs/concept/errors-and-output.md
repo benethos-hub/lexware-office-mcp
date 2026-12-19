@@ -64,8 +64,8 @@ the difference is a message this server never composed, in a path it does not
 expect to reach. The floor moved to 2.2.0 on 2026-10-19 for a different
 reason, GHSA-84m7-p3x7-pcfv: before 2.2.0 a stateful Streamable HTTP server
 never reclaimed its sessions, and this server serves that transport in
-stateful mode. On 2026-11-07 it moved to 2.3.x, when every runtime
-dependency took a patch window. The 2.0.0 behaviour is no longer
+stateful mode. On 2026-11-07 it moved to a patch window, 2.3.x then, as
+every runtime dependency did. The 2.0.0 behaviour is no longer
 installable.
 
 ### 12.1 Why `ToolError` derives from the SDK's
