@@ -105,6 +105,9 @@ packages = ["src/benethos_lexware_office_mcp"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+# The SDK's deprecations derive from UserWarning, so a run that turns
+# DeprecationWarning into an error lets them pass. This one fails the suite.
+filterwarnings = ["error::mcp.MCPDeprecationWarning"]
 
 [tool.coverage.run]
 source = ["benethos_lexware_office_mcp"]
