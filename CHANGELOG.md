@@ -84,6 +84,24 @@ housekeeping are out of scope here — design decisions live in
   holding the value that was sent. It is now answered as invalid
   parameters, naming the argument and never its value, and nothing is
   logged.
+- **A download directory that holds the policy file named with
+  `--tools-file` ends the start**, as one named in the settings already
+  did. The option is applied after the settings are read, so the check
+  never saw that file: the download tools could hand it out, and the
+  clean-up of old downloads could delete it. The Claude Desktop extension
+  names its policy file this way. The tool profiles saved beside the
+  policy file are now never listed, handed out or deleted by the download
+  tools either, like `tools.json`.
+- **The settings page refuses a download directory where the settings
+  live**, as the next start does. It wrote one in the folder of the
+  `.env` it edits or of the policy file, said so, and the server then
+  refused to start.
+- **On Windows, a download link finds only the file it names.** A name
+  with a colon reached a stream of a file or a path on a drive, and a
+  name ending in a dot or a space reached the file without that ending.
+  Each now answers that no such download exists.
+- **A download link with a name too long for the file system** answers
+  that no such download exists. It failed with an unexpected error.
 
 ## [0.12.7] - 2026-12-17
 

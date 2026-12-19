@@ -23,6 +23,7 @@ from helpers import (
     API_KEY,
     FILE_ID,
     PDF,
+    capture_lines,
     recorder,
     server_with,
 )
@@ -326,6 +327,54 @@ async def test_a_link_reads_only_the_file_it_names(tmp_path: Path, name: str) ->
         await server.read_resource(uri)
 
 
+@pytest.mark.skipif(os.name != "nt", reason="Windows spellings of a file name")
+@pytest.mark.parametrize(
+    "name",
+    [
+        "report.pdf:Zone.Identifier",
+        "report.pdf::$DATA",
+        "C:report.pdf",
+        "report.pdf.",
+        "report.pdf ",
+    ],
+)
+def test_a_windows_spelling_of_another_name_finds_nothing(
+    tmp_path: Path, name: str
+) -> None:
+    """A stream, a drive or a trimmed ending reached a file under a new name."""
+    (tmp_path / "report.pdf").write_bytes(PDF)
+    (tmp_path / "report.pdf:Zone.Identifier").write_text("[ZoneTransfer]")
+
+    assert storage.resolve(name, tmp_path) is None
+    assert storage.resolve("REPORT.PDF", tmp_path) is not None
+
+
+async def test_a_name_the_file_system_refuses_is_no_download(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Too long a name raised from the check and left as an unknown error."""
+
+    long_name = "a" * 300 + ".pdf"
+    is_file = Path.is_file
+
+    def refuse(self: Path) -> bool:
+        if self.name == long_name:
+            raise OSError(36, "File name too long")
+        return is_file(self)
+
+    server, provider = server_with(recorder(), download_path=tmp_path)
+    capture_lines(caplog, "DEBUG")
+    monkeypatch.setattr(Path, "is_file", refuse)
+    uri = "lexware://download/" + long_name
+
+    with pytest.raises(ResourceNotFoundError):
+        await server.read_resource(uri)
+    with pytest.raises(ToolError, match="No download with"):
+        await server.call_tool("read_download", {"uri": uri})
+    assert str(tmp_path) not in caplog.text
+    assert tmp_path.name not in caplog.text
+
+
 async def test_downloads_are_not_resources_while_no_download_tool_is_on(
     tmp_path: Path,
 ) -> None:
@@ -582,21 +631,31 @@ async def test_a_name_that_leaves_the_directory_is_not_read(tmp_path: Path) -> N
 
 @pytest.mark.parametrize(
     "name",
-    [".env", ".hidden.pdf", "tools.json", "%2Eenv", "TOOLS.JSON"],
+    [
+        ".env",
+        ".hidden.pdf",
+        "tools.json",
+        "%2Eenv",
+        "TOOLS.JSON",
+        "tool_profiles.json",
+        "TOOL_PROFILES.JSON",
+    ],
 )
 async def test_a_settings_file_beside_the_downloads_is_never_handed_out(
     tmp_path: Path, name: str
 ) -> None:
     """The download directory may be the one the settings live in.
 
-    Then ``.env`` holds the API key, and the policy file says what is on.
-    Neither is listed, read by ``read_download`` or read as a resource,
-    under any spelling that reaches it.
+    Then ``.env`` holds the API key, the policy file says what is on, and the
+    saved tool profiles sit beside it. None is listed, read by
+    ``read_download`` or read as a resource, under any spelling that reaches
+    it.
     """
     (tmp_path / "a.pdf").write_bytes(PDF)
     (tmp_path / ".env").write_text("LXO_MCP_API_KEY=x\n", encoding="utf-8")
     (tmp_path / ".hidden.pdf").write_bytes(PDF)
     (tmp_path / "tools.json").write_text('{"read_download": true}', encoding="utf-8")
+    (tmp_path / "tool_profiles.json").write_text("{}", encoding="utf-8")
     server, provider = server_with(recorder(), download_path=tmp_path)
 
     assert [r.name for r in await server.list_resources()] == ["a.pdf"]
@@ -605,6 +664,15 @@ async def test_a_settings_file_beside_the_downloads_is_never_handed_out(
         await server.call_tool("read_download", {"uri": uri, "pdf_as": "file"})
     with pytest.raises(ResourceNotFoundError):
         await server.read_resource(uri)
+
+
+def test_the_clean_up_leaves_the_tool_profiles_alone(tmp_path: Path) -> None:
+    """Its name is a clean one ending in .json, which a download could have."""
+    _aged(tmp_path, ["tool_profiles.json", "a.pdf", "b.pdf"])
+
+    storage.prune(tmp_path, 1)
+
+    assert {p.name for p in tmp_path.iterdir()} == {"tool_profiles.json", "b.pdf"}
 
 
 async def test_a_directory_not_made_yet_lists_nothing_and_reads_nothing(

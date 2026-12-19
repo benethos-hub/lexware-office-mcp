@@ -46,6 +46,7 @@ __all__ = [
     "load_settings",
     "new_bearer_token",
     "plain_path",
+    "refuse_settings_directory",
 ]
 
 
@@ -385,13 +386,13 @@ def load_settings(
         setup_prompt=setup_prompt,
         late_key_file=late_key_file,
     )
-    _refuse_the_settings_directory(
+    refuse_settings_directory(
         settings, cwd, env_file, real=env is None, named=env_file is not None
     )
     return settings
 
 
-def _refuse_the_settings_directory(
+def refuse_settings_directory(
     settings: Settings,
     cwd: Path | None,
     env_file: Path | None,
@@ -411,6 +412,9 @@ def _refuse_the_settings_directory(
     when a file is named, and the policy file only in the real environment
     unless a setting names it. A directory that cannot be found or resolved
     is not compared.
+
+    ``load_settings`` calls it, and the command line again once
+    ``--tools-file`` has named a policy file the settings did not.
     """
     if settings.download_path is None:
         return

@@ -30,6 +30,7 @@ from typing import Any
 from .. import logbook
 from ..policy import json_text
 from ..settings.envfile import write_atomically
+from ..settings.locations import PROFILE_FILE_NAME
 from .stamp import now
 
 __all__ = [
@@ -40,7 +41,6 @@ __all__ = [
     "profile_file",
 ]
 
-PROFILE_FILE_NAME = "tool_profiles.json"
 
 # Long enough for "Steuerberater, nur lesend", short enough to stay one line
 # in a dropdown and one column in a table.

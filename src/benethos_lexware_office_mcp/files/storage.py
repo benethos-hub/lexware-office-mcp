@@ -26,7 +26,7 @@ from urllib.parse import unquote
 from .. import logbook
 from ..errors import ConfigError, LocalFileError, ValidationError
 from ..settings import Settings
-from ..settings.locations import TOOL_POLICY_NAME
+from ..settings.locations import PROFILE_FILE_NAME, TOOL_POLICY_NAME
 
 __all__ = [
     "CONTENT_TYPES",
@@ -160,11 +160,15 @@ def newest(directory: Path, *, downloads_only: bool = False) -> list[Path]:
 def _never_served(name: str) -> bool:
     """Whether ``name`` is a file the download tools never list or hand out.
 
-    A dot-file, such as ``.env``, and the policy file. The download directory
-    can be any directory, the one the settings live in included, and this
-    server never saves a download under either kind of name.
+    A dot-file, such as ``.env``, the policy file and the tool profiles saved
+    beside it. The download directory can be any directory, the one the
+    settings live in included, and this server never saves a download under
+    any of these names.
     """
-    return name.startswith(".") or name.casefold() == TOOL_POLICY_NAME
+    return name.startswith(".") or name.casefold() in (
+        TOOL_POLICY_NAME,
+        PROFILE_FILE_NAME,
+    )
 
 
 def _could_be_a_download(path: Path) -> bool:
@@ -338,21 +342,29 @@ def resolve(name: str, directory: Path) -> Path | None:
     for attempt in dict.fromkeys((_one_component(name), _one_component(unquote(name)))):
         if not attempt or _never_served(attempt):
             continue
-        candidate = (directory / attempt).resolve()
+        # A name the file system cannot take, too long for one, raises
+        # rather than being absent. It is not a download either way.
         try:
+            candidate = (directory / attempt).resolve()
             candidate.relative_to(base)
-        except ValueError:
+            if _never_served(candidate.name) or not candidate.is_file():
+                continue
+        except (OSError, ValueError):
             continue
-        if _never_served(candidate.name):
-            continue
-        if candidate.is_file():
-            return candidate
+        return candidate
     return None
 
 
 def _one_component(name: str) -> str:
-    """``name`` if it is a single path component as it stands, else empty."""
+    """``name`` if it is a single path component as it stands, else empty.
+
+    On Windows a colon names a stream of a file or a drive, and a trailing
+    dot or space is dropped by the file system, so each reaches a file the
+    listing calls by another name.
+    """
     if name in ("", ".", "..") or any(c in name for c in "/\\\x00"):
+        return ""
+    if os.name == "nt" and (":" in name or name.endswith((".", " "))):
         return ""
     return name
 

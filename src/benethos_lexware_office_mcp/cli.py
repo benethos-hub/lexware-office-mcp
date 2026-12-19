@@ -26,7 +26,14 @@ from .errors import ConfigError
 from .files import storage
 from .policy import Preset, ToolPolicy, known_tools, preset, writing
 from .server import build_server
-from .settings import LOG_LEVELS, LOOPBACK_NAMES, TRANSPORTS, Settings, load_settings
+from .settings import (
+    LOG_LEVELS,
+    LOOPBACK_NAMES,
+    TRANSPORTS,
+    Settings,
+    load_settings,
+    refuse_settings_directory,
+)
 from .settings.locations import (
     env_file_in_effect,
     env_file_to_write,
@@ -466,6 +473,12 @@ def _run(
             print(f"Not a file: {named}", file=sys.stderr)
             raise SystemExit(2)
         settings = dataclasses.replace(settings, tool_policy_path=named)
+        # The settings were checked before this file was known. `setup` is
+        # where such a directory is put right, so it still starts.
+        if args.command != "setup":
+            refuse_settings_directory(
+                settings, None, named_env, real=True, named=named_env is not None
+            )
 
     logbook.configure(args.log_level)
 
