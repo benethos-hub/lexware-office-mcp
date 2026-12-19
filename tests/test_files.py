@@ -723,13 +723,18 @@ async def test_a_settings_file_beside_the_downloads_is_never_handed_out(
         await server.read_resource(uri)
 
 
-def test_the_clean_up_leaves_the_tool_profiles_alone(tmp_path: Path) -> None:
-    """Its name is a clean one ending in .json, which a download could have."""
-    _aged(tmp_path, ["tool_profiles.json", "a.pdf", "b.pdf"])
+@pytest.mark.parametrize(
+    "settings", ["tools.json", "TOOLS.JSON", ".env", "tool_profiles.json"]
+)
+def test_the_clean_up_leaves_the_settings_alone(tmp_path: Path, settings: str) -> None:
+    """A policy file has a clean name ending in .json, which a download could
+    have, and only the rule for files never served keeps it from the count.
+    Each case alone, since a disk may not tell the two spellings apart."""
+    _aged(tmp_path, [settings, "a.pdf", "b.pdf"])
 
     storage.prune(tmp_path, 1)
 
-    assert {p.name for p in tmp_path.iterdir()} == {"tool_profiles.json", "b.pdf"}
+    assert {p.name for p in tmp_path.iterdir()} == {settings, "b.pdf"}
 
 
 async def test_a_directory_not_made_yet_lists_nothing_and_reads_nothing(
