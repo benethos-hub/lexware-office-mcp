@@ -337,8 +337,7 @@ class PolicyServer(MCPServer):
 
         **A withheld tool is refused first**, before the SDK checks the
         arguments: its refusal of an invalid call names the fields the tool
-        requires and quotes what was sent, which is the schema the policy
-        keeps from the caller. The answer is the one the guard each tool is
+        requires, which is the schema the policy keeps from the caller. The answer is the one the guard each tool is
         wrapped in gives a valid call.
 
         **``server_status`` is never asked about**, so neither a policy file
