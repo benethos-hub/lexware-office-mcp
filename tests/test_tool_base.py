@@ -154,7 +154,8 @@ def test_a_null_that_means_something_stays(schema: dict[str, object]) -> None:
 async def test_a_call_is_still_checked_against_the_full_argument_model() -> None:
     """The published schema is a copy, so validation does not depend on it."""
     server = build_server(Settings())
-    await server.list_tools()
-    tool = server._tool_manager.get_tool("get_deeplink")
+    listed = {tool.name: tool for tool in await server.list_tools()}
+    tool = server._tool_manager.get_tool("search_contacts")
     assert tool is not None
-    assert tool.parameters.get("title") == "get_deeplinkArguments"
+    assert '{"type": "null"}' in json.dumps(tool.parameters)
+    assert '"null"' not in json.dumps(listed["search_contacts"].input_schema)

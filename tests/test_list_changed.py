@@ -74,6 +74,9 @@ class Session:
 
 
 class Ctx:
+    # The handshake era, which every client spoke before 2026-07-28.
+    protocol_version = "2025-11-25"
+
     def __init__(self, session: Session) -> None:
         self.session = session
 

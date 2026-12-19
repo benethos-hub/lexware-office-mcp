@@ -15,6 +15,12 @@ housekeeping are out of scope here — design decisions live in
 
 ### Changed
 
+- **mcp 2.4.0**, the MCP SDK, for every installation: its window moves
+  to `~=2.4.0`, instead of `~=2.3.0`. Driven over stdio before and
+  after, the tool list, the prompts and every sentence this server
+  writes in an error come back byte for byte the same. An argument the
+  schema rejects is still refused as an error result, and the message
+  no longer repeats the value that was sent.
 - **platformdirs 4.16.0**, which resolves the per-user configuration
   and cache directories, for every installation: its window moves to
   `~=4.16.0`, instead of `~=4.15.1`. It refuses a null byte in an
