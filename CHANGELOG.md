@@ -13,6 +13,16 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-19
+
+A minor release, for a new setting and because an installation can trip
+over it: `LXO_MCP_SETUP_PORT` sets the port of the configuration
+interface, and a download directory that holds the policy file named
+with `--tools-file` now ends the start, as one named in the settings
+already did. Every tool has a title. mcp 2.4.0 answers a record as
+compact JSON and takes a text argument as text, and the download fences
+close the gaps a review found.
+
 ### Added
 
 - **Every tool has a title**, the name a client shows a person in its tool
@@ -2645,7 +2655,8 @@ subscriptions — see the roadmap in [SPECS.md](SPECS.md) section 16, along with
 the questions still open against the live API. The HTTP transport is planned
 for 0.2.0 and will ship with its own authentication in front of the API key.
 
-[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.7...HEAD
+[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.7...v0.13.0
 [0.12.7]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.6...v0.12.7
 [0.12.6]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.5...v0.12.6
 [0.12.5]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.4...v0.12.5
