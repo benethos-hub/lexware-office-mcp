@@ -19,7 +19,8 @@ JSON a `tools/list` answer is, twenty-six tools come to **43,780
 characters**, around 1,700 each, of which `server_status` is 773.
 The running figures, per tool and with a token estimate, are in
 [TOOL-SIZES.md](../TOOL-SIZES.md), which a script writes and a test holds
-current.
+current. The figures of this section are those of 2026-12-01, from before
+the titles of 2026-12-19 added 839 characters to the list.
 
 | Part | Characters | Share |
 |---|---|---|
@@ -73,9 +74,9 @@ client's list, such as "Create a contact" for `create_contact`. It is the
 tool's own `title`, which the protocol keeps for display, stated with
 `@titled` beside `@classify` and passed on by `register_tool`, which refuses
 a tool without one. Not `annotations.title` as well, which would be a second
-copy of the same words. The MCP Directory of Anthropic asks every tool for a
-title and the applicable hints, and this server meets it although a local
-server is not listed there.
+copy of the same words. Anthropic's Connectors Directory asks every tool for
+a title and the applicable hints, read 2026-12-19, and this server meets
+that although the directory takes no local server on its own.
 
 **An output schema is published where it says something.** The three file tools
 declare one, because a generic object schema tells the model nothing about
