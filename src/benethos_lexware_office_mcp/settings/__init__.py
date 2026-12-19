@@ -414,9 +414,10 @@ def refuse_settings_directory(
     """Refuse a download directory that is where the settings live.
 
     The configuration directory, the directory of the ``.env`` in effect,
-    or that of the policy file. The download tools never hand a settings
-    file out, but the clean-up deletes what looks like a download, and
-    ``tools.json`` does.
+    or that of the policy file. The download tools never list, hand out or
+    delete a dot-file, ``tools.json`` or ``tool_profiles.json``, see
+    ``files.storage``. This is the second line: a directory that holds the
+    settings is never used as a download directory at all.
 
     An injected ``env`` never touches the user's configuration directory,
     so the ``.env`` in effect is looked for only in the real environment or
