@@ -355,8 +355,15 @@ def resolve(name: str, directory: Path) -> Path | None:
 
 
 def _one_component(name: str) -> str:
-    """``name`` if it is a single path component as it stands, else empty."""
+    """``name`` if it is a single path component as it stands, else empty.
+
+    On Windows a colon names a stream of a file or a drive, and a trailing
+    dot or space is dropped by the file system, so each reaches a file the
+    listing calls by another name.
+    """
     if name in ("", ".", "..") or any(c in name for c in "/\\\x00"):
+        return ""
+    if os.name == "nt" and (":" in name or name.endswith((".", " "))):
         return ""
     return name
 

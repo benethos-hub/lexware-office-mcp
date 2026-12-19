@@ -96,6 +96,10 @@ housekeeping are out of scope here — design decisions live in
   live**, as the next start does. It wrote one in the folder of the
   `.env` it edits or of the policy file, said so, and the server then
   refused to start.
+- **On Windows, a download link finds only the file it names.** A name
+  with a colon reached a stream of a file or a path on a drive, and a
+  name ending in a dot or a space reached the file without that ending.
+  Each now answers that no such download exists.
 
 ## [0.12.7] - 2026-12-17
 

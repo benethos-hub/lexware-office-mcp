@@ -326,6 +326,28 @@ async def test_a_link_reads_only_the_file_it_names(tmp_path: Path, name: str) ->
         await server.read_resource(uri)
 
 
+@pytest.mark.skipif(os.name != "nt", reason="Windows spellings of a file name")
+@pytest.mark.parametrize(
+    "name",
+    [
+        "report.pdf:Zone.Identifier",
+        "report.pdf::$DATA",
+        "C:report.pdf",
+        "report.pdf.",
+        "report.pdf ",
+    ],
+)
+def test_a_windows_spelling_of_another_name_finds_nothing(
+    tmp_path: Path, name: str
+) -> None:
+    """A stream, a drive or a trimmed ending reached a file under a new name."""
+    (tmp_path / "report.pdf").write_bytes(PDF)
+    (tmp_path / "report.pdf:Zone.Identifier").write_text("[ZoneTransfer]")
+
+    assert storage.resolve(name, tmp_path) is None
+    assert storage.resolve("REPORT.PDF", tmp_path) is not None
+
+
 async def test_downloads_are_not_resources_while_no_download_tool_is_on(
     tmp_path: Path,
 ) -> None:
