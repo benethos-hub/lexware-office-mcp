@@ -1,8 +1,9 @@
 """What the tool modules share, and how each tool is registered.
 
 - the parameter aliases more than one tool module uses
-- ``register_tool``, which tidies a docstring into a description, derives
-  the MCP hints from a tool's classification and wraps the tool
+- ``titled``, the name a person reads for a tool, and ``register_tool``,
+  which tidies a docstring into a description, derives the MCP hints from a
+  tool's classification, passes the title on and wraps the tool
 - ``as_result``, which answers a record as text and structured content
 - ``logged``, the one line written per call
 - ``require_version`` and ``require_finalize_confirmed``, the checks a
@@ -20,7 +21,7 @@ import inspect
 import re
 import time
 from collections.abc import Awaitable, Callable
-from typing import Annotated, Any, NamedTuple, get_origin, get_type_hints
+from typing import Annotated, Any, NamedTuple, TypeVar, get_origin, get_type_hints
 
 import pydantic_core
 from mcp.server.mcpserver import MCPServer
@@ -47,7 +48,10 @@ __all__ = [
     "require_finalize_confirmed",
     "require_version",
     "tidy",
+    "titled",
 ]
+
+F = TypeVar("F", bound=Callable[..., Any])
 
 # Every list tool takes the same two parameters, and every parameter
 # description is sent to the model on every request. Declaring them once keeps
@@ -100,6 +104,24 @@ DocumentIdField = Annotated[
 # this server put on disk earlier. Everything else talks to Lexware, and the
 # two upload tools may fetch from another server first - open world twice.
 _CLOSED_WORLD = frozenset({"get_deeplink", "read_download"})
+
+# What a person reads for each tool in a client's list, stated beside
+# `@classify` where the tool is defined.
+_TITLES: dict[str, str] = {}
+
+
+def titled(title: str) -> Callable[[F], F]:
+    """Give a tool the name a person reads in a client's tool list.
+
+    The tool's own ``title``, the field the protocol keeps for display. The
+    function comes back unchanged.
+    """
+
+    def decorate(func: F) -> F:
+        _TITLES[func.__name__] = title
+        return func
+
+    return decorate
 
 
 def _annotations(name: str) -> ToolAnnotations | None:
@@ -227,9 +249,13 @@ def register_tool(server: MCPServer, func: Callable[..., Awaitable[Any]]) -> Non
     that whitespace forever. The docstring is tidied first, see :func:`tidy`.
     """
     tidy(func)
+    title = _TITLES.get(func.__name__)
+    if title is None:
+        raise TypeError(f"{func.__name__} has no title, give it @titled")
     tool = logged(guarded(func, policy_of(server)))
     record = _returns_record(func)
     server.tool(
+        title=title,
         annotations=_annotations(func.__name__),
         structured_output=False if record else None,
     )(as_result(tool) if record else tool)

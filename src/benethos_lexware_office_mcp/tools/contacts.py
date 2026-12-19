@@ -13,7 +13,14 @@ from ..records import formatting
 from ..records.payloads import contact_body
 from ..records.types import Address, ContactKind, Role, RoleFilter
 from ..settings import Settings
-from ._base import PageNumber, PageSize, VersionField, register_tool, require_version
+from ._base import (
+    PageNumber,
+    PageSize,
+    VersionField,
+    register_tool,
+    require_version,
+    titled,
+)
 
 __all__ = ["register"]
 
@@ -89,6 +96,7 @@ TaxNumber = Annotated[
 def register(server: MCPServer, settings: Settings, provider: ClientProvider) -> None:
     """Register the contact tools. The policy file decides the rest."""
 
+    @titled("Search contacts")
     @classify("read", "contacts")
     async def search_contacts(
         name: Annotated[
@@ -158,6 +166,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         )
         return formatting.contacts_page(payload)
 
+    @titled("Get a contact")
     @classify("read", "contacts")
     async def get_contact(contact_id: ContactId) -> dict[str, Any]:
         """Read one contact in full, by id.
@@ -172,6 +181,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         """
         return formatting.contact(await provider.get().contact(contact_id))
 
+    @titled("Create a contact")
     @classify("write", "contacts", "create", permanence="app")
     async def create_contact(
         kind: Annotated[
@@ -238,6 +248,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         )
         return formatting.compact_object(await provider.get().create_contact(body))
 
+    @titled("Update a contact")
     @classify("write", "contacts", "update")
     async def update_contact(
         contact_id: ContactId,

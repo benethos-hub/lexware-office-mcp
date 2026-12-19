@@ -68,6 +68,15 @@ decisions on them from a server it does not trust. Nothing here enforces
 anything - the policy file of [section 9](permissions.md#9-permission-model)
 does that, twice, and neither gate consults an annotation.
 
+**Every tool has a title since 2026-12-19**, the name a person reads in a
+client's list, such as "Create a contact" for `create_contact`. It is the
+tool's own `title`, which the protocol keeps for display, stated with
+`@titled` beside `@classify` and passed on by `register_tool`, which refuses
+a tool without one. Not `annotations.title` as well, which would be a second
+copy of the same words. The MCP Directory of Anthropic asks every tool for a
+title and the applicable hints, and this server meets it although a local
+server is not listed there.
+
 **An output schema is published where it says something.** The three file tools
 declare one, because a generic object schema tells the model nothing about
 `path` versus `uri`, see [section 13](errors-and-output.md#13-output-format).

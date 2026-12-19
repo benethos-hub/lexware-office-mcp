@@ -248,6 +248,11 @@ order fails the suite.
    `idempotentHint` from what you declare here, so a tool cannot tell the
    policy file one thing and a client another. The exception is a tool that
    answers without reaching the API: add it to `_CLOSED_WORLD` there.
+
+   **Give it a title with `@titled("...")` beside `@classify`**: the name a
+   person reads in a client's tool list, a verb and its object in sentence
+   case, such as "Create a contact". `register_tool` refuses a tool without
+   one.
 6. Record its API call cost in the tool table in docs/concept/tools.md
    section 8.
 7. Add offline tests. Never hit the network in the suite.

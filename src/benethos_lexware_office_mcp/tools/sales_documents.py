@@ -39,6 +39,7 @@ from ._base import (
     PageSize,
     register_tool,
     require_finalize_confirmed,
+    titled,
 )
 
 __all__ = ["register"]
@@ -47,6 +48,7 @@ __all__ = ["register"]
 def register(server: MCPServer, settings: Settings, provider: ClientProvider) -> None:
     """Register the sales document tools. The policy file decides the rest."""
 
+    @titled("Get a sales document")
     @classify("read", "sales_documents")
     async def get_sales_document(
         document_type: DocumentTypeField,
@@ -70,6 +72,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         )
         return formatting.sales_document(payload)
 
+    @titled("Get recurring invoice templates")
     @classify("read", "sales_documents")
     async def get_recurring_templates(
         template_id: Annotated[
@@ -116,6 +119,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
             await client.recurring_templates(page=page, size=size, sort=sort)
         )
 
+    @titled("Create a sales document")
     @classify("write", "sales_documents", "create", permanence="books")
     async def create_sales_document(
         document_type: Annotated[

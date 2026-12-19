@@ -47,6 +47,7 @@ from ._base import (
     register_tool,
     require_finalize_confirmed,
     require_version,
+    titled,
 )
 
 __all__ = ["register"]
@@ -76,6 +77,7 @@ Items = Annotated[
 def register(server: MCPServer, settings: Settings, provider: ClientProvider) -> None:
     """Register the voucher tools. The policy file decides the rest."""
 
+    @titled("Search vouchers and sales documents")
     @classify("read", "vouchers")
     async def search_vouchers(
         voucher_type: Annotated[
@@ -179,6 +181,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         )
         return formatting.vouchers_page(payload)
 
+    @titled("Get a bookkeeping voucher")
     @classify("read", "vouchers")
     async def get_voucher(
         voucher_id: Annotated[
@@ -228,6 +231,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
             )
         )
 
+    @titled("Get the payment status of a voucher")
     @classify("read", "vouchers")
     async def get_payments(voucher_id: VoucherId) -> dict[str, Any]:
         """Show whether a voucher has been paid, and what is still open.
@@ -242,6 +246,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         """
         return formatting.payments(await provider.get().payments(voucher_id))
 
+    @titled("Create a bookkeeping voucher")
     @classify("write", "vouchers", "create", permanence="books")
     async def create_voucher(
         voucher_type: Annotated[
@@ -345,6 +350,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         )
         return formatting.compact_object(await provider.get().create_voucher(body))
 
+    @titled("Update a bookkeeping voucher")
     @classify("write", "vouchers", "update")
     async def update_voucher(
         voucher_id: VoucherId,

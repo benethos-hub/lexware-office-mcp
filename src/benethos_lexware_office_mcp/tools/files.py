@@ -23,7 +23,13 @@ from ..policy import classify
 from ..records import formatting
 from ..records.types import RESOURCES, Delivered, Download, Format, PdfAs
 from ..settings import MAX_PDF_PAGES, Settings
-from ._base import DocumentIdField, DocumentTypeField, UploadSource, register_tool
+from ._base import (
+    DocumentIdField,
+    DocumentTypeField,
+    UploadSource,
+    register_tool,
+    titled,
+)
 
 __all__ = ["DOWNLOAD_TOOLS", "register"]
 
@@ -87,6 +93,7 @@ FormatField = Annotated[
 def register(server: MCPServer, settings: Settings, provider: ClientProvider) -> None:
     """Register the file tools. The policy file decides the rest."""
 
+    @titled("Download a stored file")
     @classify("read", "files")
     async def download_file(
         file_id: Annotated[
@@ -120,6 +127,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
             fallback=f"{file_id}.{file_format}",
         )
 
+    @titled("Download a sales document")
     @classify("read", "files")
     async def download_document(
         document_type: DocumentTypeField,
@@ -147,6 +155,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
             fallback=f"{document_type}-{document_id}.{file_format}",
         )
 
+    @titled("Read a downloaded file")
     @classify("read", "files")
     async def read_download(
         uri: Annotated[
@@ -223,6 +232,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         .replace("{limit}", str(MAX_PDF_PAGES))
     )
 
+    @titled("Upload a receipt as a new voucher")
     @classify("write", "files", "create", permanence="books")
     async def upload_file(
         source: UploadSource,
@@ -249,6 +259,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
             await provider.get().upload_file(content, name, content_type)
         )
 
+    @titled("Attach a file to a voucher")
     @classify("write", "files", "create", permanence="books")
     async def attach_file_to_voucher(
         voucher_id: Annotated[
