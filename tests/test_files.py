@@ -6,6 +6,7 @@ import logging
 import os
 import threading
 from pathlib import Path
+from urllib.parse import quote
 
 import pytest
 from mcp.server.mcpserver.exceptions import (
@@ -395,6 +396,40 @@ async def test_a_resource_is_read_off_the_event_loop(
 
     assert contents[0].content == PDF
     assert threads and threads[0] != threading.get_ident()
+
+
+def _climbs(secret: Path) -> list[str]:
+    return [
+        "inbox/../../secret.pdf",
+        "inbox%2F..%2F..%2Fsecret.pdf",
+        "inbox\\..\\..\\secret.pdf",
+        secret.as_posix(),
+        quote(secret.as_posix(), safe=""),
+    ]
+
+
+@pytest.mark.parametrize("index", range(5))
+async def test_a_name_without_a_leading_dot_cannot_climb_out(
+    tmp_path: Path, index: int
+) -> None:
+    """Every name that climbed out before started with a dot.
+
+    The rule for dot-files refused those first, so neither the check for
+    one path component nor the one for the directory was ever reached.
+    """
+    downloads = tmp_path / "downloads"
+    (downloads / "inbox").mkdir(parents=True)
+    secret = tmp_path / "secret.pdf"
+    secret.write_bytes(PDF)
+    name = _climbs(secret)[index]
+    server, provider = server_with(recorder(), download_path=downloads)
+    uri = f"lexware://download/{name}"
+
+    assert storage.resolve(name, downloads) is None
+    with pytest.raises(ToolError, match="No download with"):
+        await server.call_tool("read_download", {"uri": uri, "pdf_as": "file"})
+    with pytest.raises(ResourceNotFoundError):
+        await server.read_resource(uri)
 
 
 async def test_downloads_are_not_resources_while_no_download_tool_is_on(
