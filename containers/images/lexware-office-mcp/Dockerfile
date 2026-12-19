@@ -65,9 +65,10 @@ FROM python:3.15-slim@sha256:614f36057c9e5cc2d5e0f537d9e6986170e27bc010d05aefe96
 #
 # **The bearer token is not baked in, and must not be.** A secret in an image
 # is shared by everyone who pulls it. The server makes one on first start
-# instead - thirty-two random bytes, written into /config/.env, which is a
-# volume and therefore this installation's own. The configuration interface
-# shows it, because it has to be copied into a client to be of any use.
+# instead - forty-eight random bytes, see new_bearer_token, written into
+# /config/.env, which is a volume and therefore this installation's own. The
+# configuration interface shows it, because it has to be copied into a client
+# to be of any use.
 #
 # The API key is not baked in either. It belongs in /config/.env, which the
 # configuration interface writes - see the `setup` profile in compose.yaml.

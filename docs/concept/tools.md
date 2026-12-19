@@ -94,22 +94,21 @@ more than one and a half times the 628 of its own description.
 **What the generator emits and nobody reads is left out of the list.** Since
 2026-11-30 `published` in `server.py` makes a copy of each tool's schemas,
 which `PolicyServer.list_tools` sends and the permissions page measures. The
-copy drops the `title` pydantic writes for every field and model,
-"Voucher Date" for `voucher_date`, 4,474 characters that no client or model
-acts on. And it publishes an optional argument as its type with a null
-default rather than as an `anyOf` of that type and null, 86 pairs and 2,408
-characters, since the default already says the argument may be left out. Only
-where the default is null: `read_download`'s `max_pages` defaults to 10 and
-reads null as every page, so it keeps its pair. Neither copy is what a call
-is checked against: the SDK validates the arguments against the model it
-built from the signature, so an explicit null is still accepted. An output
-schema keeps its null branches, which say what an answer may hold. For the
-same reason the docstring of a model a schema embeds, such as `VoucherItem`,
-is one line, because pydantic sends it as the model's description: what was
-verified and why the model exists stand in a comment above the class. And
-`tidy` in `tools/_base.py` joins the lines a description is wrapped at in the
-source, so a paragraph reaches the client as one line and a sentence is not
-cut in two.
+copy drops the `title` pydantic writes for every field and model, "Voucher
+Date" for `voucher_date`, 4,474 characters that no client or model acts on.
+And it publishes an optional argument as its type with a null default rather
+than as an `anyOf` of that type and null, 86 pairs and 2,408 characters, since
+the default already says the argument may be left out. Only where the default
+is null: `read_download`'s `max_pages` defaults to 10 and reads null as every
+page up to 100, so it keeps its pair. Neither copy is what a call is checked
+against: the SDK validates the arguments against the model it built from the
+signature, so an explicit null is still accepted. An output schema keeps its
+null branches, which say what an answer may hold. For the same reason the
+docstring of a model a schema embeds, such as `VoucherItem`, is one line,
+because pydantic sends it as the model's description: what was verified and
+why the model exists stand in a comment above the class. And `tidy` in
+`tools/_base.py` joins the lines a description is wrapped at in the source, so
+a paragraph reaches the client as one line and a sentence is not cut in two.
 
 **The six structured tools carry close to half of it.**
 `create_sales_document` (4,024), `create_voucher` (3,277), `create_contact`

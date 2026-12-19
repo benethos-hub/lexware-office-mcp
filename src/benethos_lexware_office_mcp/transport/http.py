@@ -192,9 +192,10 @@ def bearer_ready(settings: Settings, env_path: Path) -> Settings:
 
     A generated one is written into the settings file first, where that was
     asked for. A container has no one to type a secret before it starts, and
-    refusing to run would only invite a memorable one. Thirty-two random
-    bytes beat any of those, so where something is deployed rather than
-    launched by hand the server makes one and keeps it in the file it reads.
+    refusing to run would only invite a memorable one. Forty-eight random
+    bytes, see ``new_bearer_token``, beat any of those, so where something
+    is deployed rather than launched by hand the server makes one and keeps
+    it in the file it reads.
 
     Nowhere else, and never silently: writing into a file a person maintains
     is not something to do unasked, and the value never reaches the log. The

@@ -1,11 +1,11 @@
 """What each tool costs in the model's context, measured rather than guessed.
 
 Every enabled tool is sent to the model on **every** request, name, schemas
-and description together. Section 8 of docs/concept/tools.md measures the whole list at
-around two thousand characters per tool, and the six structured writing tools
-carry half of it. That is the number this interface puts next to the checkbox:
-switching a tool on is a permission decision and a budget decision at the same
-time, and the second one is invisible everywhere else.
+and description together. docs/concept/tools.md section 8 carries the dated
+measurement of the whole list. Each tool's share of it is the number this
+interface puts next to the checkbox: switching a tool on is a permission
+decision and a budget decision at the same time, and the second one is
+invisible everywhere else.
 
 Measured the way the tool list is actually serialized — compact JSON, aliases
 applied, empty fields dropped — so it is the same figure the CLAUDE.md
@@ -23,7 +23,7 @@ from ..settings import Settings
 __all__ = ["CHARS_PER_TOKEN", "estimate_tokens", "tool_costs"]
 
 # The list is JSON with long identifiers in it, which tokenizes worse than
-# prose. Deliberately a range rather than a number: counting exactly would
+# prose. Deliberately an estimate rather than a count: counting exactly would
 # mean shipping a tokenizer to answer a question that only ever informs a
 # judgement about whether a tool is worth its place.
 CHARS_PER_TOKEN = 3.5

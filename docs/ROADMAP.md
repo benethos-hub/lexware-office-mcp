@@ -56,9 +56,9 @@ Built, tested offline and exercised against a live test account:
   leaving their tools and prompts to the server, see
   [section 8](concept/tools.md#8-tools)
 - **a container image and two Compose folders**, two stages, non-root,
-  180 MB on 2026-11-30, on Python 3.15.2. The server on a loopback-published
-  port and the configuration interface behind a `setup` profile on the same
-  volume. A bearer token made on first start rather than baked in, and a
+  180 MB measured on 2026-11-30, on Python 3.15.3 since 0.12.4. The server
+  on a loopback-published port and the configuration interface behind a
+  `setup` profile on the same volume. A bearer token made on first start rather than baked in, and a
   process that ends when its settings file changes so the new ones take
   effect.
   `containers/production/` runs the
@@ -696,7 +696,8 @@ reasoning is what the interface is answerable to.
 - **A small local configuration interface.** **Chosen and built.** See
   [section 7.1](concept/configuration-interface.md#71-the-configuration-interface).
   It grew two things beyond the sketch: the context cost of each tool, and
-  permission profiles with an export that carries them to another machine.
+  permission profiles. The export of the policy file carries the permissions
+  to another machine, and the profiles stay where they were written.
 - **A read-only diagnostic** as a smaller version of the same idea. **Built
   as the overview page** rather than as a separate command: every candidate
   file, whether it exists, which value won and where it came from, without

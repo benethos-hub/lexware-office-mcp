@@ -8,9 +8,10 @@ HTTP transport, which MCP has deprecated. The same entry point
 writes the policy file with ``--tools``, prints the settings sample, and serves
 the configuration interface with ``setup``.
 
-Everything a command prints goes to stderr. Under stdio stdout is the
-JSON-RPC stream, and a command that shares an entry point with the server
-does not learn a different habit.
+Everything a command prints goes to stderr, but for ``--settings-sample``,
+``--help`` and ``--version``, which print what was asked for to stdout. Under
+stdio stdout is the JSON-RPC stream, and a command that shares an entry point
+with the server does not learn a different habit.
 """
 
 from __future__ import annotations
@@ -66,8 +67,8 @@ the configuration interface:
   Serves four pages on 127.0.0.1 and opens a browser: where the
   installation stands, the API key and the connection test, one checkbox
   per tool with what it costs the model in context, and the settings with
-  where each comes from. It writes the same files
-  this command line does, so the two can be used interchangeably.
+  where each comes from. It writes the same files this command line does,
+  so the two can be used interchangeably.
 
   Binds 127.0.0.1, answers only when a browser addresses it as 127.0.0.1 or
   localhost, and asks for the start code it writes to stderr with the

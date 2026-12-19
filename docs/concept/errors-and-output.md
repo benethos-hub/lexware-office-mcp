@@ -16,7 +16,7 @@ Part of the [concept](../CONCEPT.md): sections 12 to 13.
 | 5xx, network | `UpstreamError` | short, no traceback. On a POST, on a PUT or DELETE that ran out of retries, and on any write whose 2xx answer cannot be read, it says the outcome is unknown |
 | — (local disk) | `LocalFileError` | a download or upload the machine refused: the operating system's reason, never a path |
 | — (upload URL) | `ValidationError`, `UpstreamError` | a URL no prefix of `LXO_MCP_UPLOAD_URLS` covers, or none allowed at all, and that nothing was requested. A file too large, of a type the API does not take, or named as another type, as for a file on disk. A status other than 200, a redirect among them, by its number and never with the page that came with it, a fetch past 30 seconds, no connection - each by the host alone, and that nothing was sent to Lexware |
-| — (policy) | `PermissionDeniedError` | a tool the policy file does not enable, called by a client whose tool list predates the change. Refused before its arguments are checked, since the SDK's refusal of invalid ones names the fields the tool requires and quotes what was sent |
+| — (policy) | `PermissionDeniedError` | a tool the policy file does not enable, called by a client whose tool list predates the change. Refused before its arguments are checked, since the SDK's refusal of invalid ones names the fields the tool requires |
 | — (arguments) | `ToolError` | an argument the tool does not take, by its name when it looks like one and as `?` otherwise, and that nothing was sent. The SDK builds each argument model to drop what it does not know, so such a call ran without the filter and answered as if it had, which is how `only_open` hid paid vouchers (issue #95). Refused only for a tool the policy allows, so a withheld one says nothing about its schema |
 | — (settings) | `ConfigError` | no API key, said with the command that sets one, over stdio the prompt that opens it as well unless `LXO_MCP_SETUP_PROMPT` withholds it, and that a key saved there is used from the next call - never with a path, also when the file a key is saved to cannot be read, which stderr names instead. At startup the same class ends the process in one line |
 
@@ -64,8 +64,8 @@ the difference is a message this server never composed, in a path it does not
 expect to reach. The floor moved to 2.2.0 on 2026-10-19 for a different
 reason, GHSA-84m7-p3x7-pcfv: before 2.2.0 a stateful Streamable HTTP server
 never reclaimed its sessions, and this server serves that transport in
-stateful mode. On 2026-11-07 it moved to 2.3.x, when every runtime
-dependency took a patch window. The 2.0.0 behaviour is no longer
+stateful mode. On 2026-11-07 it moved to a patch window, 2.3.x then, as
+every runtime dependency did. The 2.0.0 behaviour is no longer
 installable.
 
 ### 12.1 Why `ToolError` derives from the SDK's
@@ -340,7 +340,8 @@ says how to look.
   For **resources** the same binding announces `resources.listChanged`
   since 2026-10-16, and `PolicyServer.call_tool` sends
   `notifications/resources/list_changed` to every client when a tool's
-  answer carries a download link, which is the one moment the list grows.
+  answer carries a download link and the list differs from the one last
+  told, which is the one moment the list grows.
   The answer decides rather than the tool's name, so a tool added later that
   saves a file is covered by what it returns. The watcher of
   [section 9.2](permissions.md#92-the-policy) looks at the directory as well,

@@ -51,7 +51,7 @@ orderconfirmation (order-confirmation), deliverynote (delivery-note) and \
 downpaymentinvoice (down-payment-invoice), and voucher for the bookkeeping \
 types.
 
-Four API calls at most, plus one per page of the search.
+Three API calls after the search, which costs one per page.
 
 Then report in this order. What it is: type, status, number, date and due \
 date, and for a quotation its `expirationDate`. Who: the contact with name, \

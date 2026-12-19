@@ -349,9 +349,10 @@ is answered by `_handle_call_tool`, which turns a return value into a result
 and an exception into an `is_error` result. The suite exercises the success
 path of that conversion in `tests/test_stdio.py` and nothing else.
 `tests/stdio_check.py` asserts the rest without a key: the tool list with its
-annotations, and that a disabled tool, an unknown argument and an argument of
-the wrong type each come back as an error result carrying this server's
-sentence. `uv run python tests/stdio_check.py` runs it on the checkout, and
+annotations, that a disabled tool and an unknown argument each come back as an
+error result carrying this server's sentence, and that an argument of the
+wrong type comes back as an error result naming the field rather than as a
+crash. `uv run python tests/stdio_check.py` runs it on the checkout, and
 `freshness.yml` runs it daily and after every run of Publish on the newest
 versions the ranges allow and on the published package. When `mcp` moves,
 drive the server the same way by hand as well - send `initialize`,

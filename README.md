@@ -417,7 +417,8 @@ one call per 250 vouchers. **Contact overview** needs `search_contacts`,
 **Duplicate contacts** needs `search_contacts` and `search_vouchers`, one
 call per 250 contacts and one per member of a group.
 **Due dates ahead** needs `search_vouchers` and `get_recurring_templates`,
-one call per 250 open documents and one per template it reads, ten at most.
+one call per 250 open documents, one for the list of templates and one per
+template it reads, ten at most.
 **Receipts to check** needs `search_vouchers`, `get_voucher`,
 `download_file` and `read_download`, and `get_contact` where a voucher names
 a contact, two or three calls per receipt.
@@ -1050,12 +1051,12 @@ search — except under `setup`, which exists partly to create one.
 | `LXO_MCP_HTTP_PATH` | URL path the transport serves on | `/mcp` |
 | `LXO_MCP_SETUP_PORT` | Port of the configuration interface, for `setup` and the prompt that opens it. A container names its port on the command line | `8771` |
 | `LXO_MCP_ALLOWED_HOSTS` | `Host` values to accept besides loopback, comma separated | — |
-| `LXO_MCP_GENERATE_BEARER_TOKEN` | Make a token at startup if none is set and write it to the settings file | off |
-| `LXO_MCP_EXIT_ON_CONFIG_CHANGE` | End the process when the settings file changes, for something that restarts it | off |
+| `LXO_MCP_GENERATE_BEARER_TOKEN` | Make a token at the start of an HTTP transport if none is set and write it to the settings file. Ignored under stdio | off |
+| `LXO_MCP_EXIT_ON_CONFIG_CHANGE` | End an HTTP transport's process when the settings file changes, for something that restarts it. Ignored under stdio | off |
 
-Every setting above is in use. `LXO_MCP_PAGE_SIZE` is capped at 250, which is
-the lowest page size any endpoint accepts, and a larger value is refused at
-startup rather than turning into an API error later. `search_articles` asks
+Every setting above is in use. `LXO_MCP_PAGE_SIZE` is capped at 250, the
+lowest ceiling of any list endpoint, and a larger value is refused at startup
+rather than turning into an API error later. `search_articles` asks
 for at least 25 whatever it says, because that endpoint refuses less.
 
 ## Transport

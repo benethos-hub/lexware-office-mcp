@@ -74,10 +74,10 @@ def update_env_file(
     ``export`` lines included. Comments, blank lines, ordering and every
     setting named in neither survive untouched.
 
-    A value is written as it was given. Nothing here quotes or escapes,
-    because the settings this project has are keys, URLs, paths and numbers,
-    and a value that would need quoting is a mistake worth seeing rather than
-    hiding. **A line break is refused outright**, key or value: written as
+    A value is written as it was given. A caller whose value may start and
+    end with the same quote mark passes it through :func:`literal` first, as
+    the settings page does for the upload directories. **A line break is
+    refused outright**, key or value: written as
     given it would end the line, and whatever followed would be a setting of
     its own - ``LXO_MCP_API_KEY`` included, which the interface otherwise
     only writes after checking it.
