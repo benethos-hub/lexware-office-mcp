@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, get_args
 
 import pytest
+from mcp import Client
 from mcp.shared.exceptions import MCPError
 from mcp.types import INVALID_PARAMS
 
@@ -154,6 +155,30 @@ def test_an_unknown_prompt_is_refused_without_repeating_its_name() -> None:
 
     assert excinfo.value.code == INVALID_PARAMS
     assert "<img" not in excinfo.value.message
+
+
+async def test_an_undeclared_argument_is_refused_by_its_name_alone(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Through a client, since the line it left was the dispatcher's.
+
+    Passed on, the argument failed inside the SDK, which logged a traceback
+    holding the value and answered with an internal error.
+    """
+    caplog.set_level(logging.DEBUG)
+    async with Client(build_server(Settings())) as client:
+        with pytest.raises(MCPError) as excinfo:
+            await client.get_prompt(
+                "open_items", {"zzz": "Zwetschgenhain", "<b>": "Zwetschgenhain"}
+            )
+
+    assert excinfo.value.code == INVALID_PARAMS
+    assert excinfo.value.message == (
+        "open_items takes no argument ?, zzz, so nothing was rendered. "
+        "prompts/list says which arguments it takes."
+    )
+    assert "Zwetschgenhain" not in caplog.text
+    assert not [r for r in caplog.records if r.exc_info]
 
 
 # -- what the text names ----------------------------------------------------------

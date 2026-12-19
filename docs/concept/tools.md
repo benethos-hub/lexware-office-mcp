@@ -372,7 +372,10 @@ by `PolicyServer` before anything is rendered, and answered with invalid
 parameters and no log line. The SDK answers both as invalid parameters
 itself since mcp 2.4.0, but repeats the name a client sent and counts an
 empty string as given. Here an empty string counts as left out, and the
-name a client sent is not repeated.
+name a client sent is not repeated. An argument the prompt does not
+declare is refused the same way, by its name and never its value: passed
+on, it failed inside the SDK, which wrote the value into a traceback on
+stderr and answered with an internal error.
 
 `missing_receipts` reads the rhythm from the voucher list alone, so it costs
 one call per 250 vouchers of the twelve months before the period and the

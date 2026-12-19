@@ -64,6 +64,12 @@ housekeeping are out of scope here — design decisions live in
   was still looking at the directory, both announced the same download,
   so a client was told twice and could list the resources twice. Now
   whichever looks second finds the download already announced.
+- **A prompt argument the prompt does not declare is refused by its
+  name.** A request for `open_items` with an argument it does not take
+  was answered with an internal error, and the log carried a traceback
+  holding the value that was sent. It is now answered as invalid
+  parameters, naming the argument and never its value, and nothing is
+  logged.
 
 ## [0.12.7] - 2026-12-17
 
