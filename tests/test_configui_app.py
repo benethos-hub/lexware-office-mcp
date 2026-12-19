@@ -1149,6 +1149,24 @@ def test_the_check_can_be_skipped(
     )
 
 
+def test_a_save_says_when_a_variable_still_overrides_it(
+    browser: Browser, installation: Installation, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Saved, and the server still reads the variable: the person is told."""
+    monkeypatch.setattr(
+        probe, "check", lambda settings, **_: pytest.fail("must not ask the API")
+    )
+    monkeypatch.setenv("LXO_MCP_API_KEY", "from-the-environment")
+
+    _, body, _ = browser.post("/credentials", {"api_key": "offline", "unchecked": "1"})
+
+    assert "LXO_MCP_API_KEY=offline" in installation.env_path.read_text(
+        encoding="utf-8"
+    )
+    assert "Achtung: eine Umgebungsvariable setzt" in note(body)
+    assert "weiterhin außer Kraft" in note(body)
+
+
 def test_the_connection_test_reports_the_account(browser: Browser) -> None:
     _, body, _ = browser.post("/check", {})
 
