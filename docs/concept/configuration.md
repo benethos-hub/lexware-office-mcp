@@ -29,6 +29,7 @@ Part of the [concept](../CONCEPT.md): sections 7 and 7.2.
 | `LXO_MCP_HTTP_HOST` | Address to bind for an HTTP transport. Anything but loopback is said on stderr. | `127.0.0.1` |
 | `LXO_MCP_HTTP_PORT` | Port to bind. | `8770` |
 | `LXO_MCP_HTTP_PATH` | URL path the HTTP transport serves on. | `/mcp` |
+| `LXO_MCP_SETUP_PORT` | Port of the configuration interface, see [section 7.1](configuration-interface.md#71-the-configuration-interface), for `setup` and for the prompt that opens it, which read the same setting and so agree. `--port` wins for a `setup` started by hand. A container names its port on the command line instead. | `8771` |
 | `LXO_MCP_ALLOWED_HOSTS` | `Host` values the DNS-rebinding guard accepts besides the loopback names, comma separated. | — |
 | `LXO_MCP_EXIT_ON_CONFIG_CHANGE` | End the process when the settings file changes, for something that restarts it, see [section 6](transport.md#6-transport-and-runtime). | off |
 

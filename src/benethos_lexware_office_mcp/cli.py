@@ -262,7 +262,7 @@ def _parse_args(argv: list[str] | None, defaults: Settings) -> argparse.Namespac
         metavar="N",
         help=(
             f"port to bind (default: {defaults.http_port} for a transport, "
-            f"{configui.DEFAULT_PORT} for setup)"
+            f"{defaults.setup_port} for setup)"
         ),
     )
     parser.add_argument(
@@ -491,7 +491,7 @@ def _run(
             settings,
             env_file_to_write(named_env),
             host=args.host or configui.DEFAULT_HOST,
-            port=args.port or configui.DEFAULT_PORT,
+            port=args.port or settings.setup_port,
             open_browser=not args.no_browser,
             tools_file_named=bool(args.tools_file),
             public_port=args.public_port,
@@ -537,7 +537,7 @@ def _run(
         if settings.offers_setup_prompt():
             offer_setup(
                 server,
-                port=configui.DEFAULT_PORT,
+                port=settings.setup_port,
                 env_file=named_env,
                 tools_file=settings.tool_policy_path if args.tools_file else None,
             )

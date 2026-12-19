@@ -8,9 +8,10 @@ Part of the [concept](../CONCEPT.md): section 7.1.
 `127.0.0.1:8771` and opens a browser. **The port is one above the HTTP
 transport's**, since 2026-10-08: both used `8770`, so `setup` beside a server
 on its default port ended with "in use", and no document said why. The
-Compose files already published the two that way. It writes the same `.env`
-and `tools.json` the command line does, so the two are interchangeable and
-neither owns the files.
+Compose files already published the two that way. `LXO_MCP_SETUP_PORT`
+names another, since 2026-12-19, for a machine where that one is taken. It
+writes the same `.env` and `tools.json` the command line does, so the two are
+interchangeable and neither owns the files.
 
 **It is never part of the MCP server.** That process speaks JSON-RPC over
 stdio and stdout belongs to the protocol. This is a separate command, started
@@ -21,8 +22,13 @@ modules and nothing else.
 2026-10-10. It offers an MCP prompt, `open_setup`, titled "Set up Lexware
 Office", and picking it in the client starts `setup` as a detached process
 with no hold on stdout, which opens the browser signed in. When the
-port already answers it starts nothing. The reason is a client that runs the
-server where nothing else can reach it: measured in a Windows Sandbox with
+port already answers it starts nothing, and it takes whatever answers there
+for the interface: another program on that port, a `setup` of a second
+installation among them, is reported as the interface being open, while
+its start code went to another terminal. One setup port per machine is the
+design, and `LXO_MCP_SETUP_PORT` names another when that one is taken. The
+reason the server starts it at all is a client that runs the server where
+nothing else can reach it: measured in a Windows Sandbox with
 Claude Desktop from the Store, a server installed as a desktop extension runs
 on a Python inside the app's container, and both the console script and the
 `python.exe` of its environment fail when started from outside, because the

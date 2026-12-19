@@ -13,6 +13,7 @@ from benethos_lexware_office_mcp.settings import (
     DEFAULT_APP_BASE_URL,
     DEFAULT_BASE_URL,
     DEFAULT_BURST,
+    DEFAULT_HTTP_PORT,
     DEFAULT_PAGE_SIZE,
     DEFAULT_RATE,
     MAX_PAGE_SIZE,
@@ -253,6 +254,13 @@ def test_a_port_past_the_last_one_is_refused_as_a_setting() -> None:
     with pytest.raises(ConfigError, match="LXO_MCP_HTTP_PORT must be at most 65535"):
         load_settings({"LXO_MCP_HTTP_PORT": "70000"})
     assert load_settings({"LXO_MCP_HTTP_PORT": "65535"}).http_port == 65535
+
+
+def test_the_setup_port_is_a_setting_one_above_the_transport_by_default() -> None:
+    assert load_settings({}).setup_port == DEFAULT_HTTP_PORT + 1
+    assert load_settings({"LXO_MCP_SETUP_PORT": "8899"}).setup_port == 8899
+    with pytest.raises(ConfigError, match="LXO_MCP_SETUP_PORT must be at most 65535"):
+        load_settings({"LXO_MCP_SETUP_PORT": "70000"})
 
 
 def test_unknown_log_level_falls_back_rather_than_failing() -> None:

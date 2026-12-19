@@ -116,6 +116,18 @@ def test_setup_and_the_transport_do_not_share_a_default_port(
     assert configui.DEFAULT_PORT != DEFAULT_HTTP_PORT
 
 
+def test_the_setup_port_setting_moves_setup_unless_the_command_line_names_one(
+    started: list[dict[str, Any]], tmp_path: Path
+) -> None:
+    env = tmp_path / ".env"
+    env.write_text("LXO_MCP_SETUP_PORT=8899\n", encoding="utf-8")
+
+    cli.main(["setup", "--env-file", str(env), "--no-browser"])
+    cli.main(["setup", "--env-file", str(env), "--no-browser", "--port", "9999"])
+
+    assert [call["port"] for call in started] == [8899, 9999]
+
+
 def test_setup_can_name_the_port_its_address_is_reached_on(
     started: list[dict[str, Any]], tmp_path: Path
 ) -> None:

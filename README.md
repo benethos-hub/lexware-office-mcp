@@ -1048,6 +1048,7 @@ search — except under `setup`, which exists partly to create one.
 | `LXO_MCP_HTTP_HOST` | Address to bind for an HTTP transport | `127.0.0.1` |
 | `LXO_MCP_HTTP_PORT` | Port to bind | `8770` |
 | `LXO_MCP_HTTP_PATH` | URL path the transport serves on | `/mcp` |
+| `LXO_MCP_SETUP_PORT` | Port of the configuration interface, for `setup` and the prompt that opens it. A container names its port on the command line | `8771` |
 | `LXO_MCP_ALLOWED_HOSTS` | `Host` values to accept besides loopback, comma separated | — |
 | `LXO_MCP_GENERATE_BEARER_TOKEN` | Make a token at startup if none is set and write it to the settings file | off |
 | `LXO_MCP_EXIT_ON_CONFIG_CHANGE` | End the process when the settings file changes, for something that restarts it | off |
