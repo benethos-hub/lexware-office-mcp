@@ -1,7 +1,15 @@
-"""Shared registration helper for the tool modules.
+"""What the tool modules share, and how each tool is registered.
+
+- the parameter aliases more than one tool module uses
+- ``register_tool``, which tidies a docstring into a description, derives
+  the MCP hints from a tool's classification and wraps the tool
+- ``as_result``, which answers a record as text and structured content
+- ``logged``, the one line written per call
+- ``require_version`` and ``require_finalize_confirmed``, the checks a
+  writing tool runs before it reaches the API
 
 Its own module rather than ``tools/__init__``, because the package init
-imports every tool module and those modules need this helper — importing it
+imports every tool module and those modules need this one — importing it
 from the init would close the circle.
 """
 
