@@ -417,7 +417,8 @@ one call per 250 vouchers. **Contact overview** needs `search_contacts`,
 **Duplicate contacts** needs `search_contacts` and `search_vouchers`, one
 call per 250 contacts and one per member of a group.
 **Due dates ahead** needs `search_vouchers` and `get_recurring_templates`,
-one call per 250 open documents and one per template it reads, ten at most.
+one call per 250 open documents, one for the list of templates and one per
+template it reads, ten at most.
 **Receipts to check** needs `search_vouchers`, `get_voucher`,
 `download_file` and `read_download`, and `get_contact` where a voucher names
 a contact, two or three calls per receipt.
