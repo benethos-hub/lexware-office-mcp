@@ -97,9 +97,38 @@ async def until(condition: Callable[[], bool], within: float = 2.0) -> bool:
     return condition()
 
 
-async def turns(count: int = 8) -> None:
-    """Let the watcher take ``count`` turns, for a test that expects nothing."""
-    await asyncio.sleep(count * server_module.POLICY_POLL_SECONDS)
+async def turns(server: Any, count: int = 8, within: float = 5.0) -> None:
+    """Let the watcher take ``count`` more turns, for a test that expects nothing.
+
+    Counted rather than timed: a fixed sleep passed on a stalled runner
+    without a turn having run, and a test of silence then checked nothing.
+    """
+    taken = _counted_turns(server)
+    goal = taken[0] + count
+    assert await until(lambda: taken[0] >= goal, within), (
+        f"the watcher took {taken[0] - goal + count} of {count} turns"
+    )
+
+
+def _counted_turns(server: Any) -> list[int]:
+    """How many turns the watcher of ``server`` has finished, counted from now."""
+    counter: list[int] | None = getattr(server, "_turns_taken", None)
+    if counter is not None:
+        return counter
+    taken = [0]
+    turn = server._turn
+
+    async def counting() -> None:
+        try:
+            await turn()
+        finally:
+            taken[0] += 1
+
+    # The watcher looks the method up on every turn, so the instance's own
+    # attribute is the one it calls from the next turn on.
+    server._turn = counting
+    server._turns_taken = taken
+    return taken
 
 
 # -- the announcement -------------------------------------------------------
@@ -169,7 +198,7 @@ async def test_writing_the_same_flags_again_is_not_a_change(policy: Path) -> Non
     try:
         for _ in range(3):
             ToolPolicy(policy).save(preset("read-only"))
-            await turns(3)
+            await turns(server, 3)
 
         assert session.told == 0
     finally:
@@ -328,12 +357,15 @@ async def test_a_client_that_only_calls_is_told_as_well(tmp_path: Path) -> None:
     """Claude Desktop calls from a second process that never lists."""
     server, _ = server_with(recorder(), download_path=tmp_path)
     session = Session()
-    await server._handle_call_tool(
-        Ctx(session),
-        CallToolRequestParams(name="download_file", arguments={"file_id": FILE_ID}),
-    )
+    try:
+        await server._handle_call_tool(
+            Ctx(session),
+            CallToolRequestParams(name="download_file", arguments={"file_id": FILE_ID}),
+        )
 
-    assert session.downloads == 1
+        assert session.downloads == 1
+    finally:
+        await server.stop_watching()
 
 
 async def test_a_download_told_at_once_is_not_told_again(tmp_path: Path) -> None:
@@ -343,34 +375,46 @@ async def test_a_download_told_at_once_is_not_told_again(tmp_path: Path) -> None
     await server._handle_list_tools(Ctx(session), None)
     try:
         await server.call_tool("download_file", {"file_id": FILE_ID})
-        await turns()
+        await turns(server)
 
         assert session.downloads == 1
     finally:
         await server.stop_watching()
 
 
+@pytest.mark.parametrize("delay", ["before", "after"])
 async def test_a_download_is_told_once_while_the_watcher_scans(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, delay: str
 ) -> None:
     """The call and the watcher both look at the directory, one of them tells.
 
-    A scan runs off the event loop, so a watcher turn could see the new file
-    while the call was still scanning, compare it with the list from before,
-    and tell as well. A slow scan holds that window open.
+    A scan runs off the event loop. Only the watcher's first one is slow,
+    and the call writes its download while that scan is still out. Slow
+    after the listing, the watcher comes back with the list from before the
+    file, which the lock keeps it from comparing while the call tells. Slow
+    before it, the watcher notes the new file without telling, and the call
+    compares with the list as told rather than as seen.
     """
     scan = resources.names
+    calls: list[int] = []
 
-    def slow(*args: Any, **kwargs: Any) -> tuple[str, ...]:
-        time.sleep(0.1)
+    def first_slow(*args: Any, **kwargs: Any) -> tuple[str, ...]:
+        calls.append(1)
+        if len(calls) > 1:
+            return scan(*args, **kwargs)
+        if delay == "before":
+            found = scan(*args, **kwargs)
+            time.sleep(0.3)
+            return found
+        time.sleep(0.3)
         return scan(*args, **kwargs)
 
-    monkeypatch.setattr(resources, "names", slow)
+    monkeypatch.setattr(resources, "names", first_slow)
     server, _ = server_with(recorder(), download_path=tmp_path)
     session = Session()
     await server._handle_list_tools(Ctx(session), None)
     try:
-        await asyncio.sleep(0.3)
+        await asyncio.sleep(0.05)
         await server.call_tool("download_file", {"file_id": FILE_ID})
         await asyncio.sleep(0.5)
 
@@ -390,7 +434,7 @@ async def test_a_file_written_by_another_hand_is_noticed(tmp_path: Path) -> None
     session = Session()
     await server._handle_list_resources(Ctx(session), None)
     try:
-        await turns(3)
+        await turns(server, 3)
         assert session.downloads == 0
         (tmp_path / "by-another-process.pdf").write_bytes(b"%PDF-1.4")
 
@@ -420,7 +464,7 @@ async def test_a_failed_look_costs_one_turn_not_the_watcher(
     monkeypatch.setattr(server_module.resources, "names", names)
     await server._handle_list_resources(Ctx(session), None)
     try:
-        await turns(3)
+        await turns(server, 3)
         arrived.write_bytes(b"%PDF-1.4")
 
         assert await until(lambda: session.downloads == 1)
@@ -442,8 +486,10 @@ async def test_with_the_file_tools_off_a_new_file_tells_nobody(
     session = Session()
     await server._handle_list_tools(Ctx(session), None)
     try:
+        # After the first look, or that look would see the file already.
+        await turns(server, 3)
         (downloads / "by-another-process.pdf").write_bytes(b"%PDF-1.4")
-        await turns()
+        await turns(server)
 
         assert session.downloads == 0
     finally:
@@ -492,7 +538,7 @@ async def test_a_directory_that_stays_the_same_tells_nobody(tmp_path: Path) -> N
         CallToolRequestParams(name="download_file", arguments={"file_id": FILE_ID}),
     )
     try:
-        await turns()
+        await turns(server)
 
         assert session.downloads == 1
         assert session.told == 0

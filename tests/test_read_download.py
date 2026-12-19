@@ -526,7 +526,7 @@ async def test_a_uri_cannot_climb_out_of_the_download_directory(
     handler = recorder()
     server, provider = server_with(handler, download_path=tmp_path)
 
-    with pytest.raises(ToolError):
+    with pytest.raises(ToolError, match="No download with"):
         await server.call_tool(
             "read_download", {"uri": "lexware://download/../secret.pdf"}
         )

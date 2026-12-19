@@ -560,6 +560,19 @@ def test_moving_the_older_directory_keeps_a_home_as_written(
     assert not [line for line in lines if "LXO_MCP_UPLOAD_DIR=" in line]
 
 
+def test_an_older_directory_the_server_refuses_is_shown_as_written(
+    browser: Browser, installation: Installation
+) -> None:
+    """The page answers and shows the value, so it can say what is wrong."""
+    with installation.env_path.open("a", encoding="utf-8") as file:
+        file.write("LXO_MCP_UPLOAD_DIR=inbox\n")
+
+    status, body, _ = browser.get("/settings")
+
+    assert status == 200
+    assert rows(body, "LXO_MCP_UPLOAD_DIRS") == ["inbox", ""]
+
+
 def test_the_older_directory_is_shown_in_the_one_field(
     browser: Browser, installation: Installation, tmp_path: Path
 ) -> None:
@@ -1149,6 +1162,24 @@ def test_the_check_can_be_skipped(
     )
 
 
+def test_a_save_says_when_a_variable_still_overrides_it(
+    browser: Browser, installation: Installation, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Saved, and the server still reads the variable: the person is told."""
+    monkeypatch.setattr(
+        probe, "check", lambda settings, **_: pytest.fail("must not ask the API")
+    )
+    monkeypatch.setenv("LXO_MCP_API_KEY", "from-the-environment")
+
+    _, body, _ = browser.post("/credentials", {"api_key": "offline", "unchecked": "1"})
+
+    assert "LXO_MCP_API_KEY=offline" in installation.env_path.read_text(
+        encoding="utf-8"
+    )
+    assert "Achtung: eine Umgebungsvariable setzt" in note(body)
+    assert "weiterhin außer Kraft" in note(body)
+
+
 def test_the_connection_test_reports_the_account(browser: Browser) -> None:
     _, body, _ = browser.post("/check", {})
 
@@ -1493,6 +1524,23 @@ def test_an_empty_token_is_refused(
     still = read_env_file(installation.env_path)["LXO_MCP_BEARER_TOKEN"]
     assert still == "the-one-in-force"
     assert "Nicht gespeichert" in note(body)
+
+
+@pytest.mark.parametrize("typed", ["two words", "two\u200bwords"])
+def test_a_token_the_server_would_refuse_is_not_written(
+    browser: Browser, installation: Installation, typed: str
+) -> None:
+    """Not empty, so the server's own rule refuses it, in its own words."""
+    browser.post("/bearer", {"bearer": "the-one-in-force", "action": "save"})
+
+    _, body, _ = browser.post("/bearer", {"bearer": typed, "action": "save"})
+
+    still = read_env_file(installation.env_path)["LXO_MCP_BEARER_TOKEN"]
+    assert still == "the-one-in-force"
+    assert "contains a character a key never has" in note(body)
+    outside_fields = re.sub(r'value="[^"]*"', "", body)
+    assert typed not in outside_fields
+    assert html.escape(typed) not in outside_fields
 
 
 def test_the_page_shows_the_token_it_would_hand_to_a_client(

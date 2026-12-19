@@ -6,6 +6,7 @@ import logging
 import os
 import threading
 from pathlib import Path
+from urllib.parse import quote
 
 import pytest
 from mcp.server.mcpserver.exceptions import (
@@ -397,6 +398,40 @@ async def test_a_resource_is_read_off_the_event_loop(
     assert threads and threads[0] != threading.get_ident()
 
 
+def _climbs(secret: Path) -> list[str]:
+    return [
+        "inbox/../../secret.pdf",
+        "inbox%2F..%2F..%2Fsecret.pdf",
+        "inbox\\..\\..\\secret.pdf",
+        secret.as_posix(),
+        quote(secret.as_posix(), safe=""),
+    ]
+
+
+@pytest.mark.parametrize("index", range(5))
+async def test_a_name_without_a_leading_dot_cannot_climb_out(
+    tmp_path: Path, index: int
+) -> None:
+    """Every name that climbed out before started with a dot.
+
+    The rule for dot-files refused those first, so neither the check for
+    one path component nor the one for the directory was ever reached.
+    """
+    downloads = tmp_path / "downloads"
+    (downloads / "inbox").mkdir(parents=True)
+    secret = tmp_path / "secret.pdf"
+    secret.write_bytes(PDF)
+    name = _climbs(secret)[index]
+    server, provider = server_with(recorder(), download_path=downloads)
+    uri = f"lexware://download/{name}"
+
+    assert storage.resolve(name, downloads) is None
+    with pytest.raises(ToolError, match="No download with"):
+        await server.call_tool("read_download", {"uri": uri, "pdf_as": "file"})
+    with pytest.raises(ResourceNotFoundError):
+        await server.read_resource(uri)
+
+
 async def test_downloads_are_not_resources_while_no_download_tool_is_on(
     tmp_path: Path,
 ) -> None:
@@ -688,13 +723,18 @@ async def test_a_settings_file_beside_the_downloads_is_never_handed_out(
         await server.read_resource(uri)
 
 
-def test_the_clean_up_leaves_the_tool_profiles_alone(tmp_path: Path) -> None:
-    """Its name is a clean one ending in .json, which a download could have."""
-    _aged(tmp_path, ["tool_profiles.json", "a.pdf", "b.pdf"])
+@pytest.mark.parametrize(
+    "settings", ["tools.json", "TOOLS.JSON", ".env", "tool_profiles.json"]
+)
+def test_the_clean_up_leaves_the_settings_alone(tmp_path: Path, settings: str) -> None:
+    """A policy file has a clean name ending in .json, which a download could
+    have, and only the rule for files never served keeps it from the count.
+    Each case alone, since a disk may not tell the two spellings apart."""
+    _aged(tmp_path, [settings, "a.pdf", "b.pdf"])
 
     storage.prune(tmp_path, 1)
 
-    assert {p.name for p in tmp_path.iterdir()} == {"tool_profiles.json", "b.pdf"}
+    assert {p.name for p in tmp_path.iterdir()} == {settings, "b.pdf"}
 
 
 async def test_a_directory_not_made_yet_lists_nothing_and_reads_nothing(

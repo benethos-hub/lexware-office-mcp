@@ -219,6 +219,33 @@ def test_resolve_never_leaves_the_directory(tmp_path: Path, name: str) -> None:
     assert storage.resolve(name, inside) is None
 
 
+@pytest.mark.parametrize("target", ["outside", "settings"])
+def test_a_name_that_resolves_elsewhere_is_not_a_download(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
+) -> None:
+    """A link in the directory, to a file outside it or to a settings file.
+
+    The name passes every check as written, so only the look at where it
+    resolves to refuses it.
+    """
+    downloads = tmp_path / "downloads"
+    downloads.mkdir()
+    (downloads / "invoice.pdf").write_bytes(PDF)
+    outside = tmp_path / "outside.pdf"
+    outside.write_bytes(PDF)
+    (downloads / ".env").write_text("LXO_MCP_PAGE_SIZE=50\n", encoding="utf-8")
+    to = outside if target == "outside" else downloads / ".env"
+    given = downloads / "invoice.pdf"
+    real_resolve = Path.resolve
+
+    def resolved(self: Path, strict: bool = False) -> Path:
+        return to if self == given else real_resolve(self, strict)
+
+    monkeypatch.setattr(Path, "resolve", resolved)
+
+    assert storage.resolve("invoice.pdf", downloads) is None
+
+
 # -- the check every upload passes ------------------------------------------
 #
 # Both sources refuse a large file or a foreign type before they get here,
@@ -399,6 +426,30 @@ def test_the_file_that_was_checked_is_the_file_that_is_read(
     assert upload.content == PDF
     # What the caller called the file, which is what a refusal names too.
     assert upload.name == "link.pdf"
+
+
+@pytest.mark.parametrize(
+    ("allowed", "answer"),
+    [(True, "is outside the directories"), (False, "No file at")],
+)
+def test_a_path_that_cannot_be_resolved_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, allowed: bool, answer: str
+) -> None:
+    """A loop of links: with directories named it is outside every one of
+    them, and without it is no file."""
+    receipt = tmp_path / "receipt.pdf"
+    receipt.write_bytes(PDF)
+    real_resolve = Path.resolve
+
+    def looping(self: Path, strict: bool = False) -> Path:
+        if self == receipt:
+            raise RuntimeError("Symlink loop")
+        return real_resolve(self, strict)
+
+    monkeypatch.setattr(Path, "resolve", looping)
+
+    with pytest.raises(ValidationError, match=answer):
+        storage.read_upload(str(receipt), (tmp_path,) if allowed else ())
 
 
 def test_a_file_that_grew_after_it_was_measured_is_not_loaded_whole(
