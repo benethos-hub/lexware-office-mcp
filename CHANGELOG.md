@@ -89,7 +89,9 @@ housekeeping are out of scope here — design decisions live in
   did. The option is applied after the settings are read, so the check
   never saw that file: the download tools could hand it out, and the
   clean-up of old downloads could delete it. The Claude Desktop extension
-  names its policy file this way.
+  names its policy file this way. The tool profiles saved beside the
+  policy file are now never listed, handed out or deleted by the download
+  tools either, like `tools.json`.
 
 ## [0.12.7] - 2026-12-17
 

@@ -26,7 +26,7 @@ from urllib.parse import unquote
 from .. import logbook
 from ..errors import ConfigError, LocalFileError, ValidationError
 from ..settings import Settings
-from ..settings.locations import TOOL_POLICY_NAME
+from ..settings.locations import PROFILE_FILE_NAME, TOOL_POLICY_NAME
 
 __all__ = [
     "CONTENT_TYPES",
@@ -160,11 +160,15 @@ def newest(directory: Path, *, downloads_only: bool = False) -> list[Path]:
 def _never_served(name: str) -> bool:
     """Whether ``name`` is a file the download tools never list or hand out.
 
-    A dot-file, such as ``.env``, and the policy file. The download directory
-    can be any directory, the one the settings live in included, and this
-    server never saves a download under either kind of name.
+    A dot-file, such as ``.env``, the policy file and the tool profiles saved
+    beside it. The download directory can be any directory, the one the
+    settings live in included, and this server never saves a download under
+    any of these names.
     """
-    return name.startswith(".") or name.casefold() == TOOL_POLICY_NAME
+    return name.startswith(".") or name.casefold() in (
+        TOOL_POLICY_NAME,
+        PROFILE_FILE_NAME,
+    )
 
 
 def _could_be_a_download(path: Path) -> bool:

@@ -38,6 +38,7 @@ from platformdirs import user_cache_dir, user_config_dir
 from ..errors import ConfigError
 
 __all__ = [
+    "PROFILE_FILE_NAME",
     "TOOL_POLICY_NAME",
     "config_candidates",
     "config_dir",
@@ -58,6 +59,10 @@ _PACKAGE = __name__.split(".")[0]
 # says what this installation is allowed to do, which is a property of the
 # machine and the account, not of the code.
 TOOL_POLICY_NAME = "tools.json"
+
+# The saved tool profiles sit beside the policy file under this name, see
+# `configui.profiles`. Named here so `files` can keep it out of the downloads.
+PROFILE_FILE_NAME = "tool_profiles.json"
 
 # The sample lives in the package rather than beside it, so that a wheel
 # carries its own documentation of the settings. A file outside the package
