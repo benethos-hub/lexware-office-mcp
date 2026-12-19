@@ -19,7 +19,7 @@ import pytest
 from benethos_lexware_office_mcp.configui import probe
 from benethos_lexware_office_mcp.logbook.access import ACCESS_LOGGER
 from benethos_lexware_office_mcp.logbook.output import LIBRARIES, PACKAGE
-from benethos_lexware_office_mcp.policy import ToolPolicy, known_tools
+from benethos_lexware_office_mcp.policy import ToolPolicy, known_tools, preset
 from benethos_lexware_office_mcp.settings import locations
 from helpers import OPEN_PROVIDERS, capture_lines
 
@@ -127,3 +127,21 @@ def no_configuration_from_this_machine(
     )
     for key in [name for name in os.environ if name.startswith("LXO_MCP_")]:
         monkeypatch.delenv(key, raising=False)
+
+
+@pytest.fixture
+def quick_poll(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Two seconds is right in production and far too long in a test."""
+    monkeypatch.setattr(
+        importlib.import_module("benethos_lexware_office_mcp.server"),
+        "POLICY_POLL_SECONDS",
+        0.01,
+    )
+
+
+@pytest.fixture
+def read_only_policy(tmp_path: Path) -> Path:
+    """A policy file beside the test, with the read-only preset in it."""
+    path = tmp_path / "tools.json"
+    ToolPolicy(path).save(preset("read-only"))
+    return path

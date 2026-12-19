@@ -37,11 +37,7 @@ from benethos_lexware_office_mcp.server import build_server
 from benethos_lexware_office_mcp.settings import Settings
 from helpers import FILE_ID, capture_lines, recorder, server_with, write_policy
 
-
-@pytest.fixture(autouse=True)
-def quick_poll(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Two seconds is right in production and far too long in a test."""
-    monkeypatch.setattr(server_module, "POLICY_POLL_SECONDS", 0.01)
+pytestmark = pytest.mark.usefixtures("quick_poll")
 
 
 class Session:
@@ -79,13 +75,6 @@ class Ctx:
 
     def __init__(self, session: Session) -> None:
         self.session = session
-
-
-@pytest.fixture
-def policy(tmp_path: Path) -> Path:
-    path = tmp_path / "tools.json"
-    ToolPolicy(path).save(preset("read-only"))
-    return path
 
 
 async def until(condition: Callable[[], bool], within: float = 2.0) -> bool:
@@ -134,13 +123,13 @@ def _counted_turns(server: Any) -> list[int]:
 # -- the announcement -------------------------------------------------------
 
 
-async def test_the_capability_is_announced(policy: Path) -> None:
+async def test_the_capability_is_announced(read_only_policy: Path) -> None:
     """A notification for a capability nobody promised may be ignored.
 
     Bound once for every transport: `run_stdio_async` and its two HTTP
     siblings all call `create_initialization_options()` with no arguments.
     """
-    server = build_server(Settings(tool_policy_path=policy))
+    server = build_server(Settings(tool_policy_path=read_only_policy))
 
     options = server._lowlevel_server.create_initialization_options()
 
@@ -148,13 +137,13 @@ async def test_the_capability_is_announced(policy: Path) -> None:
     assert options.capabilities.tools.list_changed is True
 
 
-async def test_the_download_list_is_promised_as_well(policy: Path) -> None:
+async def test_the_download_list_is_promised_as_well(read_only_policy: Path) -> None:
     """The same binding, so a client is promised both lists it may ask for.
 
     Not `subscribe`: a download is never overwritten, so no resource has a
     content that changes.
     """
-    server = build_server(Settings(tool_policy_path=policy))
+    server = build_server(Settings(tool_policy_path=read_only_policy))
 
     options = server._lowlevel_server.create_initialization_options()
 
@@ -166,38 +155,40 @@ async def test_the_download_list_is_promised_as_well(policy: Path) -> None:
 # -- the watcher ------------------------------------------------------------
 
 
-async def test_nothing_watches_until_a_client_asks(policy: Path) -> None:
+async def test_nothing_watches_until_a_client_asks(read_only_policy: Path) -> None:
     """No session means nobody to tell, and no task to leave behind."""
-    server = build_server(Settings(tool_policy_path=policy))
+    server = build_server(Settings(tool_policy_path=read_only_policy))
 
     await server.list_tools()
 
     assert server._watcher is None
 
 
-async def test_a_changed_list_is_announced(policy: Path) -> None:
-    server = build_server(Settings(tool_policy_path=policy))
+async def test_a_changed_list_is_announced(read_only_policy: Path) -> None:
+    server = build_server(Settings(tool_policy_path=read_only_policy))
     session = Session()
     await server._handle_list_tools(Ctx(session), None)
     try:
-        write_policy(policy, dict.fromkeys(known_tools(), True))
+        write_policy(read_only_policy, dict.fromkeys(known_tools(), True))
         assert await until(lambda: session.told == 1)
     finally:
         await server.stop_watching()
 
 
-async def test_writing_the_same_flags_again_is_not_a_change(policy: Path) -> None:
+async def test_writing_the_same_flags_again_is_not_a_change(
+    read_only_policy: Path,
+) -> None:
     """The interface rewrites the whole file on every save.
 
     Watching the timestamp would announce a change on every click that
     changed nothing.
     """
-    server = build_server(Settings(tool_policy_path=policy))
+    server = build_server(Settings(tool_policy_path=read_only_policy))
     session = Session()
     await server._handle_list_tools(Ctx(session), None)
     try:
         for _ in range(3):
-            ToolPolicy(policy).save(preset("read-only"))
+            ToolPolicy(read_only_policy).save(preset("read-only"))
             await turns(server, 3)
 
         assert session.told == 0
@@ -205,34 +196,36 @@ async def test_writing_the_same_flags_again_is_not_a_change(policy: Path) -> Non
         await server.stop_watching()
 
 
-async def test_every_session_is_told(policy: Path) -> None:
+async def test_every_session_is_told(read_only_policy: Path) -> None:
     """One client over stdio, several over HTTP later."""
-    server = build_server(Settings(tool_policy_path=policy))
+    server = build_server(Settings(tool_policy_path=read_only_policy))
     first, second = Session(), Session()
     await server._handle_list_tools(Ctx(first), None)
     await server._handle_list_tools(Ctx(second), None)
     try:
-        write_policy(policy, dict.fromkeys(known_tools(), True))
+        write_policy(read_only_policy, dict.fromkeys(known_tools(), True))
         assert await until(lambda: (first.told, second.told) == (1, 1))
     finally:
         await server.stop_watching()
 
 
-async def test_a_session_that_is_gone_is_dropped(policy: Path) -> None:
-    server = build_server(Settings(tool_policy_path=policy))
+async def test_a_session_that_is_gone_is_dropped(read_only_policy: Path) -> None:
+    server = build_server(Settings(tool_policy_path=read_only_policy))
     dead, alive = Session(fail=True), Session()
     await server._handle_list_tools(Ctx(dead), None)
     await server._handle_list_tools(Ctx(alive), None)
     try:
-        write_policy(policy, dict.fromkeys(known_tools(), True))
+        write_policy(read_only_policy, dict.fromkeys(known_tools(), True))
         assert await until(lambda: alive.told == 1)
         assert dead not in server._connections
     finally:
         await server.stop_watching()
 
 
-async def test_listing_again_does_not_start_a_second_watcher(policy: Path) -> None:
-    server = build_server(Settings(tool_policy_path=policy))
+async def test_listing_again_does_not_start_a_second_watcher(
+    read_only_policy: Path,
+) -> None:
+    server = build_server(Settings(tool_policy_path=read_only_policy))
     session = Session()
     await server._handle_list_tools(Ctx(session), None)
     first = server._watcher
@@ -244,9 +237,9 @@ async def test_listing_again_does_not_start_a_second_watcher(policy: Path) -> No
         await server.stop_watching()
 
 
-async def test_the_watcher_can_be_stopped(policy: Path) -> None:
+async def test_the_watcher_can_be_stopped(read_only_policy: Path) -> None:
     """A task that outlives the process it belongs to is a leak."""
-    server = build_server(Settings(tool_policy_path=policy))
+    server = build_server(Settings(tool_policy_path=read_only_policy))
     await server._handle_list_tools(Ctx(Session()), None)
     task = server._watcher
 
@@ -257,25 +250,25 @@ async def test_the_watcher_can_be_stopped(policy: Path) -> None:
     await server.stop_watching()  # and again, without complaining
 
 
-async def test_stopping_never_started_is_harmless(policy: Path) -> None:
-    server = build_server(Settings(tool_policy_path=policy))
+async def test_stopping_never_started_is_harmless(read_only_policy: Path) -> None:
+    server = build_server(Settings(tool_policy_path=read_only_policy))
 
     await server.stop_watching()
 
 
 async def test_a_connection_the_notification_cannot_reach_is_not_counted(
-    policy: Path, caplog: pytest.LogCaptureFixture
+    read_only_policy: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     """Neither drops it with an error, so each was counted as told."""
     lines = capture_lines(caplog, "INFO")
-    server = build_server(Settings(tool_policy_path=policy))
+    server = build_server(Settings(tool_policy_path=read_only_policy))
     modern, without, handshake = Session(), Session(), Session()
     modern.outbound = NotifyOnlyOutbound(modern)
     without.has_standalone_channel = False  # type: ignore[misc]
     for session in (modern, without, handshake):
         await server._handle_list_tools(Ctx(session), None)
     try:
-        write_policy(policy, dict.fromkeys(known_tools(), True))
+        write_policy(read_only_policy, dict.fromkeys(known_tools(), True))
         assert await until(lambda: "The tool list changed" in lines.text)
         assert (modern.told, without.told, handshake.told) == (0, 0, 1)
         assert "The tool list changed, 1 clients told" in lines.text
@@ -586,14 +579,16 @@ async def connected(server: Any, received: list[str]) -> AsyncIterator[ClientSes
             tasks.cancel_scope.cancel()
 
 
-async def test_the_wire_carries_the_tool_list_notification(policy: Path) -> None:
+async def test_the_wire_carries_the_tool_list_notification(
+    read_only_policy: Path,
+) -> None:
     """A policy change reaches a client that listed the tools, as sent by the SDK."""
-    server = build_server(Settings(tool_policy_path=policy))
+    server = build_server(Settings(tool_policy_path=read_only_policy))
     received: list[str] = []
     try:
         async with connected(server, received) as client:
             await client.list_tools()
-            write_policy(policy, dict.fromkeys(known_tools(), True))
+            write_policy(read_only_policy, dict.fromkeys(known_tools(), True))
 
             assert await until(lambda: "notifications/tools/list_changed" in received)
     finally:
@@ -619,17 +614,19 @@ async def test_the_wire_carries_the_download_notification(tmp_path: Path) -> Non
 # -- what it does not do ----------------------------------------------------
 
 
-async def test_enforcement_never_waits_for_the_notification(policy: Path) -> None:
+async def test_enforcement_never_waits_for_the_notification(
+    read_only_policy: Path,
+) -> None:
     """The list is filtered from the file on every request regardless.
 
     A client that ignores the notification, or never gets one, still cannot
     call a tool that has been switched off.
     """
-    server = build_server(Settings(tool_policy_path=policy))
+    server = build_server(Settings(tool_policy_path=read_only_policy))
     session = Session()
     await server._handle_list_tools(Ctx(session), None)
     try:
-        write_policy(policy, {"get_profile": True})
+        write_policy(read_only_policy, {"get_profile": True})
 
         names = {tool.name for tool in await server.list_tools()}
 
@@ -639,9 +636,9 @@ async def test_enforcement_never_waits_for_the_notification(policy: Path) -> Non
         await server.stop_watching()
 
 
-async def test_a_session_that_ended_is_not_kept(policy: Path) -> None:
+async def test_a_session_that_ended_is_not_kept(read_only_policy: Path) -> None:
     """Over HTTP, short sessions come and go without a policy change between."""
-    server = build_server(Settings(tool_policy_path=policy))
+    server = build_server(Settings(tool_policy_path=read_only_policy))
     kept = Session()
     for _ in range(3):
         await server._handle_list_tools(Ctx(Session()), None)
@@ -674,13 +671,13 @@ async def listening(server: Any, **kinds: bool) -> AsyncIterator[Any]:
 
 
 async def test_a_listen_stream_carries_the_tool_list_notification(
-    policy: Path,
+    read_only_policy: Path,
 ) -> None:
     """The 2026-07-28 era has no channel outside a request but this one."""
-    server = build_server(Settings(tool_policy_path=policy))
+    server = build_server(Settings(tool_policy_path=read_only_policy))
     try:
         async with listening(server, tools_list_changed=True) as subscription:
-            write_policy(policy, dict.fromkeys(known_tools(), True))
+            write_policy(read_only_policy, dict.fromkeys(known_tools(), True))
 
             with anyio.fail_after(2):
                 event = await anext(aiter(subscription))
