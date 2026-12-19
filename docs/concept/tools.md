@@ -366,12 +366,13 @@ no branch in it: an argument goes into the text as it was given, an
 optional one defaults to the empty string, and the text says in words what
 an empty one means, so a client that does compare finds the declared text.
 
-**A bad request is the client's mistake, and answered as one.** The SDK
-raises a plain `ValueError` for a prompt name it does not know and for a
-required argument left out, which its dispatcher answers with code 0 and a
-whole traceback on stderr, as if the server had broken. `PolicyServer`
-checks both first and answers with invalid parameters and no log line. An
-empty string counts as left out. The name a client sent is not repeated.
+**A bad request is the client's mistake, and answered as one.** A prompt
+name the server does not know and a required argument left out are checked
+by `PolicyServer` before anything is rendered, and answered with invalid
+parameters and no log line. The SDK answers both as invalid parameters
+itself since mcp 2.4.0, but repeats the name a client sent and counts an
+empty string as given. Here an empty string counts as left out, and the
+name a client sent is not repeated.
 
 `missing_receipts` reads the rhythm from the voucher list alone, so it costs
 one call per 250 vouchers of the twelve months before the period and the
