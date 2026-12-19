@@ -56,9 +56,9 @@ Built, tested offline and exercised against a live test account:
   leaving their tools and prompts to the server, see
   [section 8](concept/tools.md#8-tools)
 - **a container image and two Compose folders**, two stages, non-root,
-  180 MB on 2026-11-30, on Python 3.15.2. The server on a loopback-published
-  port and the configuration interface behind a `setup` profile on the same
-  volume. A bearer token made on first start rather than baked in, and a
+  180 MB measured on 2026-11-30, on Python 3.15.3 since 0.12.4. The server
+  on a loopback-published port and the configuration interface behind a
+  `setup` profile on the same volume. A bearer token made on first start rather than baked in, and a
   process that ends when its settings file changes so the new ones take
   effect.
   `containers/production/` runs the
