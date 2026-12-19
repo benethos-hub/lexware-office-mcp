@@ -274,7 +274,7 @@ SHOWN: tuple[Shown, ...] = (
         lambda s: directories_text(s.upload_paths) or "überall",
     ),
     Shown(
-        "LXO_MCP_UPLOAD_URLS",
+        UPLOAD_URLS_KEY,
         "Uploads von Adressen",
         lambda s: ", ".join(s.upload_urls) or "keine",
     ),

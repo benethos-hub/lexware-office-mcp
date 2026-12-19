@@ -41,6 +41,7 @@ from .state import (
     POLICY_KEY,
     SETUP_PROMPT_KEY,
     UPLOAD_DIRS_KEY,
+    UPLOAD_URLS_KEY,
     Installation,
     file_fields,
     if_emptied,
@@ -101,7 +102,7 @@ SETTINGS_CARDS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "LXO_MCP_DOWNLOAD_DIR",
             "LXO_MCP_KEPT_DOWNLOADS",
             UPLOAD_DIRS_KEY,
-            "LXO_MCP_UPLOAD_URLS",
+            UPLOAD_URLS_KEY,
         ),
     ),
     (
