@@ -357,12 +357,15 @@ async def test_a_client_that_only_calls_is_told_as_well(tmp_path: Path) -> None:
     """Claude Desktop calls from a second process that never lists."""
     server, _ = server_with(recorder(), download_path=tmp_path)
     session = Session()
-    await server._handle_call_tool(
-        Ctx(session),
-        CallToolRequestParams(name="download_file", arguments={"file_id": FILE_ID}),
-    )
+    try:
+        await server._handle_call_tool(
+            Ctx(session),
+            CallToolRequestParams(name="download_file", arguments={"file_id": FILE_ID}),
+        )
 
-    assert session.downloads == 1
+        assert session.downloads == 1
+    finally:
+        await server.stop_watching()
 
 
 async def test_a_download_told_at_once_is_not_told_again(tmp_path: Path) -> None:
