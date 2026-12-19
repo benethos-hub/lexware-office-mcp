@@ -219,6 +219,33 @@ def test_resolve_never_leaves_the_directory(tmp_path: Path, name: str) -> None:
     assert storage.resolve(name, inside) is None
 
 
+@pytest.mark.parametrize("target", ["outside", "settings"])
+def test_a_name_that_resolves_elsewhere_is_not_a_download(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
+) -> None:
+    """A link in the directory, to a file outside it or to a settings file.
+
+    The name passes every check as written, so only the look at where it
+    resolves to refuses it.
+    """
+    downloads = tmp_path / "downloads"
+    downloads.mkdir()
+    (downloads / "invoice.pdf").write_bytes(PDF)
+    outside = tmp_path / "outside.pdf"
+    outside.write_bytes(PDF)
+    (downloads / ".env").write_text("LXO_MCP_PAGE_SIZE=50\n", encoding="utf-8")
+    to = outside if target == "outside" else downloads / ".env"
+    given = downloads / "invoice.pdf"
+    real_resolve = Path.resolve
+
+    def resolved(self: Path, strict: bool = False) -> Path:
+        return to if self == given else real_resolve(self, strict)
+
+    monkeypatch.setattr(Path, "resolve", resolved)
+
+    assert storage.resolve("invoice.pdf", downloads) is None
+
+
 # -- the check every upload passes ------------------------------------------
 #
 # Both sources refuse a large file or a foreign type before they get here,
