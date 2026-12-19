@@ -454,6 +454,8 @@ async def test_with_the_file_tools_off_a_new_file_tells_nobody(
     session = Session()
     await server._handle_list_tools(Ctx(session), None)
     try:
+        # After the first look, or that look would see the file already.
+        await turns(3)
         (downloads / "by-another-process.pdf").write_bytes(b"%PDF-1.4")
         await turns()
 
