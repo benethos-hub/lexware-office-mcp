@@ -70,7 +70,7 @@ SCHEME = "lexware://download/"
 # ceiling on damage rather than a working size. It is the same 5 MiB the API
 # accepts for an upload, so there is one number to remember. It bounds both
 # ways a download's bytes reach a client: `read_download` and a resource read.
-MAX_INLINE = 5 * 1024 * 1024
+MAX_INLINE = storage.MAX_UPLOAD
 
 DEFAULT_TYPE = "application/octet-stream"
 

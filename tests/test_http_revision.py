@@ -25,8 +25,7 @@ from mcp.client.streamable_http import streamable_http_client
 from mcp.client.subscriptions import ToolsListChanged, listen
 from mcp.types import TextContent
 
-from benethos_lexware_office_mcp import server as server_module
-from benethos_lexware_office_mcp.policy import ToolPolicy, known_tools, preset
+from benethos_lexware_office_mcp.policy import known_tools
 from benethos_lexware_office_mcp.server import build_server
 from benethos_lexware_office_mcp.settings import Settings
 from benethos_lexware_office_mcp.transport import http as transport
@@ -37,17 +36,7 @@ TOKEN = "t" * 64  # pragma: allowlist secret
 PATH = "/mcp"
 
 
-@pytest.fixture(autouse=True)
-def quick_poll(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Two seconds is right in production and far too long in a test."""
-    monkeypatch.setattr(server_module, "POLICY_POLL_SECONDS", 0.01)
-
-
-@pytest.fixture
-def policy(tmp_path: Path) -> Path:
-    path = tmp_path / "tools.json"
-    ToolPolicy(path).save(preset("read-only"))
-    return path
+pytestmark = pytest.mark.usefixtures("quick_poll")
 
 
 def _free_port() -> int:
@@ -57,7 +46,7 @@ def _free_port() -> int:
 
 
 @asynccontextmanager
-async def served(policy: Path) -> AsyncIterator[str]:
+async def served(read_only_policy: Path) -> AsyncIterator[str]:
     """The HTTP app as `serve` builds it, on a loopback port, for one test.
 
     Answers the address of its MCP endpoint.
@@ -66,7 +55,7 @@ async def served(policy: Path) -> AsyncIterator[str]:
         api_key="k",
         transport="streamable-http",
         bearer_token=TOKEN,
-        tool_policy_path=policy,
+        tool_policy_path=read_only_policy,
         http_host="127.0.0.1",
         http_port=_free_port(),
         http_path=PATH,
@@ -97,8 +86,10 @@ async def connected(url: str) -> AsyncIterator[Client]:
             yield client
 
 
-async def test_a_client_of_the_new_revision_lists_and_calls(policy: Path) -> None:
-    async with served(policy) as url, connected(url) as client:
+async def test_a_client_of_the_new_revision_lists_and_calls(
+    read_only_policy: Path,
+) -> None:
+    async with served(read_only_policy) as url, connected(url) as client:
         listed = await client.list_tools()
         names = [tool.name for tool in listed.tools]
         result = await client.call_tool("server_status", {})
@@ -111,21 +102,21 @@ async def test_a_client_of_the_new_revision_lists_and_calls(policy: Path) -> Non
     assert "transport: streamable-http" in result.content[0].text
 
 
-async def test_the_tool_list_is_not_to_be_kept(policy: Path) -> None:
+async def test_the_tool_list_is_not_to_be_kept(read_only_policy: Path) -> None:
     """It follows the policy file, so a client may not cache it, nor share it."""
-    async with served(policy) as url, connected(url) as client:
+    async with served(read_only_policy) as url, connected(url) as client:
         listed = await client.list_tools()
 
     assert listed.ttl_ms == 0
     assert listed.cache_scope == "private"
 
 
-async def test_the_tool_list_keeps_its_order(policy: Path) -> None:
+async def test_the_tool_list_keeps_its_order(read_only_policy: Path) -> None:
     """The same order each time, and a tool switched on moves none of the rest."""
-    async with served(policy) as url, connected(url) as client:
+    async with served(read_only_policy) as url, connected(url) as client:
         first = [tool.name for tool in (await client.list_tools()).tools]
         again = [tool.name for tool in (await client.list_tools()).tools]
-        write_policy(policy, dict.fromkeys(known_tools(), True))
+        write_policy(read_only_policy, dict.fromkeys(known_tools(), True))
         wider = [tool.name for tool in (await client.list_tools()).tools]
 
     assert again == first
@@ -133,11 +124,13 @@ async def test_the_tool_list_keeps_its_order(policy: Path) -> None:
     assert [name for name in wider if name in first] == first
 
 
-async def test_a_changed_policy_reaches_a_listen_stream_over_http(policy: Path) -> None:
-    async with served(policy) as url, connected(url) as client:
+async def test_a_changed_policy_reaches_a_listen_stream_over_http(
+    read_only_policy: Path,
+) -> None:
+    async with served(read_only_policy) as url, connected(url) as client:
         await client.list_tools()
         async with listen(client.session, tools_list_changed=True) as subscription:
-            write_policy(policy, dict.fromkeys(known_tools(), True))
+            write_policy(read_only_policy, dict.fromkeys(known_tools(), True))
 
             with anyio.fail_after(5):
                 event = await anext(aiter(subscription))
@@ -145,8 +138,10 @@ async def test_a_changed_policy_reaches_a_listen_stream_over_http(policy: Path) 
     assert isinstance(event, ToolsListChanged)
 
 
-async def test_without_the_token_the_new_revision_is_refused(policy: Path) -> None:
-    async with served(policy) as url, httpx2.AsyncClient() as http:
+async def test_without_the_token_the_new_revision_is_refused(
+    read_only_policy: Path,
+) -> None:
+    async with served(read_only_policy) as url, httpx2.AsyncClient() as http:
         answer = await http.post(
             url,
             json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}},
@@ -156,8 +151,10 @@ async def test_without_the_token_the_new_revision_is_refused(policy: Path) -> No
     assert answer.status_code == 401
 
 
-async def test_a_foreign_host_is_refused_under_the_new_revision(policy: Path) -> None:
-    async with served(policy) as url, httpx2.AsyncClient() as http:
+async def test_a_foreign_host_is_refused_under_the_new_revision(
+    read_only_policy: Path,
+) -> None:
+    async with served(read_only_policy) as url, httpx2.AsyncClient() as http:
         answer = await http.post(
             url,
             json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}},

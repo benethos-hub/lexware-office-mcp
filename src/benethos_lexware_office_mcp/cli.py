@@ -477,9 +477,7 @@ def _run(
         # The settings were checked before this file was known. `setup` is
         # where such a directory is put right, so it still starts.
         if args.command != "setup":
-            refuse_settings_directory(
-                settings, None, named_env, real=True, named=named_env is not None
-            )
+            refuse_settings_directory(settings, None, named_env, real=True)
 
     logbook.configure(args.log_level)
 

@@ -16,7 +16,7 @@ import contextlib
 import functools
 import re
 import weakref
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Container, Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -163,6 +163,21 @@ POLICY_POLL_SECONDS = 2.0
 
 # What an argument's name may look like to be repeated in a refusal.
 _ARGUMENT_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,63}")
+
+
+def _undeclared(given: Iterable[str], declared: Container[str]) -> list[str]:
+    """The names in ``given`` that ``declared`` lacks, sorted.
+
+    Each is shown by its name when it looks like one and as ``?``
+    otherwise: a name is what the caller typed, and a line on stderr or a
+    message back is no place for an arbitrary string.
+    """
+    return sorted(
+        key if _ARGUMENT_NAME.fullmatch(key) else "?"
+        for key in given
+        if key not in declared
+    )
+
 
 # Sent once, when a session starts, rather than with every request the way a
 # tool description is. That is the whole reason there is room here for what
@@ -394,23 +409,14 @@ class PolicyServer(MCPServer):
     async def _unknown_arguments(
         self, name: str, arguments: dict[str, Any]
     ) -> list[str]:
-        """The arguments of a call that the tool's schema does not name.
-
-        Each is shown by its name when it looks like one and as ``?``
-        otherwise: a name is what the caller typed, and a line on stderr or
-        a message back is no place for an arbitrary string.
-        """
+        """The arguments of a call that the tool's schema does not name,
+        as :func:`_undeclared` shows them."""
         if not arguments:
             return []
         tool = next((t for t in await super().list_tools() if t.name == name), None)
         if tool is None:
             return []
-        known = set(tool.input_schema.get("properties", {}))
-        return sorted(
-            key if _ARGUMENT_NAME.fullmatch(key) else "?"
-            for key in arguments
-            if key not in known
-        )
+        return _undeclared(arguments, set(tool.input_schema.get("properties", {})))
 
     async def get_prompt(
         self, name: str, arguments: dict[str, Any] | None = None, context: Any = None
@@ -448,11 +454,7 @@ class PolicyServer(MCPServer):
                 "was rendered.",
             )
         declared = {argument.name for argument in prompt.arguments or []}
-        unknown = sorted(
-            key if _ARGUMENT_NAME.fullmatch(key) else "?"
-            for key in given
-            if key not in declared
-        )
+        unknown = _undeclared(given, declared)
         if unknown:
             raise MCPError(
                 INVALID_PARAMS,
