@@ -28,6 +28,13 @@ housekeeping are out of scope here — design decisions live in
   `null` searches for it, and a write such as `update_contact` with the
   note `null` stores the four letters where it left the note alone. To
   leave an argument out, omit it.
+- **The `Host` check of the HTTP transport ignores case and refuses a
+  malformed port**, as mcp 2.4.0 compares it. An entry of
+  `LXO_MCP_ALLOWED_HOSTS` written with capitals, such as
+  `Proxy.Example:*`, now accepts `proxy.example:443`, which it refused
+  before, and `LOCALHOST:<port>` is accepted like `localhost:<port>`.
+  A `Host` such as `localhost:80a` or `localhost:`, accepted before, is
+  now answered 421.
 - **A record is answered as compact JSON**, as mcp 2.4.0 writes it,
   instead of indented two spaces. The text a client reads is the same
   JSON without the whitespace, a flat record such as the profile 15%
