@@ -211,7 +211,13 @@ names. A list that starts and ends with the same quote mark is written
 inside the other one, since the file reader takes one pair off a whole
 value. A directory a real environment variable holds under the older name
 cannot be moved from here, and the page already marks a value the
-environment holds.
+environment holds. A directory moved over keeps the form it was written in,
+a `~` included.
+
+A save is checked the way the server loads the file, with the policy file of
+this installation, before anything is written. So a download directory where
+the settings or the policy file live is refused on the page, with the
+server's sentence, rather than at the next start.
 
 **The two upload lists are rows, since 2026-12-02**, on the owner's word:
 the upload directories and the addresses an upload may be fetched from

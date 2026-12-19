@@ -16,7 +16,9 @@ Part of the [concept](../CONCEPT.md): section 6.
   no user to authorize, so an OAuth flow would be machinery for a case that
   does not exist. The SDK's DNS-rebinding `Host`/`Origin` guard sits on top of
   it, with the loopback names always kept and `--allowed-hosts` adding a
-  container or proxy name to them. There is no `--allowed-origins`: two
+  container or proxy name to them. A `Host` is compared without regard to
+  case, and one with a malformed port is answered 421, as the SDK does since
+  mcp 2.4.0. There is no `--allowed-origins`: two
   origins are derived from each allowed host, `http://` and `https://`, which
   is the only shape that has come up. Until 2026-10-08 only the first, so a
   browser behind a proxy ending TLS was refused.
