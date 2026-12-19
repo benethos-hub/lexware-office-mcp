@@ -21,6 +21,10 @@ housekeeping are out of scope here — design decisions live in
   writes in an error come back byte for byte the same. An argument the
   schema rejects is still refused as an error result, and the message
   no longer repeats the value that was sent.
+- **A record is answered as compact JSON**, as mcp 2.4.0 writes it,
+  instead of indented two spaces. The text a client reads is the same
+  JSON without the whitespace, a flat record such as the profile 15%
+  shorter, and the structured content is unchanged.
 - **platformdirs 4.16.0**, which resolves the per-user configuration
   and cache directories, for every installation: its window moves to
   `~=4.16.0`, instead of `~=4.15.1`. It refuses a null byte in an

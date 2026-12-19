@@ -6,6 +6,7 @@ import json
 import re
 
 import pytest
+from mcp.server.mcpserver.utilities.func_metadata import _convert_to_content
 from mcp.types import TextContent
 
 from benethos_lexware_office_mcp.errors import ConflictError
@@ -37,7 +38,8 @@ async def test_a_tool_answering_with_a_record_publishes_no_schema_for_it() -> No
     assert len(result.content) == 1
     assert isinstance(result.content[0], TextContent)
     assert json.loads(result.content[0].text) == result.structured_content
-    assert "\n  " in result.content[0].text, "indented, as the SDK writes it"
+    sdk = _convert_to_content(result.structured_content)
+    assert result.content[0].text == sdk[0].text, "the text the SDK writes"
 
 
 def test_a_matching_version_passes_silently() -> None:
