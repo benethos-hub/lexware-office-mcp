@@ -83,3 +83,7 @@ def test_a_capture_records_types_rather_than_values() -> None:
                 assert " " not in value, (
                     f"{capture.name}: {value!r} is not a vocabulary"
                 )
+                # A word, so an amount or a date cannot pass as one.
+                assert re.fullmatch(r"[A-Za-z][A-Za-z_-]*", value), (
+                    f"{capture.name}: {value!r} is not a vocabulary"
+                )
