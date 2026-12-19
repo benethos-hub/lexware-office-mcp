@@ -15,6 +15,11 @@ housekeeping are out of scope here — design decisions live in
 
 ### Added
 
+- **Every tool has a title**, the name a client shows a person in its tool
+  list, such as "Create a contact" for `create_contact`. Only
+  `server_status` had one. The tool names, their arguments and every answer
+  are unchanged, and the tool list grows by 839 characters, to 44,619.
+
 - **`LXO_MCP_SETUP_PORT`** sets the port of the configuration interface,
   for `setup` and for the prompt that opens it over stdio. It defaults to
   `8771` as before. `--port` still wins for a `setup` started by hand.

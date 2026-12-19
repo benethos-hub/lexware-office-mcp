@@ -10,7 +10,7 @@ from ..api.client import ClientProvider
 from ..policy import classify
 from ..records import formatting
 from ..settings import Settings
-from ._base import register_tool
+from ._base import register_tool, titled
 
 __all__ = ["register"]
 
@@ -18,6 +18,7 @@ __all__ = ["register"]
 def register(server: MCPServer, settings: Settings, provider: ClientProvider) -> None:
     """Register the diagnostics tools. The policy file decides the rest."""
 
+    @titled("Get the organization profile")
     @classify("read", "diagnostics")
     async def get_profile() -> dict[str, Any]:
         """Show which Lexware Office account this server is connected to.

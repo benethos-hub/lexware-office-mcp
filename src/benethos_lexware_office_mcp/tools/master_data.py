@@ -24,7 +24,7 @@ from ..policy import classify
 from ..records import formatting
 from ..records.types import MasterDataKind
 from ..settings import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, Settings
-from ._base import register_tool
+from ._base import register_tool, titled
 
 __all__ = ["register"]
 
@@ -32,6 +32,7 @@ __all__ = ["register"]
 def register(server: MCPServer, settings: Settings, provider: ClientProvider) -> None:
     """Register the master data tool. The policy file decides the rest."""
 
+    @titled("List master data")
     @classify("read", "master_data")
     async def get_master_data(
         kind: Annotated[

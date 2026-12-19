@@ -12,13 +12,14 @@ from __future__ import annotations
 import asyncio
 
 import pytest
+from mcp.server.mcpserver import MCPServer
 from mcp.types import Tool
 
 from benethos_lexware_office_mcp.policy import known_tools
 from benethos_lexware_office_mcp.server import build_server
 from benethos_lexware_office_mcp.settings import Settings
 from benethos_lexware_office_mcp.tools import ALWAYS_OFFERED
-from benethos_lexware_office_mcp.tools._base import _CLOSED_WORLD
+from benethos_lexware_office_mcp.tools._base import _CLOSED_WORLD, register_tool
 
 
 @pytest.fixture
@@ -79,3 +80,32 @@ def test_only_the_two_tools_that_reach_nothing_say_so(listed: dict[str, Tool]) -
     assert closed == set(_CLOSED_WORLD)
     for name in _CLOSED_WORLD:
         assert known_tools()[name].access == "read", name
+
+
+def test_every_tool_has_a_title_a_person_can_read(listed: dict[str, Tool]) -> None:
+    """The tool's own title, which a client shows in its list.
+
+    Not the name again, one per tool, short enough for a menu, and no full
+    stop, since it names an action rather than saying a sentence.
+    """
+    titles = {name: tool.title for name, tool in listed.items()}
+
+    assert [name for name, title in titles.items() if not title] == []
+    for name, title in titles.items():
+        assert title is not None
+        assert title != name, name
+        assert len(title) <= 40, name
+        assert not title.endswith("."), name
+        assert title[0].isupper() and title[1:] != title[1:].upper(), name
+    assert len(set(titles.values())) == len(titles)
+    # The tool's own field, not a second copy among the hints.
+    assert [n for n, t in listed.items() if t.annotations and t.annotations.title] == []
+
+
+def test_a_tool_without_a_title_is_not_registered() -> None:
+    async def untitled_tool() -> dict[str, str]:
+        """Nothing."""
+        return {}
+
+    with pytest.raises(TypeError, match="untitled_tool has no title"):
+        register_tool(MCPServer(name="test"), untitled_tool)

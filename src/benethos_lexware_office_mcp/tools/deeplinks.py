@@ -17,7 +17,7 @@ from ..api.client import ClientProvider
 from ..policy import classify
 from ..records.types import LINK_RESOURCES, LinkAction, LinkTarget
 from ..settings import Settings
-from ._base import register_tool
+from ._base import register_tool, titled
 
 __all__ = ["permalink", "register"]
 
@@ -25,6 +25,7 @@ __all__ = ["permalink", "register"]
 def register(server: MCPServer, settings: Settings, provider: ClientProvider) -> None:
     """Register the deeplink tool. The policy file decides the rest."""
 
+    @titled("Build a link to the web app")
     @classify("read", "files")
     async def get_deeplink(
         target: Annotated[

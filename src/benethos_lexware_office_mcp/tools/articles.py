@@ -27,7 +27,7 @@ from ..records import formatting
 from ..records.payloads import article_body
 from ..records.types import ArticleType, LeadingPrice
 from ..settings import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, Settings
-from ._base import PageNumber, VersionField, register_tool, require_version
+from ._base import PageNumber, VersionField, register_tool, require_version, titled
 
 __all__ = ["register"]
 
@@ -75,6 +75,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
     # sent below it and refused.
     page_size = max(settings.page_size, DEFAULT_PAGE_SIZE)
 
+    @titled("Search articles")
     @classify("read", "articles")
     async def search_articles(
         article_number: Annotated[
@@ -114,6 +115,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         )
         return formatting.articles_page(payload)
 
+    @titled("Get an article")
     @classify("read", "articles")
     async def get_article(article_id: ArticleId) -> dict[str, Any]:
         """Read one article in full, by id.
@@ -132,6 +134,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         """
         return formatting.article(await provider.get().article(article_id))
 
+    @titled("Create an article")
     @classify("write", "articles", "create")
     async def create_article(
         title: Annotated[
@@ -201,6 +204,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         )
         return formatting.compact_object(await provider.get().create_article(body))
 
+    @titled("Update an article")
     @classify("write", "articles", "update")
     async def update_article(
         article_id: ArticleId,
@@ -270,6 +274,7 @@ def register(server: MCPServer, settings: Settings, provider: ClientProvider) ->
         )
         return formatting.compact_object(await client.update_article(article_id, body))
 
+    @titled("Delete an article")
     @classify("write", "articles", "delete")
     async def delete_article(
         article_id: ArticleId,

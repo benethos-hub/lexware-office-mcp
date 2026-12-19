@@ -28,34 +28,34 @@ a parameter or a schema, and commit the result with it.
 | Tool | Description | Argument descriptions | Definition | Tokens, estimated |
 | --- | ---: | ---: | ---: | ---: |
 | `server_status` | 469 | 44 | 773 | 221 |
-| `get_profile` | 397 | 0 | 524 | 150 |
-| `search_contacts` | 466 | 719 | 1,806 | 516 |
-| `get_contact` | 363 | 84 | 647 | 185 |
-| `create_contact` | 526 | 1,118 | 3,092 | 883 |
-| `update_contact` | 287 | 1,074 | 2,874 | 821 |
-| `search_articles` | 377 | 401 | 1,278 | 365 |
-| `get_article` | 503 | 57 | 762 | 218 |
-| `create_article` | 304 | 479 | 1,674 | 478 |
-| `update_article` | 348 | 473 | 1,859 | 531 |
-| `delete_article` | 355 | 162 | 832 | 238 |
-| `search_vouchers` | 605 | 1,184 | 3,056 | 873 |
-| `get_voucher` | 365 | 184 | 807 | 231 |
-| `get_payments` | 412 | 112 | 727 | 208 |
-| `create_voucher` | 628 | 1,247 | 3,277 | 936 |
-| `update_voucher` | 538 | 1,089 | 3,048 | 871 |
-| `get_sales_document` | 458 | 236 | 1,160 | 331 |
-| `create_sales_document` | 554 | 1,411 | 4,024 | 1,150 |
-| `get_recurring_templates` | 499 | 460 | 1,552 | 443 |
-| `download_file` | 404 | 246 | 1,406 | 402 |
-| `download_document` | 413 | 383 | 1,813 | 518 |
-| `read_download` | 615 | 384 | 2,343 | 669 |
-| `upload_file` | 680 | 123 | 1,045 | 299 |
-| `attach_file_to_voucher` | 570 | 208 | 1,092 | 312 |
-| `get_deeplink` | 344 | 230 | 1,067 | 305 |
-| `get_master_data` | 501 | 326 | 1,242 | 355 |
-| **All 26 tools** | **11,981** | **12,434** | **43,780** | **12,509** |
+| `get_profile` | 397 | 0 | 563 | 161 |
+| `search_contacts` | 466 | 719 | 1,832 | 523 |
+| `get_contact` | 363 | 84 | 671 | 192 |
+| `create_contact` | 526 | 1,118 | 3,119 | 891 |
+| `update_contact` | 287 | 1,074 | 2,901 | 829 |
+| `search_articles` | 377 | 401 | 1,304 | 373 |
+| `get_article` | 503 | 57 | 787 | 225 |
+| `create_article` | 304 | 479 | 1,702 | 486 |
+| `update_article` | 348 | 473 | 1,887 | 539 |
+| `delete_article` | 355 | 162 | 860 | 246 |
+| `search_vouchers` | 605 | 1,184 | 3,102 | 886 |
+| `get_voucher` | 365 | 184 | 843 | 241 |
+| `get_payments` | 412 | 112 | 773 | 221 |
+| `create_voucher` | 628 | 1,247 | 3,316 | 947 |
+| `update_voucher` | 538 | 1,089 | 3,087 | 882 |
+| `get_sales_document` | 458 | 236 | 1,191 | 340 |
+| `create_sales_document` | 554 | 1,411 | 4,058 | 1,159 |
+| `get_recurring_templates` | 499 | 460 | 1,594 | 455 |
+| `download_file` | 404 | 246 | 1,439 | 411 |
+| `download_document` | 413 | 383 | 1,849 | 528 |
+| `read_download` | 615 | 384 | 2,376 | 679 |
+| `upload_file` | 680 | 123 | 1,089 | 311 |
+| `attach_file_to_voucher` | 570 | 208 | 1,129 | 323 |
+| `get_deeplink` | 344 | 230 | 1,105 | 316 |
+| `get_master_data` | 501 | 326 | 1,269 | 363 |
+| **All 26 tools** | **11,981** | **12,434** | **44,619** | **12,748** |
 
-The `read-only` preset sends 16 tools, `server_status` included: 20,963 characters, about 5,989 tokens.
+The `read-only` preset sends 16 tools, `server_status` included: 21,471 characters, about 6,135 tokens.
 
 The 7 prompts come to 1,946 characters in `prompts/list`, about 556 tokens, offered whatever the policy file says.
 
