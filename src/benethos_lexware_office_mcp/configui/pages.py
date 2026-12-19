@@ -580,7 +580,7 @@ def settings(inst: Installation, *, typed: dict[str, str] | None = None) -> Page
             "placeholder": default[key],
             "choices": choices,
             # One row per entry, for a setting that is a list.
-            "items": list_items(key, value) if key in LIST_KEYS else None,
+            "rows": list_items(key, value) if key in LIST_KEYS else None,
         }
 
     return Page(
