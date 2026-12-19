@@ -1274,6 +1274,40 @@ def test_a_setting_the_server_would_refuse_is_not_written(
     assert "9999" not in installation.env_path.read_text(encoding="utf-8")
 
 
+@pytest.mark.usefixtures("no_configuration_from_this_machine")
+@pytest.mark.parametrize("where", ["env", "policy"])
+def test_a_download_directory_where_the_settings_live_is_not_written(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, where: str
+) -> None:
+    """The next start would refuse it, so the page refuses it now.
+
+    It used to check with the settings alone, which compared neither the
+    file being written nor the policy file.
+    """
+    from benethos_lexware_office_mcp.settings import locations
+
+    monkeypatch.setattr(probe, "check", fake_check)
+    monkeypatch.setattr(locations, "config_dir", lambda: tmp_path / "absent")
+    (tmp_path / "cfg").mkdir()
+    (tmp_path / "pol").mkdir()
+    env = tmp_path / "cfg" / ".env"
+    env.write_text("LXO_MCP_PAGE_SIZE=50\n", encoding="utf-8")
+    inst = Installation(
+        settings=Settings(tool_policy_path=tmp_path / "pol" / "tools.json"),
+        env_path=env,
+        cwd=tmp_path,
+    )
+    target = env.parent if where == "env" else tmp_path / "pol"
+
+    with serving(inst) as server:
+        _, body, _ = signed_in(server).post(
+            "/settings", {"LXO_MCP_DOWNLOAD_DIR": str(target)}
+        )
+
+    assert "würde das ablehnen" in note(body)
+    assert env.read_text(encoding="utf-8") == "LXO_MCP_PAGE_SIZE=50\n"
+
+
 def test_a_value_cannot_smuggle_in_a_second_setting(
     browser: Browser, installation: Installation
 ) -> None:

@@ -92,6 +92,10 @@ housekeeping are out of scope here — design decisions live in
   names its policy file this way. The tool profiles saved beside the
   policy file are now never listed, handed out or deleted by the download
   tools either, like `tools.json`.
+- **The settings page refuses a download directory where the settings
+  live**, as the next start does. It wrote one in the folder of the
+  `.env` it edits or of the policy file, said so, and the server then
+  refused to start.
 
 ## [0.12.7] - 2026-12-17
 

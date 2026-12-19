@@ -41,6 +41,7 @@ from .state import (
     LIST_KEYS,
     LOG_LEVEL_KEY,
     OLD_UPLOAD_DIR_KEY,
+    POLICY_KEY,
     UPLOAD_DIRS_KEY,
     Installation,
     file_fields,
@@ -239,8 +240,13 @@ def save_settings(inst: Installation, form: Form) -> Reply:
     removed = (OLD_UPLOAD_DIR_KEY,) if moving else ()
     for key in removed:
         proposed.pop(key, None)
+    # The file being written and the policy file this interface works on are
+    # named, so the check compares them as a start would. Neither is read.
+    named = dict(proposed)
+    if not named.get(POLICY_KEY):
+        named[POLICY_KEY] = str(inst.policy_path)
     try:
-        load_settings(env=proposed)
+        load_settings(env=named, env_file=inst.env_path, cwd=inst.cwd)
     except ConfigError as exc:
         return _refused_by_server(pages.settings(inst, typed=typed), exc)
     written = {
