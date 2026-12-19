@@ -161,6 +161,67 @@ def test_no_layer_below_the_tools_names_a_tool() -> None:
     assert found == []
 
 
+def _module_name(path: Path) -> str:
+    """``api/client.py`` is ``...api.client``, ``api/__init__.py`` is ``...api``."""
+    parts = path.relative_to(_SOURCE).with_suffix("").parts
+    if parts[-1] == "__init__":
+        parts = parts[:-1]
+    return ".".join([PACKAGE, *parts])
+
+
+def _module_graph() -> dict[str, set[str]]:
+    """Which module of the package imports which, by module rather than layer.
+
+    `from . import pages` names the module `pages`, not the package it sits
+    in, so a name that is a module is followed to it.
+    """
+    known = {_module_name(path): path for path in _modules()}
+    graph: dict[str, set[str]] = {}
+    for name, path in known.items():
+        package = name if path.name == "__init__.py" else name.rsplit(".", 1)[0]
+        found: set[str] = set()
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.ImportFrom):
+                if node.level:
+                    parts = package.split(".")
+                    anchor = parts[: len(parts) - (node.level - 1)]
+                    module = ".".join(
+                        [*anchor, *([node.module] if node.module else [])]
+                    )
+                else:
+                    module = node.module or ""
+                for alias in node.names:
+                    if f"{module}.{alias.name}" in known:
+                        found.add(f"{module}.{alias.name}")
+                    elif module in known:
+                        found.add(module)
+            elif isinstance(node, ast.Import):
+                found |= {alias.name for alias in node.names if alias.name in known}
+        graph[name] = found - {name}
+    return graph
+
+
+def test_no_module_imports_itself_round_a_circle() -> None:
+    """A cycle works only while one side defers its import, so none is kept.
+
+    Peels off every module that nothing left imports or that imports nothing
+    left, as a topological sort does from both ends. What stays is a cycle.
+    """
+    remaining = _module_graph()
+    while True:
+        imported = {target for targets in remaining.values() for target in targets}
+        ends = [
+            name
+            for name, targets in remaining.items()
+            if name not in imported or not targets & remaining.keys()
+        ]
+        if not ends:
+            break
+        for name in ends:
+            del remaining[name]
+    assert sorted(remaining) == []
+
+
 # A dependency some modules may import and no other: the modules that are
 # its interface to the rest of the package, see docs/ARCHITECTURE.md section 4.
 CONFINED: dict[str, frozenset[str]] = {
@@ -229,6 +290,11 @@ def test_the_server_starts_without_the_template_engine() -> None:
 
 def test_the_table_reads_real_imports() -> None:
     """A parser that found nothing would pass every test above."""
+    graph = _module_graph()
+    # `from . import pages, probe, transfer`, each a module of its own.
+    assert {f"{PACKAGE}.configui.{name}" for name in ("pages", "probe")} <= graph[
+        f"{PACKAGE}.configui.actions"
+    ]
     tools = _imports(_SOURCE / "tools" / "files.py")
     assert {_layer(module) for module, _ in tools} >= {"api", "files", "records"}
     # `from .. import logbook`, where the layer is the name imported.

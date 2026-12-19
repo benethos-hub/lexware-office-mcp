@@ -46,8 +46,8 @@ from urllib.parse import parse_qs, urlparse
 
 from .. import __version__, logbook
 from ..errors import ConfigError
-from ..settings import LOOPBACK_NAMES
-from . import DEFAULT_HOST, DEFAULT_PORT, actions, pages, templates
+from ..settings import DEFAULT_HTTP_HOST, DEFAULT_SETUP_PORT, LOOPBACK_NAMES
+from . import actions, pages, templates
 from .actions import Form, Reply, field
 from .pages import Message, Page
 from .state import Installation
@@ -663,8 +663,8 @@ def end_when_idle(
 def serve(
     installation: Installation,
     *,
-    host: str = DEFAULT_HOST,
-    port: int = DEFAULT_PORT,
+    host: str = DEFAULT_HTTP_HOST,
+    port: int = DEFAULT_SETUP_PORT,
     open_browser: bool = True,
     public_port: int | None = None,
     idle_minutes: float | None = None,
@@ -689,7 +689,7 @@ def serve(
     server.installation = installation
     # The address a person opens, which is not always the one that was bound:
     # 0.0.0.0 is a bind, not a destination.
-    reachable = DEFAULT_HOST if host in ("0.0.0.0", "::", "") else host
+    reachable = DEFAULT_HTTP_HOST if host in ("0.0.0.0", "::", "") else host
     shown_port = public_port or server.server_address[1]
     # The code goes with the address, so the line is all a person copies
     # from a container's log. The browser this opens is signed in at once
