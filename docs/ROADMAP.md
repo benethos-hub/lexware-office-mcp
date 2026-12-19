@@ -696,7 +696,8 @@ reasoning is what the interface is answerable to.
 - **A small local configuration interface.** **Chosen and built.** See
   [section 7.1](concept/configuration-interface.md#71-the-configuration-interface).
   It grew two things beyond the sketch: the context cost of each tool, and
-  permission profiles with an export that carries them to another machine.
+  permission profiles. The export of the policy file carries the permissions
+  to another machine, and the profiles stay where they were written.
 - **A read-only diagnostic** as a smaller version of the same idea. **Built
   as the overview page** rather than as a separate command: every candidate
   file, whether it exists, which value won and where it came from, without
