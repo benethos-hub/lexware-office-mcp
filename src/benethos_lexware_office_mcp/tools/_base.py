@@ -286,7 +286,7 @@ def as_result(func: Callable[..., Awaitable[Any]]) -> Callable[..., Awaitable[An
     @functools.wraps(func)
     async def wrapper(*args: Any, **kwargs: Any) -> Any:
         record = await func(*args, **kwargs)
-        text = pydantic_core.to_json(record, fallback=str, indent=2).decode()
+        text = pydantic_core.to_json(record, fallback=str).decode()
         return CallToolResult(
             content=[TextContent(type="text", text=text)], structured_content=record
         )

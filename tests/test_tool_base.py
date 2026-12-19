@@ -6,6 +6,7 @@ import json
 import re
 
 import pytest
+from mcp.server.mcpserver.utilities.func_metadata import _convert_to_content
 from mcp.types import TextContent
 
 from benethos_lexware_office_mcp.errors import ConflictError
@@ -37,7 +38,8 @@ async def test_a_tool_answering_with_a_record_publishes_no_schema_for_it() -> No
     assert len(result.content) == 1
     assert isinstance(result.content[0], TextContent)
     assert json.loads(result.content[0].text) == result.structured_content
-    assert "\n  " in result.content[0].text, "indented, as the SDK writes it"
+    sdk = _convert_to_content(result.structured_content)
+    assert result.content[0].text == sdk[0].text, "the text the SDK writes"
 
 
 def test_a_matching_version_passes_silently() -> None:
@@ -154,7 +156,8 @@ def test_a_null_that_means_something_stays(schema: dict[str, object]) -> None:
 async def test_a_call_is_still_checked_against_the_full_argument_model() -> None:
     """The published schema is a copy, so validation does not depend on it."""
     server = build_server(Settings())
-    await server.list_tools()
-    tool = server._tool_manager.get_tool("get_deeplink")
+    listed = {tool.name: tool for tool in await server.list_tools()}
+    tool = server._tool_manager.get_tool("search_contacts")
     assert tool is not None
-    assert tool.parameters.get("title") == "get_deeplinkArguments"
+    assert '{"type": "null"}' in json.dumps(tool.parameters)
+    assert '"null"' not in json.dumps(listed["search_contacts"].input_schema)
