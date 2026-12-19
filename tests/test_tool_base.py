@@ -6,7 +6,6 @@ import json
 import re
 
 import pytest
-from mcp.server.mcpserver.utilities.func_metadata import _convert_to_content
 from mcp.types import TextContent
 
 from benethos_lexware_office_mcp.errors import ConflictError
@@ -22,6 +21,10 @@ async def test_a_tool_answering_with_a_record_publishes_no_schema_for_it() -> No
     half, and the same JSON as text for a client that reads content alone.
     Only the file tools declare an output schema, see `test_files.py`.
     """
+    # Private to the SDK, so imported here: a rename fails this test alone,
+    # not every test of the module at collection.
+    from mcp.server.mcpserver.utilities.func_metadata import _convert_to_content
+
     server = build_server(Settings())
     tools = {tool.name: tool for tool in await server.list_tools()}
 
