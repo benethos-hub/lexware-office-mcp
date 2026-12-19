@@ -17,8 +17,9 @@ when `source` came to say a full path, and before that at every change to a
 description or a parameter since 2026-08-21.** Serialized as the compact
 JSON a `tools/list` answer is, twenty-six tools come to **43,780
 characters**, around 1,700 each, of which `server_status` is 773.
-Roughly 11,500 to 13,700 tokens, estimated at 3.2 to 3.8 characters per token
-rather than counted with a tokenizer.
+The running figures, per tool and with a token estimate, are in
+[TOOL-SIZES.md](../TOOL-SIZES.md), which a script writes and a test holds
+current.
 
 | Part | Characters | Share |
 |---|---|---|
@@ -29,7 +30,7 @@ rather than counted with a tokenizer.
 | Names, titles and the rest | ~2,110 | 5% |
 
 The figures move whenever a description is touched, so they carry a date
-rather than a promise. `CLAUDE.md` holds the one-liner that measures them.
+rather than a promise. `scripts/sync_tool_sizes.py` measures them anew.
 
 **Annotations, and why they cost what they cost.** Every tool carries the MCP
 hints, derived in `tools/_base.py` from what `@classify` already recorded

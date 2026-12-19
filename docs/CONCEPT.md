@@ -34,6 +34,7 @@ another document names section 9.2, and the list below leads to it.
 | [Errors and output](concept/errors-and-output.md) | 12 to 13 | How a refusal becomes a `ToolError`, why it derives from the SDK's, and the shape of every answer. |
 | [Testing](concept/testing.md) | 14 to 14.3 | The offline suite, the live checks, the shape captures and the SDK as a blind spot. |
 | [Architecture](ARCHITECTURE.md) | 4 | The layers, every module and which may import which. |
+| [Tool sizes](TOOL-SIZES.md) | 8 | Generated: what each tool costs on every request, the `read-only` preset and the prompts. |
 | [Logging](LOGGING.md) | 11.2 | Every line on stderr: levels, the catalogue, what a line may never carry. |
 | [Roadmap](ROADMAP.md) | 16 | What exists, release by release, how a user configures the server, and the questions a live account answered. |
 
