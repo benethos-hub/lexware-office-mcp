@@ -428,6 +428,30 @@ def test_the_file_that_was_checked_is_the_file_that_is_read(
     assert upload.name == "link.pdf"
 
 
+@pytest.mark.parametrize(
+    ("allowed", "answer"),
+    [(True, "is outside the directories"), (False, "No file at")],
+)
+def test_a_path_that_cannot_be_resolved_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, allowed: bool, answer: str
+) -> None:
+    """A loop of links: with directories named it is outside every one of
+    them, and without it is no file."""
+    receipt = tmp_path / "receipt.pdf"
+    receipt.write_bytes(PDF)
+    real_resolve = Path.resolve
+
+    def looping(self: Path, strict: bool = False) -> Path:
+        if self == receipt:
+            raise RuntimeError("Symlink loop")
+        return real_resolve(self, strict)
+
+    monkeypatch.setattr(Path, "resolve", looping)
+
+    with pytest.raises(ValidationError, match=answer):
+        storage.read_upload(str(receipt), (tmp_path,) if allowed else ())
+
+
 def test_a_file_that_grew_after_it_was_measured_is_not_loaded_whole(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
