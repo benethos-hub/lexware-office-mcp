@@ -219,7 +219,12 @@ says how to look.
   `resources/read` both resolve the file from the download directory. The
   file outlives the process, and nothing about a link is tied to one. The
   name is taken as given, then percent-decoded, and the result checked to be
-  inside the directory, since it arrives from the caller. Nothing else is
+  inside the directory, since it arrives from the caller. Either has to be one
+  path component as it stands. On Windows that excludes a colon, which names a
+  stream of a file or a drive, and a trailing dot or space, which the file
+  system drops, since each reaches a file the listing calls by another name.
+  A name the file system cannot take, one too long for it, is not found
+  rather than an error. Nothing else is
   tried since 2026-11-30: a name made safe first had answered for a file the
   link did not name. Its content type comes from the extension, which is the
   name the API itself chose in its `Content-Disposition`. **That name always
@@ -246,9 +251,9 @@ says how to look.
   startup fixed that, at the price of a start that read every file and a
   registry that only grew. Answering from the disk keeps what the fix was for,
   drops a file removed from the directory at once, and reads nothing at start.
-  A dot-file and `tools.json` are never listed or read, under any spelling
-  of the name: the directory can be the one the settings live in, where
-  `.env` holds the key (review of 2026-11-30).
+  A dot-file, `tools.json` and `tool_profiles.json` are never listed or
+  read, under any spelling of the name: the directory can be the one the
+  settings live in, where `.env` holds the key (review of 2026-11-30).
 - **The download directory is a cache of the newest 100 downloads**, decided
   2026-09-30. Nothing used to delete a download, so the directory grew with
   every distinct document and kept business records on disk for as long as

@@ -102,7 +102,10 @@ the default already says the argument may be left out. Only where the default
 is null: `read_download`'s `max_pages` defaults to 10 and reads null as every
 page up to 100, so it keeps its pair. Neither copy is what a call is checked
 against: the SDK validates the arguments against the model it built from the
-signature, so an explicit null is still accepted. An output schema keeps its
+signature, so an explicit null is still accepted. The text `null` is not
+one: since mcp 2.4.0 a text argument is taken as text, so it reaches the API
+as those four letters, and an argument is left out by omitting it. An output
+schema keeps its
 null branches, which say what an answer may hold. For the same reason the
 docstring of a model a schema embeds, such as `VoucherItem`, is one line,
 because pydantic sends it as the model's description: what was verified and
