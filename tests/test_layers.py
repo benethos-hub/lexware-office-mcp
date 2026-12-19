@@ -51,8 +51,7 @@ MAY_IMPORT: dict[str, frozenset[str]] = {
     # cost, and is started by the command line alone.
     "configui": FOUNDATION | {"api", "policy", "server"},
     # The top: anything below it, and imported by nothing but `python -m`.
-    "cli": FOUNDATION
-    | {"records", "api", "files", "policy", "tools", "server", "transport", "configui"},
+    "cli": FOUNDATION | {"files", "policy", "server", "transport", "configui"},
     "__main__": frozenset({"cli"}),
 }
 
@@ -114,6 +113,22 @@ def test_a_module_imports_only_the_layers_below_it(path: Path) -> None:
         and target not in allowed
     ]
     assert wrong == [], f"{layer} may import {sorted(allowed)}"
+
+
+def test_every_row_allows_only_what_its_layer_uses() -> None:
+    """A row that allows more than its layer imports says no decision."""
+    used: dict[str, set[str]] = {layer: set() for layer in MAY_IMPORT}
+    for path in _modules():
+        layer = path.relative_to(_SOURCE).parts[0].removesuffix(".py")
+        if layer == "__init__":
+            continue
+        used[layer] |= {_layer(module) for module, _ in _imports(path)}
+    unused = {
+        layer: sorted(allowed - used[layer])
+        for layer, allowed in MAY_IMPORT.items()
+        if allowed - used[layer]
+    }
+    assert unused == {}
 
 
 def test_every_layer_has_a_row() -> None:
