@@ -350,27 +350,39 @@ async def test_a_download_told_at_once_is_not_told_again(tmp_path: Path) -> None
         await server.stop_watching()
 
 
+@pytest.mark.parametrize("delay", ["before", "after"])
 async def test_a_download_is_told_once_while_the_watcher_scans(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, delay: str
 ) -> None:
     """The call and the watcher both look at the directory, one of them tells.
 
-    A scan runs off the event loop, so a watcher turn could see the new file
-    while the call was still scanning, compare it with the list from before,
-    and tell as well. A slow scan holds that window open.
+    A scan runs off the event loop. Only the watcher's first one is slow,
+    and the call writes its download while that scan is still out. Slow
+    after the listing, the watcher comes back with the list from before the
+    file, which the lock keeps it from comparing while the call tells. Slow
+    before it, the watcher notes the new file without telling, and the call
+    compares with the list as told rather than as seen.
     """
     scan = resources.names
+    calls: list[int] = []
 
-    def slow(*args: Any, **kwargs: Any) -> tuple[str, ...]:
-        time.sleep(0.1)
+    def first_slow(*args: Any, **kwargs: Any) -> tuple[str, ...]:
+        calls.append(1)
+        if len(calls) > 1:
+            return scan(*args, **kwargs)
+        if delay == "before":
+            found = scan(*args, **kwargs)
+            time.sleep(0.3)
+            return found
+        time.sleep(0.3)
         return scan(*args, **kwargs)
 
-    monkeypatch.setattr(resources, "names", slow)
+    monkeypatch.setattr(resources, "names", first_slow)
     server, _ = server_with(recorder(), download_path=tmp_path)
     session = Session()
     await server._handle_list_tools(Ctx(session), None)
     try:
-        await asyncio.sleep(0.3)
+        await asyncio.sleep(0.05)
         await server.call_tool("download_file", {"file_id": FILE_ID})
         await asyncio.sleep(0.5)
 
