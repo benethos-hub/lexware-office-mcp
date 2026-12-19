@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from test_readme import _anchors, _link_targets
+from helpers import _anchors, _link_targets
 
 REPO = Path(__file__).resolve().parents[1]
 DOCS = REPO / "docs"

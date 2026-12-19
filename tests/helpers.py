@@ -10,6 +10,9 @@ Nothing here touches the network or the clock: the bucket is huge and its
 sleep returns at once, and so does the client's. The one exception is the
 configuration interface at the end, served on a loopback port and driven by
 a browser of a cookie jar and forms, as its suites did with a copy each.
+
+Last, the Markdown reading the README and the docs guards share: the link
+targets of a page and the anchors GitHub makes of its headings.
 """
 
 from __future__ import annotations
@@ -482,3 +485,48 @@ def signed_in(server: ConfigServer) -> Browser:
     browser.get(f"/?code={server.code}")
     browser.server = server
     return browser
+
+
+# -- Markdown, for the README and the docs guards ----------------------------
+
+# Only the `](target)` tail, never the label before it. A badge is a link
+# wrapped around an image, `[![alt](img)](target)`, and a pattern that tries to
+# balance the brackets misses the outer target of exactly that construct.
+_LINK = re.compile(r"\]\(([^)\s]+)\)")
+
+# An HTML image, like the icon in the title, carries its target in `src`.
+_SRC = re.compile(r"""<img\b[^>]*?\bsrc=["']([^"']+)["']""")
+
+# Fenced blocks hold example commands and paths, which are not page links.
+_FENCE = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
+
+
+def _link_targets(markdown: str) -> list[str]:
+    text = _FENCE.sub("", markdown)
+    return _LINK.findall(text) + _SRC.findall(text)
+
+
+# The table of contents and the cross-references jump to headings by their
+# anchor, which GitHub derives from the heading text. Rename a heading and the
+# link still renders, it just lands nowhere, on GitHub and on PyPI alike.
+_HEADING = re.compile(r"^(#{1,6}) (.+)$", re.MULTILINE)
+
+
+def _anchor(heading: str) -> str:
+    """GitHub's anchor for a heading: lower case, punctuation dropped, spaces
+    to hyphens. HTML in the heading, like the icon in the title, is not text."""
+    text = re.sub(r"<[^>]+>", "", heading).strip().lower()
+    return re.sub(r"[^\w\- ]", "", text).replace(" ", "-")
+
+
+def _anchors(markdown: str) -> set[str]:
+    anchors: set[str] = set()
+    for _, heading in _HEADING.findall(_FENCE.sub("", markdown)):
+        anchor = _anchor(heading)
+        # A repeated heading gets -1, -2 and so on.
+        suffix, unique = 0, anchor
+        while unique in anchors:
+            suffix += 1
+            unique = f"{anchor}-{suffix}"
+        anchors.add(unique)
+    return anchors

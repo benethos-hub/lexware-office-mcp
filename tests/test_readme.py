@@ -20,24 +20,9 @@ import pytest
 
 from benethos_lexware_office_mcp.server import build_server
 from benethos_lexware_office_mcp.settings import Settings
+from helpers import _FENCE, _HEADING, _anchor, _anchors, _link_targets
 
 README = Path(__file__).resolve().parents[1] / "README.md"
-
-# Only the `](target)` tail, never the label before it. A badge is a link
-# wrapped around an image, `[![alt](img)](target)`, and a pattern that tries to
-# balance the brackets misses the outer target of exactly that construct.
-_LINK = re.compile(r"\]\(([^)\s]+)\)")
-
-# An HTML image, like the icon in the title, carries its target in `src`.
-_SRC = re.compile(r"""<img\b[^>]*?\bsrc=["']([^"']+)["']""")
-
-# Fenced blocks hold example commands and paths, which are not page links.
-_FENCE = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
-
-
-def _link_targets(markdown: str) -> list[str]:
-    text = _FENCE.sub("", markdown)
-    return _LINK.findall(text) + _SRC.findall(text)
 
 
 def test_readme_has_no_relative_links() -> None:
@@ -80,32 +65,6 @@ def test_the_link_check_ignores_code_blocks() -> None:
     sample = "Text [ok](https://example.com)\n\n```\ncp [a](b) elsewhere\n```\n"
 
     assert _link_targets(sample) == ["https://example.com"]
-
-
-# The table of contents and the cross-references jump to headings by their
-# anchor, which GitHub derives from the heading text. Rename a heading and the
-# link still renders, it just lands nowhere, on GitHub and on PyPI alike.
-_HEADING = re.compile(r"^(#{1,6}) (.+)$", re.MULTILINE)
-
-
-def _anchor(heading: str) -> str:
-    """GitHub's anchor for a heading: lower case, punctuation dropped, spaces
-    to hyphens. HTML in the heading, like the icon in the title, is not text."""
-    text = re.sub(r"<[^>]+>", "", heading).strip().lower()
-    return re.sub(r"[^\w\- ]", "", text).replace(" ", "-")
-
-
-def _anchors(markdown: str) -> set[str]:
-    anchors: set[str] = set()
-    for _, heading in _HEADING.findall(_FENCE.sub("", markdown)):
-        anchor = _anchor(heading)
-        # A repeated heading gets -1, -2 and so on.
-        suffix, unique = 0, anchor
-        while unique in anchors:
-            suffix += 1
-            unique = f"{anchor}-{suffix}"
-        anchors.add(unique)
-    return anchors
 
 
 def test_every_fragment_link_lands_on_a_heading() -> None:
