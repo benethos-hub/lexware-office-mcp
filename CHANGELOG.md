@@ -30,6 +30,15 @@ housekeeping are out of scope here — design decisions live in
 - **ruff 0.17.8** in the development environment only. The image
   installs without the development extra, and an installation from the
   index resolves as before.
+- **starlette 1.11.1 and python-multipart 0.0.37**, both brought in by
+  `mcp`, in the image and the pinned bundle. starlette serves the HTTP
+  transport behind the bearer guard: a path ending in an encoded line
+  break no longer matches the endpoint, and form parsing changed, which
+  this server does not use. python-multipart parses multipart forms
+  more strictly, and only the SDK's OAuth routes reach it, which this
+  server does not mount. Over stdio nothing changes, and an
+  installation from the index already resolves to both. typer 0.29.5
+  moves in the development environment only.
 
 ### Fixed
 
