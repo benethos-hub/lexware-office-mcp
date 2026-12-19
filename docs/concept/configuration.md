@@ -25,13 +25,13 @@ Part of the [concept](../CONCEPT.md): sections 7 and 7.2.
 | `LXO_MCP_SETUP_PROMPT` | Offer the prompt that opens the configuration interface over stdio, see [section 7.1](configuration-interface.md#71-the-configuration-interface). Set, it is on only for a yes, as every switch reads an odd value. `0` withholds it, and the instructions and the refusal of a call without a key stop naming it. | on |
 | `LXO_MCP_TRANSPORT` | `stdio`, `streamable-http` or `sse`, the last deprecated, see [section 6](transport.md#6-transport-and-runtime). `--transport` wins. | `stdio` |
 | `LXO_MCP_BEARER_TOKEN` | The shared secret every HTTP request must carry. An HTTP transport refuses to start without one, see [section 6](transport.md#6-transport-and-runtime). Visible ASCII only, as the key. Registered as a secret, so it is redacted like the key. | — |
-| `LXO_MCP_GENERATE_BEARER_TOKEN` | Make a token at startup when none is set, and write it into the settings file. For a deployment with nobody to type one - the image sets it. | off |
+| `LXO_MCP_GENERATE_BEARER_TOKEN` | Make a token at the start of an HTTP transport when none is set, and write it into the settings file. For a deployment with nobody to type one - the image sets it. Ignored under stdio. | off |
 | `LXO_MCP_HTTP_HOST` | Address to bind for an HTTP transport. Anything but loopback is said on stderr. | `127.0.0.1` |
 | `LXO_MCP_HTTP_PORT` | Port to bind. | `8770` |
 | `LXO_MCP_HTTP_PATH` | URL path the HTTP transport serves on. | `/mcp` |
 | `LXO_MCP_SETUP_PORT` | Port of the configuration interface, see [section 7.1](configuration-interface.md#71-the-configuration-interface), for `setup` and for the prompt that opens it, which read the same setting and so agree. `--port` wins for a `setup` started by hand. A container names its port on the command line instead. | `8771` |
 | `LXO_MCP_ALLOWED_HOSTS` | `Host` values the DNS-rebinding guard accepts besides the loopback names, comma separated. | — |
-| `LXO_MCP_EXIT_ON_CONFIG_CHANGE` | End the process when the settings file changes, for something that restarts it, see [section 6](transport.md#6-transport-and-runtime). | off |
+| `LXO_MCP_EXIT_ON_CONFIG_CHANGE` | End an HTTP transport's process when the settings file changes, for something that restarts it, see [section 6](transport.md#6-transport-and-runtime). Ignored under stdio. | off |
 
 Precedence, highest first: a real environment variable, `.env` in the working
 directory, `config/.env` in the working directory, `config/.env` of the source
