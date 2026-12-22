@@ -13,6 +13,17 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Changed
+
+- **pypdfium2 5.16.0**, which renders the pages of a PDF for
+  `read_download`, for every installation: its window moves to
+  `~=5.16.0`, instead of `~=5.15.0`. It carries PDFium 8216 instead of
+  8149, which bounds the size of JPEG 2000 images and embedded font data
+  in a PDF and fixes several number overflows. No advisory names them.
+  Rendered with either version, test pages with a table, a stamp, a scan
+  and a transparent image are the same pictures, and a damaged PDF is
+  refused with the same sentence.
+
 ## [0.13.0] - 2026-12-19
 
 A minor release, for a new setting and because an installation can trip
