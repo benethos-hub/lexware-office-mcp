@@ -23,6 +23,13 @@ housekeeping are out of scope here — design decisions live in
   Rendered with either version, test pages with a table, a stamp, a scan
   and a transparent image are the same pictures, and a damaged PDF is
   refused with the same sentence.
+- **mcp 2.4.1 in the lockfile**, for the image and the pinned extension,
+  instead of 2.4.0. Over streamable HTTP, a request of protocol version
+  2026-07-28 nested several hundred levels deep is now refused while it
+  is read, as one of an older version already was. The tool list, the
+  prompts and the answers over stdio are the same as before. An
+  installation from the index resolves this version already. pygments
+  2.21.1 moves in the development environment only.
 
 ## [0.13.0] - 2026-12-19
 

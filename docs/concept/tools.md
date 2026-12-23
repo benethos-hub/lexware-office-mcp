@@ -170,7 +170,7 @@ name: benethos-lexware-office-mcp
 version: 0.13.0
 transport: stdio
 python: 3.15.3
-mcp: 2.4.0
+mcp: 2.4.1
 uptime_seconds: 418
 ```
 
