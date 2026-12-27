@@ -30,6 +30,9 @@ housekeeping are out of scope here — design decisions live in
   In the development environment only, typer moves to 0.30.1, coverage to
   7.18.1 and python-dotenv to 1.2.5, which closes GHSA-3f4c-pq79-c39p in
   its command line. Neither the package nor the image installs it.
+- **The image names the newest digest of `python:3.15-slim`.** It changed
+  for riscv64 alone. This project builds for amd64 and arm64, where the
+  base stays the same, with Python 3.15.3 and OpenSSL 3.5.10.
 
 ## [0.13.1] - 2026-12-23
 
