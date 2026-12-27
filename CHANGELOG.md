@@ -13,6 +13,24 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Changed
+
+- **The lockfile refreshed**, for the image and the pinned extension. An
+  installation from the index resolves these versions already.
+  - sse-starlette 4.0.3 comes with mcp and writes the event streams of
+    the HTTP transports. A heartbeat now waits until the headers of the
+    answer are sent.
+  - httpx2 and httpcore2 2.18.2 come with mcp, whose client side uses
+    them. This server reaches Lexware through httpx, which stays.
+  - pypdfium2 5.16.1 repairs builds from source and renders the same
+    pictures.
+  - rpds-py 2026.12.2 on Python 3.12 and newer. It dropped Python 3.11,
+    where 2026.9.1 stays.
+
+  In the development environment only, typer moves to 0.30.1, coverage to
+  7.18.1 and python-dotenv to 1.2.5, which closes GHSA-3f4c-pq79-c39p in
+  its command line. Neither the package nor the image installs it.
+
 ## [0.13.1] - 2026-12-23
 
 A maintenance release: the dependencies brought up to date, with no
