@@ -548,7 +548,9 @@ def _run(
     # once, and only its contents are read again. One `.env` applies, so
     # watching the place it belongs watches for one appearing as well.
     watch = env_file_to_write(named_env) if settings.exit_on_config_change else None
-    run_http(server, settings, watch=watch, since=loaded)
+    run_http(
+        server, settings, on_shutdown=server.end_listening, watch=watch, since=loaded
+    )
 
 
 def _report_where_it_listens(settings: Settings) -> None:

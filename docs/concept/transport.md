@@ -113,6 +113,19 @@ Part of the [concept](../CONCEPT.md): section 6.
   without it the process still ran 40 seconds after the change, with it
   the process ended after 8.8, the poll and the grace period.
 
+  **A listen stream is ended by the server itself**, since 2026-12-28.
+  `subscriptions/listen` of protocol version 2026-07-28 is a request that
+  stays open until somebody ends it, and the SDK serves it without
+  sse-starlette, so nothing closed it at a shutdown. Measured with two such
+  streams open, the process ended 8.8 seconds after its `.env` changed,
+  with tracebacks in the log, and ends after 3.7 now. The SDK has the closing
+  answer for it, `ListenHandler.close`, and calls it nowhere, so
+  `PolicyServer` registers that handler itself and `http_server` in
+  `transport/http.py` calls `end_listening` before uvicorn starts to wait.
+  uvicorn tells the app of a shutdown only after the wait, which is why the
+  app's own lifespan is too late. The bound above stays for a client that
+  no longer reads.
+
   **An SSE stream the server ends is answered once**, since 2026-11-23.
   The SDK's SSE endpoint returns a `Response()` once its stream has
   ended, and Starlette sends it as a second answer to the same request.

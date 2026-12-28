@@ -29,6 +29,16 @@ housekeeping are out of scope here — design decisions live in
 
   typer 0.30.3 moves in the development environment only.
 
+### Fixed
+
+- **The HTTP server ends without delay while a client listens for
+  changes.** A client of protocol version 2026-07-28 keeps a
+  `subscriptions/listen` stream open. When the server was asked to end,
+  by a changed `.env`, Ctrl+C or `docker stop`, it waited five seconds
+  for that stream, cancelled it and wrote tracebacks to the log. It now
+  ends each such stream first, with the closing answer the protocol
+  has for it, so the client knows that it was closed on purpose.
+
 ## [0.13.2] - 2026-12-27
 
 A maintenance release: the dependencies brought up to date, with no

@@ -25,9 +25,21 @@ from mcp.server.lowlevel.server import NotificationOptions
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ResourceNotFoundError
 from mcp.server.mcpserver.exceptions import ToolError as SDKToolError
-from mcp.server.subscriptions import ResourcesListChanged, ServerEvent, ToolsListChanged
+from mcp.server.subscriptions import (
+    ListenHandler,
+    ResourcesListChanged,
+    ServerEvent,
+    ToolsListChanged,
+)
 from mcp.shared.exceptions import MCPError
-from mcp.types import INVALID_PARAMS, CallToolResult, Icon, Resource, Tool
+from mcp.types import (
+    INVALID_PARAMS,
+    CallToolResult,
+    Icon,
+    Resource,
+    SubscriptionsListenRequestParams,
+    Tool,
+)
 from pydantic import ValidationError as ArgumentError
 
 from . import __version__, logbook
@@ -309,6 +321,12 @@ class PolicyServer(MCPServer):
         low.create_initialization_options = functools.partial(  # type: ignore[method-assign]
             low.create_initialization_options,
             NotificationOptions(tools_changed=True, resources_changed=True),
+        )
+        # The handler the SDK would register itself, held here because it is
+        # the one that can end its streams, see `end_listening`.
+        self._listening = ListenHandler(self._subscriptions)
+        low.add_request_handler(
+            "subscriptions/listen", SubscriptionsListenRequestParams, self._listening
         )
 
     async def every_tool(self) -> list[Tool]:
@@ -678,6 +696,16 @@ class PolicyServer(MCPServer):
             else:
                 told += 1
         return told
+
+    def end_listening(self) -> None:
+        """End every open ``subscriptions/listen`` stream, with its last answer.
+
+        For a shutdown over HTTP. Such a stream is a request that stays open
+        until somebody ends it, so the process waited out the grace period
+        for it and then cancelled it. Ended here, each stream sends its
+        result, which tells the client that the server closed it on purpose.
+        """
+        self._listening.close()
 
     async def stop_watching(self) -> None:
         """Cancel the watcher. For tests, which run many servers in one loop.

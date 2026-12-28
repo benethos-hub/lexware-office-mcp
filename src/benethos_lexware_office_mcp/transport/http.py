@@ -30,6 +30,7 @@ from __future__ import annotations
 import dataclasses
 import hmac
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -40,12 +41,15 @@ from ..settings.envfile import update_env_file
 from .watch import Snapshot, watch_for_change
 
 if TYPE_CHECKING:  # pragma: no cover - imported for typing only
+    import socket
+
     from mcp.server.mcpserver import MCPServer
     from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 __all__ = [
     "bearer_middleware",
     "bearer_ready",
+    "http_server",
     "run_http",
     "single_response",
     "transport_security",
@@ -254,10 +258,31 @@ def uvicorn_config(app: ASGIApp, settings: Settings) -> Any:
     )
 
 
+def http_server(
+    app: ASGIApp, settings: Settings, *, on_shutdown: Callable[[], None]
+) -> Any:
+    """The uvicorn server for ``app``, which calls ``on_shutdown`` as it ends.
+
+    Before anything else, whatever asked it to end: the settings watch, Ctrl+C
+    or a signal. uvicorn waits for open requests first and tells the app of
+    the shutdown last, so a stream the app would end on that word is held
+    open until the grace period runs out.
+    """
+    import uvicorn
+
+    class Server(uvicorn.Server):
+        async def shutdown(self, sockets: list[socket.socket] | None = None) -> None:
+            on_shutdown()
+            await super().shutdown(sockets)
+
+    return Server(uvicorn_config(app, settings))
+
+
 def run_http(
     server: MCPServer,
     settings: Settings,
     *,
+    on_shutdown: Callable[[], None],
     watch: Path | None = None,
     since: Snapshot | None = None,
 ) -> None:  # pragma: no cover - a socket and a signal, driven by hand
@@ -268,10 +293,11 @@ def run_http(
     changes, so a key saved in the browser takes effect without anyone
     opening a terminal. Nowhere else, since ending would be the whole of it.
     ``since`` is that file as the settings were read from it.
-    """
-    import uvicorn
 
-    running = uvicorn.Server(uvicorn_config(http_app(server, settings), settings))
+    ``on_shutdown`` ends the streams the server holds open itself, see
+    :func:`http_server`.
+    """
+    running = http_server(http_app(server, settings), settings, on_shutdown=on_shutdown)
 
     stop = threading.Event()
     if watch is not None:

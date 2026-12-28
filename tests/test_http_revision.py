@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import socket
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -19,7 +20,6 @@ from pathlib import Path
 import anyio
 import httpx2
 import pytest
-import uvicorn
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 from mcp.client.subscriptions import ToolsListChanged, listen
@@ -61,8 +61,8 @@ async def served(read_only_policy: Path) -> AsyncIterator[str]:
         http_path=PATH,
     )
     mcp = build_server(settings)
-    server = uvicorn.Server(
-        transport.uvicorn_config(transport.http_app(mcp, settings), settings)
+    server = transport.http_server(
+        transport.http_app(mcp, settings), settings, on_shutdown=mcp.end_listening
     )
     task = asyncio.create_task(server.serve())
     try:
@@ -136,6 +136,41 @@ async def test_a_changed_policy_reaches_a_listen_stream_over_http(
                 event = await anext(aiter(subscription))
 
     assert isinstance(event, ToolsListChanged)
+
+
+async def test_a_shutdown_ends_an_open_listen_stream_with_its_last_answer(
+    read_only_policy: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Not after the grace period, by cancelling the request.
+
+    The stream is a request that stays open until somebody ends it, and the
+    client learns that it was ended on purpose, so the loop below runs out
+    rather than raising.
+    """
+
+    async def listen_to_the_end(url: str, ready: anyio.Event) -> str:
+        async with (
+            connected(url) as client,
+            listen(client.session, tools_list_changed=True) as subscription,
+        ):
+            ready.set()
+            async for _ in subscription:
+                pass
+            return "ended on purpose"
+
+    ready = [anyio.Event(), anyio.Event()]
+    async with served(read_only_policy) as url:
+        clients = [asyncio.create_task(listen_to_the_end(url, each)) for each in ready]
+        with anyio.fail_after(5):
+            for each in ready:
+                await each.wait()
+        asked = time.monotonic()
+    took = time.monotonic() - asked
+
+    with anyio.fail_after(5):
+        assert await asyncio.gather(*clients) == ["ended on purpose"] * 2
+    assert took < transport.SHUTDOWN_GRACE_SECONDS - 1
+    assert "timeout graceful shutdown exceeded" not in caplog.text
 
 
 async def test_without_the_token_the_new_revision_is_refused(
