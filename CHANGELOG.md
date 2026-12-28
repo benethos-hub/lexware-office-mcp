@@ -13,6 +13,12 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Changed
+
+- **The README points to Lexware's own MCP server**, with a link in the
+  notice at the top and a paragraph under the introduction, for whoever
+  is looking for the official one.
+
 ## [0.13.3] - 2026-12-28
 
 A maintenance release: the dependencies brought up to date, and one fix

@@ -24,9 +24,10 @@
 >   others, also when it is free or open source. Wrapping the API for your
 >   own use is permitted.
 > - The author asked Lexware for that authorization on 2 December 2026.
->   Lexware's support answered on 4 December 2026: Lexware offers an MCP
->   server of its own, and the REST API may not be turned into MCP by
->   others. The author has asked Lexware to confirm this as its decision.
+>   Lexware's support answered on 4 December 2026: Lexware offers
+>   [an MCP server of its own](https://developers.lexware.io/mcp/), and the
+>   REST API may not be turned into MCP by others. The author has asked
+>   Lexware to confirm this as its decision.
 > - Until that is settled, nothing new is released, apart from security
 >   fixes and dependency updates to what is published already. If
 >   Lexware confirms, the distribution of this project ends, and this
@@ -92,6 +93,11 @@ through the official
 [public REST API](https://developers.lexware.io/docs/). Ask about invoices,
 contacts, articles and vouchers in plain language, and let the client fetch
 them for you.
+
+**Looking for the official one?** Lexware offers an MCP server of its own:
+[developers.lexware.io/mcp](https://developers.lexware.io/mcp/). It is made
+and supported by Lexware. This project is unofficial and independent of it.
+Check there first whether it covers your plan and your client.
 
 > **Status: 0.13.3.**
 > The server handles contacts, vouchers and documents: find them, read them,
