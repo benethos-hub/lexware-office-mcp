@@ -13,6 +13,14 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+## [0.13.3] - 2026-12-28
+
+A maintenance release: the dependencies brought up to date, and one fix
+to how the HTTP server ends. The tool list, every answer and every
+setting are those of 0.13.2, and over stdio nothing changes. It fixes no
+known vulnerability, so this is not a security release. While Lexware's
+answer on its API terms is open, no new feature is released.
+
 ### Changed
 
 - **The lockfile refreshed**, for the image and the pinned extension. An
@@ -2739,7 +2747,8 @@ subscriptions — see the roadmap in [SPECS.md](SPECS.md) section 16, along with
 the questions still open against the live API. The HTTP transport is planned
 for 0.2.0 and will ship with its own authentication in front of the API key.
 
-[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.2...HEAD
+[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.3...HEAD
+[0.13.3]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.2...v0.13.3
 [0.13.2]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.1...v0.13.2
 [0.13.1]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.12.7...v0.13.0
