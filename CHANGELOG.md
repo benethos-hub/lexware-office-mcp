@@ -13,6 +13,22 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+### Changed
+
+- **The lockfile refreshed**, for the image and the pinned extension. An
+  installation from the index resolves these versions already.
+  - sse-starlette 5.0.0 comes with mcp and writes event streams of the
+    HTTP transports. It refuses a line break in the name or the id of an
+    event, which this server never sends, and notices a shutdown in
+    another way. With streams open over SSE, the server ends as fast as
+    before.
+  - httpx2 and httpcore2 2.18.4 come with mcp, whose client side uses
+    them. This server reaches Lexware through httpx, which stays.
+  - annotated-types 0.9.0 comes with pydantic and drops Python 3.10,
+    which this server does not support either.
+
+  typer 0.30.3 moves in the development environment only.
+
 ## [0.13.2] - 2026-12-27
 
 A maintenance release: the dependencies brought up to date, with no
