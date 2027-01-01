@@ -13,6 +13,15 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+## [0.13.4] - 2027-01-01
+
+A maintenance release: the dependencies brought up to date, one fix to
+how a server over stdio ends, and a README that points to Lexware's own
+MCP server. The tool list, every answer and every setting are those of
+0.13.3. anyio, which comes with mcp, closes an advisory that this server
+does not reach, so this is not a security release for it. While
+Lexware's answer on its API terms is open, no new feature is released.
+
 ### Changed
 
 - **The README points to Lexware's own MCP server**, with a link in the
@@ -2772,7 +2781,8 @@ subscriptions — see the roadmap in [SPECS.md](SPECS.md) section 16, along with
 the questions still open against the live API. The HTTP transport is planned
 for 0.2.0 and will ship with its own authentication in front of the API key.
 
-[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.3...HEAD
+[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.4...HEAD
+[0.13.4]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.3...v0.13.4
 [0.13.3]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.2...v0.13.3
 [0.13.2]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.1...v0.13.2
 [0.13.1]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.0...v0.13.1
