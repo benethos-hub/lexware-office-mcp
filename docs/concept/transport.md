@@ -4,9 +4,11 @@ Part of the [concept](../CONCEPT.md): section 6.
 
 ## 6. Transport and runtime
 
-- **stdio is the default transport.** `MCPServer.run()` with the default
-  stdio transport, launched as a subprocess by the client, and the only
-  transport until 0.2.0.
+- **stdio is the default transport.** `MCPServer.run_stdio_async`, launched
+  as a subprocess by the client, and the only transport until 0.2.0. It ends
+  when the client closes stdin. An interrupt ends it as well, since
+  2027-01-01 also while stdin stays open, see
+  [section 11.2](../LOGGING.md).
 - **HTTP since 0.2.0** (`--transport streamable-http` / `sse`) with `--host`,
   `--port`, `--path` and `--allowed-hosts`, in `transport/http.py`. **The bearer
   token is required, not offered**: an HTTP transport without

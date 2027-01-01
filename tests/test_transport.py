@@ -7,21 +7,24 @@ it sends.
 
 from __future__ import annotations
 
+import asyncio
+import signal
 import threading
 from pathlib import Path
 from typing import Any
 
 import anyio
+import anyio.to_thread
 import pytest
 
-from benethos_lexware_office_mcp import cli
+from benethos_lexware_office_mcp import cli, logbook
 from benethos_lexware_office_mcp.cli import main
 from benethos_lexware_office_mcp.errors import ConfigError, redact
 from benethos_lexware_office_mcp.logbook.output import PACKAGE
 from benethos_lexware_office_mcp.server import build_server
 from benethos_lexware_office_mcp.settings import Settings, load_settings
 from benethos_lexware_office_mcp.transport import http as transport
-from benethos_lexware_office_mcp.transport import watch
+from benethos_lexware_office_mcp.transport import stdio, watch
 
 # pragma: allowlist secret
 TOKEN = "a-token-that-is-not-a-real-one"
@@ -731,6 +734,63 @@ def test_an_interrupt_ends_in_a_line_and_130_not_a_traceback(
     assert captured.out == ""
     assert captured.err.splitlines()[-1].endswith("server: Stopped by an interrupt")
     assert "Traceback" not in captured.err
+
+
+class _StdioServer:
+    """Serves until it is cancelled, reading stdin in a thread as the SDK does.
+
+    ``stuck`` is a read that waits for a line that never comes: the thread
+    does not end before ``line`` is set, and cancelling does not reach it.
+    """
+
+    def __init__(self, *, stuck: bool) -> None:
+        self.stuck = stuck
+        self.line = threading.Event()
+
+    async def run_stdio_async(self) -> None:
+        asyncio.get_running_loop().call_later(0.05, signal.raise_signal, signal.SIGINT)
+        if self.stuck:
+            await anyio.to_thread.run_sync(self.line.wait)
+        else:
+            await asyncio.sleep(30)
+
+
+def test_an_interrupt_ends_stdio_while_a_read_still_waits(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A client that keeps stdin open does not keep the process alive.
+
+    The fake exit lets the thread go, since only a real one ends it.
+    """
+    server = _StdioServer(stuck=True)
+    codes: list[int] = []
+
+    def exit_now(code: int) -> None:
+        codes.append(code)
+        server.line.set()
+
+    monkeypatch.setattr(stdio.os, "_exit", exit_now)
+    monkeypatch.setattr(stdio, "INTERRUPT_GRACE_SECONDS", 0.1)
+    logbook.configure("INFO")
+
+    with pytest.raises(KeyboardInterrupt):
+        stdio.run_stdio(server)  # type: ignore[arg-type]
+
+    assert codes == [130]
+    assert "server: Stopped by an interrupt" in capsys.readouterr().err
+
+
+def test_an_interrupt_leaves_the_end_to_the_caller_when_nothing_waits(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Everything wound down, so the interrupt reaches ``cli.main``."""
+    codes: list[int] = []
+    monkeypatch.setattr(stdio.os, "_exit", codes.append)
+
+    with pytest.raises(KeyboardInterrupt):
+        stdio.run_stdio(_StdioServer(stuck=False))  # type: ignore[arg-type]
+
+    assert codes == []
 
 
 # -- the deprecated SSE transport -------------------------------------------

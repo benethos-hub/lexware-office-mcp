@@ -14,9 +14,14 @@ No API key and no network: listing tools reaches nothing outside the process.
 
 from __future__ import annotations
 
+import json
+import os
+import signal
+import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
@@ -107,3 +112,42 @@ async def test_the_status_answers_over_the_wire_as_text(tmp_path: Path) -> None:
     first = result.content[0]
     assert first.type == "text"
     assert first.text.startswith("name: benethos-lexware-office-mcp\nversion: ")
+
+
+@pytest.mark.skipif(os.name == "nt", reason="a SIGINT for one child process")
+def test_an_interrupt_ends_the_process_while_stdin_stays_open(tmp_path: Path) -> None:
+    """The read of the next line cannot be cancelled, and nothing waits for it."""
+    params = server_parameters(tmp_path)
+    hello = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "protocolVersion": "2025-11-25",
+            "capabilities": {},
+            "clientInfo": {"name": "test", "version": "1"},
+        },
+    }
+    with subprocess.Popen(
+        [params.command, *params.args],
+        cwd=params.cwd,
+        env={**(params.env or {}), "LXO_MCP_LOG_LEVEL": "INFO"},
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    ) as process:
+        assert process.stdin and process.stdout and process.stderr
+        try:
+            process.stdin.write(json.dumps(hello) + "\n")
+            process.stdin.flush()
+            assert "serverInfo" in process.stdout.readline()
+            process.send_signal(signal.SIGINT)
+            code = process.wait(timeout=10)
+            said = process.stderr.read()
+        finally:
+            process.kill()
+
+    assert code == 130
+    assert "Stopped by an interrupt" in said
+    assert "Traceback" not in said

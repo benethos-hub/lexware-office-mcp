@@ -306,8 +306,8 @@ class _FakeServer:
         # What the real one reports on at startup.
         self.policy = ToolPolicy(settings.policy_file())
 
-    def run(self, transport: str = "stdio") -> None:
-        self._started.append(transport == "stdio")
+    async def run_stdio_async(self) -> None:
+        self._started.append(True)
 
     def prompt(self, **_: object) -> Callable[[Callable[[], str]], Callable[[], str]]:
         """Over stdio the command line offers the setup prompt on it."""
