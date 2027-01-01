@@ -30,6 +30,15 @@ housekeeping are out of scope here — design decisions live in
 
   typer 0.35.0 moves in the development environment only.
 
+### Fixed
+
+- **Ctrl+C ends a server over stdio while its input is open.** The
+  interrupt stopped everything but the read of the next line, which
+  cannot be cancelled, so the process stayed until the input was closed.
+  It now waits one second at most, writes `Stopped by an interrupt` and
+  exits with 130, as it does over HTTP. A client that closes the input
+  or sends SIGTERM ended the server at once before, and still does.
+
 ## [0.13.3] - 2026-12-28
 
 A maintenance release: the dependencies brought up to date, and one fix

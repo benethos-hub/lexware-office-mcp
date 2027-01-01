@@ -131,7 +131,10 @@ the signal again on purpose so the process ends as interrupted. Uncaught,
 that is a `KeyboardInterrupt` traceback that reads like a crash, and stdio
 ends the same way. `cli.main` catches it around the whole run, writes
 `Stopped by an interrupt` and exits with 130, which is 128 plus SIGINT, for
-every transport. SIGTERM, which `docker stop` and systemd send, is not
+every transport. Over stdio the SDK reads the next line in a thread that no
+cancelling reaches, so until 2027-01-01 the process stayed for as long as its
+stdin was open. `transport/stdio.py` gives the rest one second to wind down,
+then writes the same line and ends the process itself. SIGTERM, which `docker stop` and systemd send, is not
 affected, since Python turns only SIGINT into an exception: the server shuts
 down without the extra line and without a traceback. `setup` catches Ctrl+C
 itself and ends with the same line, with `Stopped from the page` after
