@@ -13,6 +13,15 @@ housekeeping are out of scope here — design decisions live in
 
 ## [Unreleased]
 
+## [0.13.4] - 2027-01-01
+
+A maintenance release: the dependencies brought up to date, one fix to
+how a server over stdio ends, and a README that points to Lexware's own
+MCP server. The tool list, every answer and every setting are those of
+0.13.3. anyio, which comes with mcp, closes an advisory that this server
+does not reach, so this is not a security release for it. While
+Lexware's answer on its API terms is open, no new feature is released.
+
 ### Changed
 
 - **The README points to Lexware's own MCP server**, with a link in the
@@ -23,10 +32,9 @@ housekeeping are out of scope here — design decisions live in
   - anyio 4.17.0 comes with mcp and runs its streams and threads. It
     closes GHSA-rj4j-hmqp-rh3q, a race in the access mode of UNIX
     sockets. This server opens none, it listens on a host and a port or
-    speaks over stdio. The server ends over stdio and over HTTP as
-    before.
-  - sse-starlette 5.0.1 and attrs 26.2.0, smaller fixes in packages that
-    come with mcp.
+    speaks over stdio.
+  - sse-starlette 5.0.1, attrs 26.2.0 and pycparser 3.13, smaller fixes
+    in packages that come with mcp.
 
   typer 0.35.0 moves in the development environment only.
 
@@ -2773,7 +2781,8 @@ subscriptions — see the roadmap in [SPECS.md](SPECS.md) section 16, along with
 the questions still open against the live API. The HTTP transport is planned
 for 0.2.0 and will ship with its own authentication in front of the API key.
 
-[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.3...HEAD
+[Unreleased]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.4...HEAD
+[0.13.4]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.3...v0.13.4
 [0.13.3]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.2...v0.13.3
 [0.13.2]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.1...v0.13.2
 [0.13.1]: https://github.com/benethos-hub/lexware-office-mcp/compare/v0.13.0...v0.13.1
